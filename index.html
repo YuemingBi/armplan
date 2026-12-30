@@ -251,8 +251,11 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
   const stillOnly = /\bOS 16_0(?:_|\b)/.test(navigator.userAgent);
   function preferWebP(root) {
     if (!stillOnly) return;
-    const avif = root.querySelector('source[type="image/avif"]');
-    if (avif) avif.remove();
+    root.querySelectorAll('source[type="image/avif"]').forEach(source => source.remove());
+  }
+
+  function matchesScreen(source) {
+    return !source.media || matchMedia(source.media).matches;
   }
 
   function limitDownloads() {
@@ -273,7 +276,10 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
     const sources = [...img.parentElement.querySelectorAll('source')];
     const failed = sources.find(s => new URL(s.srcset, document.baseURI).href === img.currentSrc);
     if (failed) failed.remove();
-    else if (!img.currentSrc && sources.length) sources[0].remove();
+    else if (!img.currentSrc) {
+      const candidate = sources.find(matchesScreen);
+      if (candidate) candidate.remove();
+    }
   }, true);
 
   function show(slot, ahead = false) {
@@ -281,6 +287,11 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
     preferWebP(content);
     const img = content.querySelector('img');
     if (ahead) img.setAttribute('fetchpriority', 'low');
+    else if (slot.closest('#planning, #sequence') && matchMedia('(max-width: 700px)').matches &&
+             slot.getBoundingClientRect().top < innerHeight / 2) {
+      img.setAttribute('fetchpriority', 'high');
+      img.loading = 'eager';
+    }
     slot.replaceWith(content);
     return img;
   }
@@ -302,14 +313,23 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
       }
       return show(target, ahead);
     }
-    function schedule(target) {
+    function schedule(target, deferrals = 0) {
       const y = scrollY;
       pending.set(target, setTimeout(() => {
         pending.delete(target);
         // A prior download may have fallen back to GIF since this was queued.
         if (!focused && limitDownloads()) return focusSection();
         // During a fling one screenful can pass before an observer update.
-        if (Math.abs(scrollY - y) > innerHeight / 4) return schedule(target);
+        if (Math.abs(scrollY - y) > innerHeight / 4) return schedule(target, deferrals);
+        // On a jump, give the leading animation a head start over the clipped
+        // bottom row. Never wait for a stalled request or delay playback.
+        if (focused && deferrals < 6 && matchMedia('(max-width: 700px)').matches) {
+          const section = target.closest('#planning, #sequence');
+          const lead = section && section.querySelector('picture img[fetchpriority="high"]');
+          if (lead && !lead.complete && target.getBoundingClientRect().bottom > innerHeight) {
+            return schedule(target, deferrals + 1);
+          }
+        }
         activate(target);
       }, 70));
     }
@@ -329,8 +349,11 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
       if (observer) observer.disconnect();
       pending.forEach(id => clearTimeout(id));
       pending.clear();
+      // A small strip of the preceding demo can remain behind the sticky nav.
+      const header = visibleOnly && document.querySelector('.home header');
+      const covered = header ? header.offsetHeight : 0;
       observer = new IntersectionObserver(update, {
-        rootMargin: visibleOnly ? '0px' : margin + 'px 0px'
+        rootMargin: visibleOnly ? -covered + 'px 0px 0px' : margin + 'px 0px'
       });
       remaining.forEach(slot => observer.observe(slot));
     }
@@ -372,8 +395,8 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
       }
       if (!next) return;
       // Wide desktop Viewer recordings fall back to the large original GIF.
-      const source = next.querySelector('template').content.querySelector('source[media]');
-      if (source && !matchMedia(source.media).matches) return;
+      const sources = next.querySelector('template').content.querySelectorAll('source');
+      if (![...sources].some(matchesScreen)) return;
       ahead = activate(next, true);
     }
     window.addEventListener('scroll', onScroll, {passive:true});
@@ -498,21 +521,21 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
 
 <div class="demos robots three">
   <figure id="model-aubo_c5">
-    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/aubo_c5-loop.avif"><source type="image/webp" srcset="assets/robots/aubo_c5-loop.webp"><img src="assets/robots/aubo_c5.gif" width="640" height="672" loading="lazy" decoding="async" alt="AUBO C5 六轴联动，虚线标出末端路径，右上角显示第一关节的角度。"></picture></template><noscript><img src="assets/robots/aubo_c5.gif" width="640" height="672" loading="lazy" decoding="async" alt="AUBO C5 六轴联动，虚线标出末端路径，右上角显示第一关节的角度。"></noscript></span>
+    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/aubo_c5-mobile.avif" media="(max-width: 700px)"><source type="image/webp" srcset="assets/robots/aubo_c5-mobile.webp" media="(max-width: 700px)"><source type="image/avif" srcset="assets/robots/aubo_c5-loop.avif" media="not all and (max-width: 700px)"><source type="image/webp" srcset="assets/robots/aubo_c5-loop.webp" media="not all and (max-width: 700px)"><img src="assets/robots/aubo_c5.gif" width="640" height="672" loading="lazy" decoding="async" alt="AUBO C5 六轴联动，虚线标出末端路径，右上角显示第一关节的角度。"></picture></template><noscript><img src="assets/robots/aubo_c5.gif" width="640" height="672" loading="lazy" decoding="async" alt="AUBO C5 六轴联动，虚线标出末端路径，右上角显示第一关节的角度。"></noscript></span>
     <figcaption>
       <h3>六轴联动</h3>
       <p>六个关节协同转动，分别到达设定角度。</p>
     </figcaption>
   </figure>
   <figure id="model-ur5e">
-    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/ur5e-loop.avif"><source type="image/webp" srcset="assets/robots/ur5e-loop.webp"><img src="assets/robots/ur5e.gif" width="640" height="672" loading="lazy" decoding="async" alt="UR5e 绕过起点与目标之间的箱体，到达目标位姿。"></picture></template><noscript><img src="assets/robots/ur5e.gif" width="640" height="672" loading="lazy" decoding="async" alt="UR5e 绕过起点与目标之间的箱体，到达目标位姿。"></noscript></span>
+    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/ur5e-mobile.avif" media="(max-width: 700px)"><source type="image/webp" srcset="assets/robots/ur5e-mobile.webp" media="(max-width: 700px)"><source type="image/avif" srcset="assets/robots/ur5e-loop.avif" media="not all and (max-width: 700px)"><source type="image/webp" srcset="assets/robots/ur5e-loop.webp" media="not all and (max-width: 700px)"><img src="assets/robots/ur5e.gif" width="640" height="672" loading="lazy" decoding="async" alt="UR5e 绕过起点与目标之间的箱体，到达目标位姿。"></picture></template><noscript><img src="assets/robots/ur5e.gif" width="640" height="672" loading="lazy" decoding="async" alt="UR5e 绕过起点与目标之间的箱体，到达目标位姿。"></noscript></span>
     <figcaption>
       <h3>箱体避障</h3>
       <p>机械臂绕过路径上的箱体，到达目标位姿。</p>
     </figcaption>
   </figure>
   <figure id="model-rm_realbot01">
-    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/rm_realbot01-loop.avif"><source type="image/webp" srcset="assets/robots/rm_realbot01-loop.webp"><img src="assets/robots/rm_realbot01.gif" width="640" height="672" loading="lazy" decoding="async" alt="RealBot 01 的七自由度左臂绕过球形障碍物，抬升末端并调整姿态。"></picture></template><noscript><img src="assets/robots/rm_realbot01.gif" width="640" height="672" loading="lazy" decoding="async" alt="RealBot 01 的七自由度左臂绕过球形障碍物，抬升末端并调整姿态。"></noscript></span>
+    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/rm_realbot01-mobile.avif" media="(max-width: 700px)"><source type="image/webp" srcset="assets/robots/rm_realbot01-mobile.webp" media="(max-width: 700px)"><source type="image/avif" srcset="assets/robots/rm_realbot01-loop.avif" media="not all and (max-width: 700px)"><source type="image/webp" srcset="assets/robots/rm_realbot01-loop.webp" media="not all and (max-width: 700px)"><img src="assets/robots/rm_realbot01.gif" width="640" height="672" loading="lazy" decoding="async" alt="RealBot 01 的七自由度左臂绕过球形障碍物，抬升末端并调整姿态。"></picture></template><noscript><img src="assets/robots/rm_realbot01.gif" width="640" height="672" loading="lazy" decoding="async" alt="RealBot 01 的七自由度左臂绕过球形障碍物，抬升末端并调整姿态。"></noscript></span>
     <figcaption>
       <h3>球体避障</h3>
       <p>七自由度左臂绕过球体，同时调整末端姿态。</p>
@@ -523,21 +546,21 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
 
 <div class="demos robots three">
   <figure id="model-rm_65b">
-    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/rm_65b-loop.avif"><source type="image/webp" srcset="assets/robots/rm_65b-loop.webp"><img src="assets/robots/rm_65b.gif" width="640" height="672" loading="lazy" decoding="async" alt="RM 65B 的 TCP 沿直线平移 700 mm，工具姿态保持不变。"></picture></template><noscript><img src="assets/robots/rm_65b.gif" width="640" height="672" loading="lazy" decoding="async" alt="RM 65B 的 TCP 沿直线平移 700 mm，工具姿态保持不变。"></noscript></span>
+    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/rm_65b-mobile.avif" media="(max-width: 700px)"><source type="image/webp" srcset="assets/robots/rm_65b-mobile.webp" media="(max-width: 700px)"><source type="image/avif" srcset="assets/robots/rm_65b-loop.avif" media="not all and (max-width: 700px)"><source type="image/webp" srcset="assets/robots/rm_65b-loop.webp" media="not all and (max-width: 700px)"><img src="assets/robots/rm_65b.gif" width="640" height="672" loading="lazy" decoding="async" alt="RM 65B 的 TCP 沿直线平移 700 mm，工具姿态保持不变。"></picture></template><noscript><img src="assets/robots/rm_65b.gif" width="640" height="672" loading="lazy" decoding="async" alt="RM 65B 的 TCP 沿直线平移 700 mm，工具姿态保持不变。"></noscript></span>
     <figcaption>
       <h3>定姿直线平移</h3>
       <p>TCP 沿直线移动 700&nbsp;mm，工具朝向不变。</p>
     </figcaption>
   </figure>
   <figure id="model-ur10e">
-    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/ur10e-loop.avif"><source type="image/webp" srcset="assets/robots/ur10e-loop.webp"><img src="assets/robots/ur10e.gif" width="640" height="672" loading="lazy" decoding="async" alt="UR10e 沿直线移动 TCP，同时绕工具坐标系的 Y 轴旋转 90°。"></picture></template><noscript><img src="assets/robots/ur10e.gif" width="640" height="672" loading="lazy" decoding="async" alt="UR10e 沿直线移动 TCP，同时绕工具坐标系的 Y 轴旋转 90°。"></noscript></span>
+    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/ur10e-mobile.avif" media="(max-width: 700px)"><source type="image/webp" srcset="assets/robots/ur10e-mobile.webp" media="(max-width: 700px)"><source type="image/avif" srcset="assets/robots/ur10e-loop.avif" media="not all and (max-width: 700px)"><source type="image/webp" srcset="assets/robots/ur10e-loop.webp" media="not all and (max-width: 700px)"><img src="assets/robots/ur10e.gif" width="640" height="672" loading="lazy" decoding="async" alt="UR10e 沿直线移动 TCP，同时绕工具坐标系的 Y 轴旋转 90°。"></picture></template><noscript><img src="assets/robots/ur10e.gif" width="640" height="672" loading="lazy" decoding="async" alt="UR10e 沿直线移动 TCP，同时绕工具坐标系的 Y 轴旋转 90°。"></noscript></span>
     <figcaption>
       <h3>平移与同步旋转</h3>
       <p>TCP 沿直线移动，工具同步旋转 90°。</p>
     </figcaption>
   </figure>
   <figure id="model-r1pro">
-    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/r1pro-loop.avif"><source type="image/webp" srcset="assets/robots/r1pro-loop.webp"><img src="assets/robots/r1pro.gif" width="640" height="672" loading="lazy" decoding="async" alt="R1 Pro 的腰部与右臂协同运动，TCP 沿直线到达目标。"></picture></template><noscript><img src="assets/robots/r1pro.gif" width="640" height="672" loading="lazy" decoding="async" alt="R1 Pro 的腰部与右臂协同运动，TCP 沿直线到达目标。"></noscript></span>
+    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/r1pro-mobile.avif" media="(max-width: 700px)"><source type="image/webp" srcset="assets/robots/r1pro-mobile.webp" media="(max-width: 700px)"><source type="image/avif" srcset="assets/robots/r1pro-loop.avif" media="not all and (max-width: 700px)"><source type="image/webp" srcset="assets/robots/r1pro-loop.webp" media="not all and (max-width: 700px)"><img src="assets/robots/r1pro.gif" width="640" height="672" loading="lazy" decoding="async" alt="R1 Pro 的腰部与右臂协同运动，TCP 沿直线到达目标。"></picture></template><noscript><img src="assets/robots/r1pro.gif" width="640" height="672" loading="lazy" decoding="async" alt="R1 Pro 的腰部与右臂协同运动，TCP 沿直线到达目标。"></noscript></span>
     <figcaption>
       <h3>腰臂协同直线运动</h3>
       <p>腰部与右臂联动，使 TCP 沿直线到达目标。</p>
@@ -552,14 +575,14 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
 </div>
 <div class="demos">
   <figure id="panda">
-    <span class="demo-slot" style="--ratio:1200/536;--width:1200px"><template><picture class="demo" style="--ratio:1200/536"><source type="image/avif" srcset="assets/panda-loop.avif"><source type="image/webp" srcset="assets/panda-loop.webp"><img src="assets/panda.gif" width="1200" height="536" loading="lazy" decoding="async" alt="Panda 的三组轨迹分别展示转角停稳、连续通过转角，以及接触目标后撤离并返回。"></picture></template><noscript><img src="assets/panda.gif" width="1200" height="536" loading="lazy" decoding="async" alt="Panda 的三组轨迹分别展示转角停稳、连续通过转角，以及接触目标后撤离并返回。"></noscript></span>
+    <span class="demo-slot" style="--ratio:1200/536;--width:1200px"><template><picture class="demo" style="--ratio:1200/536"><source type="image/avif" srcset="assets/panda-mobile.avif" media="(max-width: 700px)"><source type="image/webp" srcset="assets/panda-mobile.webp" media="(max-width: 700px)"><source type="image/avif" srcset="assets/panda-loop.avif" media="not all and (max-width: 700px)"><source type="image/webp" srcset="assets/panda-loop.webp" media="not all and (max-width: 700px)"><img src="assets/panda.gif" width="1200" height="536" loading="lazy" decoding="async" alt="Panda 的三组轨迹分别展示转角停稳、连续通过转角，以及接触目标后撤离并返回。"></picture></template><noscript><img src="assets/panda.gif" width="1200" height="536" loading="lazy" decoding="async" alt="Panda 的三组轨迹分别展示转角停稳、连续通过转角，以及接触目标后撤离并返回。"></noscript></span>
     <figcaption>
       <h3>停止点与圆滑过渡</h3>
       <p>左图在转角停稳，中图圆滑通过转角，右图展示接触后的撤离与返回。</p>
     </figcaption>
   </figure>
   <figure id="ur5e_contact">
-    <span class="demo-slot" style="--ratio:1200/600;--width:1200px"><template><picture class="demo" style="--ratio:1200/600"><source type="image/avif" srcset="assets/ur5e_contact-loop.avif"><source type="image/webp" srcset="assets/ur5e_contact-loop.webp"><img src="assets/ur5e_contact.gif" width="1200" height="600" loading="lazy" decoding="async" alt="UR5e 沿工具轴接近目标，在接触点停稳，随后沿斜线撤离并返回该阶段的起始位置。"></picture></template><noscript><img src="assets/ur5e_contact.gif" width="1200" height="600" loading="lazy" decoding="async" alt="UR5e 沿工具轴接近目标，在接触点停稳，随后沿斜线撤离并返回该阶段的起始位置。"></noscript></span>
+    <span class="demo-slot" style="--ratio:1200/600;--width:1200px"><template><picture class="demo" style="--ratio:1200/600"><source type="image/avif" srcset="assets/ur5e_contact-mobile.avif" media="(max-width: 700px)"><source type="image/webp" srcset="assets/ur5e_contact-mobile.webp" media="(max-width: 700px)"><source type="image/avif" srcset="assets/ur5e_contact-loop.avif" media="not all and (max-width: 700px)"><source type="image/webp" srcset="assets/ur5e_contact-loop.webp" media="not all and (max-width: 700px)"><img src="assets/ur5e_contact.gif" width="1200" height="600" loading="lazy" decoding="async" alt="UR5e 沿工具轴接近目标，在接触点停稳，随后沿斜线撤离并返回该阶段的起始位置。"></picture></template><noscript><img src="assets/ur5e_contact.gif" width="1200" height="600" loading="lazy" decoding="async" alt="UR5e 沿工具轴接近目标，在接触点停稳，随后沿斜线撤离并返回该阶段的起始位置。"></noscript></span>
     <figcaption>
       <h3>接触与撤离</h3>
       <p>工具沿自身轴线接近目标，在接触点停稳后斜向撤离，返回本阶段起点。</p>
@@ -569,28 +592,28 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
 
 <div class="demos robots four">
   <figure id="model-panda">
-    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/panda-loop.avif"><source type="image/webp" srcset="assets/robots/panda-loop.webp"><img src="assets/robots/panda.gif" width="640" height="672" loading="lazy" decoding="async" alt="Panda 的末端依次抬升、横移和下降，连续通过两个转角。"></picture></template><noscript><img src="assets/robots/panda.gif" width="640" height="672" loading="lazy" decoding="async" alt="Panda 的末端依次抬升、横移和下降，连续通过两个转角。"></noscript></span>
+    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/panda-mobile.avif" media="(max-width: 700px)"><source type="image/webp" srcset="assets/robots/panda-mobile.webp" media="(max-width: 700px)"><source type="image/avif" srcset="assets/robots/panda-loop.avif" media="not all and (max-width: 700px)"><source type="image/webp" srcset="assets/robots/panda-loop.webp" media="not all and (max-width: 700px)"><img src="assets/robots/panda.gif" width="640" height="672" loading="lazy" decoding="async" alt="Panda 的末端依次抬升、横移和下降，连续通过两个转角。"></picture></template><noscript><img src="assets/robots/panda.gif" width="640" height="672" loading="lazy" decoding="async" alt="Panda 的末端依次抬升、横移和下降，连续通过两个转角。"></noscript></span>
     <figcaption>
       <h3>转角圆滑过渡</h3>
       <p>抬升、横移和下降三段运动圆滑衔接。</p>
     </figcaption>
   </figure>
   <figure id="model-piper">
-    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/piper-loop.avif"><source type="image/webp" srcset="assets/robots/piper-loop.webp"><img src="assets/robots/piper.gif" width="640" height="672" loading="lazy" decoding="async" alt="PiPER 接近目标，在接触点停稳，随后斜向撤离并返回起点。"></picture></template><noscript><img src="assets/robots/piper.gif" width="640" height="672" loading="lazy" decoding="async" alt="PiPER 接近目标，在接触点停稳，随后斜向撤离并返回起点。"></noscript></span>
+    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/piper-mobile.avif" media="(max-width: 700px)"><source type="image/webp" srcset="assets/robots/piper-mobile.webp" media="(max-width: 700px)"><source type="image/avif" srcset="assets/robots/piper-loop.avif" media="not all and (max-width: 700px)"><source type="image/webp" srcset="assets/robots/piper-loop.webp" media="not all and (max-width: 700px)"><img src="assets/robots/piper.gif" width="640" height="672" loading="lazy" decoding="async" alt="PiPER 接近目标，在接触点停稳，随后斜向撤离并返回起点。"></picture></template><noscript><img src="assets/robots/piper.gif" width="640" height="672" loading="lazy" decoding="async" alt="PiPER 接近目标，在接触点停稳，随后斜向撤离并返回起点。"></noscript></span>
     <figcaption>
       <h3>接触与返回</h3>
       <p>末端停稳后斜向撤离，再返回起点。</p>
     </figcaption>
   </figure>
   <figure id="model-ip">
-    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/ip-loop.avif"><source type="image/webp" srcset="assets/robots/ip-loop.webp"><img src="assets/robots/ip.gif" width="640" height="672" loading="lazy" decoding="async" alt="IP 的腰部与左臂协同完成接近、抓取、提起工件和携物返回。"></picture></template><noscript><img src="assets/robots/ip.gif" width="640" height="672" loading="lazy" decoding="async" alt="IP 的腰部与左臂协同完成接近、抓取、提起工件和携物返回。"></noscript></span>
+    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/ip-mobile.avif" media="(max-width: 700px)"><source type="image/webp" srcset="assets/robots/ip-mobile.webp" media="(max-width: 700px)"><source type="image/avif" srcset="assets/robots/ip-loop.avif" media="not all and (max-width: 700px)"><source type="image/webp" srcset="assets/robots/ip-loop.webp" media="not all and (max-width: 700px)"><img src="assets/robots/ip.gif" width="640" height="672" loading="lazy" decoding="async" alt="IP 的腰部与左臂协同完成接近、抓取、提起工件和携物返回。"></picture></template><noscript><img src="assets/robots/ip.gif" width="640" height="672" loading="lazy" decoding="async" alt="IP 的腰部与左臂协同完成接近、抓取、提起工件和携物返回。"></noscript></span>
     <figcaption>
       <h3>腰臂协同抓取</h3>
       <p>腰部与左臂联动，提起工件并返回。</p>
     </figcaption>
   </figure>
   <figure id="model-daxbot">
-    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/daxbot-loop.avif"><source type="image/webp" srcset="assets/robots/daxbot-loop.webp"><img src="assets/robots/daxbot.gif" width="640" height="672" loading="lazy" decoding="async" alt="Daxbot 左臂依次抬升、转向、横移、下降、内收、回撤并复位。"></picture></template><noscript><img src="assets/robots/daxbot.gif" width="640" height="672" loading="lazy" decoding="async" alt="Daxbot 左臂依次抬升、转向、横移、下降、内收、回撤并复位。"></noscript></span>
+    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/daxbot-mobile.avif" media="(max-width: 700px)"><source type="image/webp" srcset="assets/robots/daxbot-mobile.webp" media="(max-width: 700px)"><source type="image/avif" srcset="assets/robots/daxbot-loop.avif" media="not all and (max-width: 700px)"><source type="image/webp" srcset="assets/robots/daxbot-loop.webp" media="not all and (max-width: 700px)"><img src="assets/robots/daxbot.gif" width="640" height="672" loading="lazy" decoding="async" alt="Daxbot 左臂依次抬升、转向、横移、下降、内收、回撤并复位。"></picture></template><noscript><img src="assets/robots/daxbot.gif" width="640" height="672" loading="lazy" decoding="async" alt="Daxbot 左臂依次抬升、转向、横移、下降、内收、回撤并复位。"></noscript></span>
     <figcaption>
       <h3>七段连续运动</h3>
       <p>左臂经六处圆滑过渡回到初始姿态。</p>

@@ -29,8 +29,11 @@
   const stillOnly = /\bOS 16_0(?:_|\b)/.test(navigator.userAgent);
   function preferWebP(root) {
     if (!stillOnly) return;
-    const avif = root.querySelector('source[type="image/avif"]');
-    if (avif) avif.remove();
+    root.querySelectorAll('source[type="image/avif"]').forEach(source => source.remove());
+  }
+
+  function matchesScreen(source) {
+    return !source.media || matchMedia(source.media).matches;
   }
 
   function limitDownloads() {
@@ -51,7 +54,10 @@
     const sources = [...img.parentElement.querySelectorAll('source')];
     const failed = sources.find(s => new URL(s.srcset, document.baseURI).href === img.currentSrc);
     if (failed) failed.remove();
-    else if (!img.currentSrc && sources.length) sources[0].remove();
+    else if (!img.currentSrc) {
+      const candidate = sources.find(matchesScreen);
+      if (candidate) candidate.remove();
+    }
   }, true);
 
   function show(slot, ahead = false) {
@@ -59,6 +65,11 @@
     preferWebP(content);
     const img = content.querySelector('img');
     if (ahead) img.setAttribute('fetchpriority', 'low');
+    else if (slot.closest('#planning, #sequence') && matchMedia('(max-width: 700px)').matches &&
+             slot.getBoundingClientRect().top < innerHeight / 2) {
+      img.setAttribute('fetchpriority', 'high');
+      img.loading = 'eager';
+    }
     slot.replaceWith(content);
     return img;
   }
@@ -80,14 +91,23 @@
       }
       return show(target, ahead);
     }
-    function schedule(target) {
+    function schedule(target, deferrals = 0) {
       const y = scrollY;
       pending.set(target, setTimeout(() => {
         pending.delete(target);
         // A prior download may have fallen back to GIF since this was queued.
         if (!focused && limitDownloads()) return focusSection();
         // During a fling one screenful can pass before an observer update.
-        if (Math.abs(scrollY - y) > innerHeight / 4) return schedule(target);
+        if (Math.abs(scrollY - y) > innerHeight / 4) return schedule(target, deferrals);
+        // On a jump, give the leading animation a head start over the clipped
+        // bottom row. Never wait for a stalled request or delay playback.
+        if (focused && deferrals < 6 && matchMedia('(max-width: 700px)').matches) {
+          const section = target.closest('#planning, #sequence');
+          const lead = section && section.querySelector('picture img[fetchpriority="high"]');
+          if (lead && !lead.complete && target.getBoundingClientRect().bottom > innerHeight) {
+            return schedule(target, deferrals + 1);
+          }
+        }
         activate(target);
       }, 70));
     }
@@ -107,8 +127,11 @@
       if (observer) observer.disconnect();
       pending.forEach(id => clearTimeout(id));
       pending.clear();
+      // A small strip of the preceding demo can remain behind the sticky nav.
+      const header = visibleOnly && document.querySelector('.home header');
+      const covered = header ? header.offsetHeight : 0;
       observer = new IntersectionObserver(update, {
-        rootMargin: visibleOnly ? '0px' : margin + 'px 0px'
+        rootMargin: visibleOnly ? -covered + 'px 0px 0px' : margin + 'px 0px'
       });
       remaining.forEach(slot => observer.observe(slot));
     }
@@ -150,8 +173,8 @@
       }
       if (!next) return;
       // Wide desktop Viewer recordings fall back to the large original GIF.
-      const source = next.querySelector('template').content.querySelector('source[media]');
-      if (source && !matchMedia(source.media).matches) return;
+      const sources = next.querySelector('template').content.querySelectorAll('source');
+      if (![...sources].some(matchesScreen)) return;
       ahead = activate(next, true);
     }
     window.addEventListener('scroll', onScroll, {passive:true});
