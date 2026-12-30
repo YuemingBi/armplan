@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="README_CN.md">简体中文</a> ·
-  <a href="https://yuemingbi.github.io/armplan/en.html">Project Homepage</a> ·
+  <a href="https://yuemingbi.github.io/armplan/">Project Homepage</a> ·
   <a href="https://yuemingbi.github.io/armplan/manual-en.html">Python API</a> ·
   <a href="https://pypi.org/project/armplan/">PyPI</a>
 </p>
