@@ -7,28 +7,28 @@
   <a href="https://pypi.org/project/armplan/">PyPI</a>
 </p>
 
-ArmPlan is a lightweight, versatile, and efficient Python library for robotic arm motion planning. It handles kinematics, collision detection, motion planning, and trajectory analysis on the CPU without requiring ROS or a GPU.
+ArmPlan is a lightweight, versatile, and efficient Python library for robotic arm motion planning. It computes forward and inverse kinematics, detects collisions, plans motions, and analyzes trajectories on the CPU without requiring ROS or a GPU.
 
 ## Features
 
-- **Robot modeling** uses a URDF file and meshes to configure a robot manipulator with one or more planning groups.
-- **Forward and inverse kinematics** (FK and IK) support continuous tool pose tracking for each planning group.
-- **Collision detection** checks for self-collisions and collisions with obstacles represented by geometric shapes or point clouds.
-- **Path planning** supports joint targets, pose goals with obstacle avoidance and straight Cartesian paths.
-- **Trajectory planning** connects motion stages with stops at specified points or smooth blends at corners.
-- **Trajectory analysis** evaluates joint positions, velocities and accelerations at a given time or samples them at fixed intervals.
-- **ArmPlan Viewer** lets you configure planning groups, plan motions and play trajectories interactively.
+- **Robot modeling** — Generate a robot configuration from a URDF file and its meshes, then define one or more planning groups.
+- **Kinematics** — Use forward kinematics (FK) to compute the tool pose and inverse kinematics (IK) to track a sequence of target poses for each planning group.
+- **Collision detection** — Check for self-collisions and collisions with obstacles represented by geometric models or point clouds.
+- **Motion planning** — Plan joint-space motions, reach target poses while avoiding obstacles, or move the tool along a straight Cartesian path.
+- **Trajectory planning** — Combine motion stages into a single trajectory with stops at specified waypoints or smooth blends at corners.
+- **Trajectory analysis** — Evaluate joint positions, velocities, and accelerations at a given time or sample them at fixed intervals.
+- **ArmPlan Viewer** — Configure planning groups, plan motions, and play back trajectories interactively.
 
 ## Quickstart
 
-The examples run on x86-64 and ARM64 Linux systems.
+The examples run on Linux (x86-64 and ARM64).
 
 ```bash
 git clone https://github.com/YuemingBi/armplan.git
 cd armplan
 ```
 
-From the repository root, create a Python virtual environment, install the dependencies and run the example.
+From the repository root, create a Python virtual environment, install the dependencies, and run the example.
 
 ```bash
 python3 -m venv .venv
@@ -37,11 +37,11 @@ python -m pip install -r requirements.txt
 python examples/quickstart.py
 ```
 
-[quickstart.py](examples/quickstart.py) plans a joint motion from `home` to `target` and samples it at 100 Hz. The terminal reports planning time and trajectory duration separately.
+[quickstart.py](examples/quickstart.py) plans a joint-space trajectory from `home` to `target` and samples it at 100 Hz. It reports planning time and trajectory duration separately.
 
 ## Python examples
 
-This example plans a joint trajectory between two presets in the `arm` group of a six-axis UR5e.
+This example uses the `arm` planning group to plan a trajectory between two preset configurations of the six-axis UR5e.
 
 ```python
 import armplan as ap
@@ -58,19 +58,19 @@ if not result.success:
 print(f"Trajectory duration: {result.trajectory.duration:.3f} s")
 ```
 
-All five scripts run independently with the same UR5e configuration. Run `python examples/02_collision.py` to see the collision status change from `VALID` to `COLLISION` when a box is placed at the wrist.
+The five scripts below run independently and share the same UR5e configuration. For example, `python examples/02_collision.py` places a box at the wrist and shows the status changing from `VALID` to `COLLISION`.
 
 | Example | Python API | What it checks |
 | --- | --- | --- |
-| [Kinematics](examples/01_kinematics.py) | `fk`, `ik` | Compute a target pose with FK, solve IK from a perturbed joint seed and measure position and rotation errors. |
-| [Collision detection](examples/02_collision.py) | `collision.check` | Identify the wrist link touching a 60 mm box in a temporary scene. |
-| [Single-stage planning](examples/03_motion_planning.py) | `plan_joint`, `plan_pose`, `plan_line` | Compare duration and final TCP position error for a pose 15% of the way from `home` to `target` in joint space. |
-| [Multi-stage planning](examples/04_sequence_planning.py) | `plan_sequence` | Verify zero joint velocity and acceleration at the inspection stop and check the joint positions on return to `home`. |
-| [Trajectory sampling](examples/05_trajectory.py) | `evaluate`, `sample` | Inspect the midpoint, sampled peak joint speeds and the exact endpoint. |
+| [Kinematics](examples/01_kinematics.py) | `fk`, `ik` | Compute the tool pose at `home` with FK. Offset the first joint angle by 0.1 rad in the IK seed, solve for the original pose, and measure the position and orientation errors. |
+| [Collision detection](examples/02_collision.py) | `collision.check` | Identify the wrist link that collides with a 60 mm cube in a temporary scene. |
+| [Single-stage planning](examples/03_motion_planning.py) | `plan_joint`, `plan_pose`, `plan_line` | Interpolate 15% of the way from `home` to `target` in joint space. Compare trajectory durations and final tool center point (TCP) position errors for the three planning methods. |
+| [Multi-stage planning](examples/04_sequence_planning.py) | `plan_sequence` | Verify that joint velocities and accelerations are zero at the inspection stop and that all joints return to their `home` positions. |
+| [Trajectory sampling](examples/05_trajectory.py) | `evaluate`, `sample` | Evaluate joint positions halfway through the trajectory, find the peak sampled speed of each joint, and verify the final sample time and joint positions. |
 
 ## ArmPlan Viewer
 
-The built-in Viewer lets you plan and play a motion interactively.
+Launch the built-in Viewer to plan a motion and play back the resulting trajectory.
 
 ```bash
 armplan setup validate robots/ur5e/planning.yaml
@@ -78,6 +78,6 @@ armplan viewer robots/ur5e/planning.yaml --host 127.0.0.1
 ```
 
 1. Open the URL printed in the terminal. The UR5e starts in the `home` pose.
-2. Select the `arm` group and choose the first planning method (joint-space planning).
-3. Enter the six joint angles in radians from the `target` preset in the [UR5e configuration](robots/ur5e/planning.yaml).
+2. Select the `arm` planning group. In the planning method menu, choose the first option (joint-space planning).
+3. Set the six joint angles to the values listed under `target` in the [UR5e configuration](robots/ur5e/planning.yaml). All angles are in radians.
 4. Plan the motion, then play back the trajectory. Drag the timeline to inspect the joint positions at any point.
