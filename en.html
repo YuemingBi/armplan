@@ -32,7 +32,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #3a8d
 button,.brand,footer,footer>div{display:flex;align-items:center}
 [hidden]{display:none!important}
 picture.demo{display:contents}
-picture.demo img{aspect-ratio:var(--ratio);pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+picture.demo source{display:none}
+.demo-slot{display:block;aspect-ratio:var(--ratio);align-self:start}
+picture.demo img,.demo-slot img{aspect-ratio:var(--ratio);pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .icon{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
 .wrap{width:min(90%,1110px);margin-inline:auto}
@@ -154,7 +156,8 @@ figure img{display:block;width:100%;height:auto;border-radius:10px;object-fit:co
 .robots{column-gap:18px}
 .robots.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .robots.four{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:16px;margin-top:var(--demo-gap)}
-#panda img{aspect-ratio:2;background:#101c23}
+#panda .demo-slot,#panda img{aspect-ratio:2}
+#panda img{background:#101c23}
 footer.wrap{padding-block:16px 22px;font-size:.875rem}
 @media(max-width:1110px){
  .home .robots.four{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -242,14 +245,78 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
 </style>
 <script data-inline="media.js">'use strict';
 
-// If the animation cannot be fetched or decoded, let <picture> use its GIF.
-// Capture errors before the first image request, even on cached pages.
-document.addEventListener('error', event => {
-  const image = event.target;
-  if (image instanceof HTMLImageElement && image.matches('picture.demo > img')) {
-    image.parentElement.querySelector('source')?.remove();
+(() => {
+  // iOS 16.0 can accept AVIF without animating the sequence.
+  const stillOnly = /\bOS 16_0(?:_|\b)/.test(navigator.userAgent);
+  function preferWebP(root) {
+    if (stillOnly) root.querySelector('source[type="image/avif"]')?.remove();
   }
-}, true);
+
+  // Browsers may skip a format altogether. Drop the candidate that actually
+  // failed so a bad response cannot prevent the next format or GIF loading.
+  document.addEventListener('error', event => {
+    const img = event.target;
+    if (!(img instanceof HTMLImageElement) || !img.matches('picture.demo > img')) return;
+    const sources = [...img.parentElement.querySelectorAll('source')];
+    const failed = sources.find(s => new URL(s.srcset, document.baseURI).href === img.currentSrc);
+    if (failed) failed.remove();
+    else if (!img.currentSrc) sources[0]?.remove();
+  }, true);
+
+  function show(slot) {
+    const content = slot.querySelector('template').content;
+    preferWebP(content);
+    slot.replaceWith(content);
+  }
+
+  function observe(slots) {
+    if (!('IntersectionObserver' in window)) {
+      slots.forEach(show);
+      return;
+    }
+    const pending = new Map();
+    function schedule(target) {
+      const y = scrollY;
+      pending.set(target, setTimeout(() => {
+        pending.delete(target);
+        // During a fling one screenful can pass before an observer update.
+        if (Math.abs(scrollY - y) > innerHeight / 4) return schedule(target);
+        observer.unobserve(target);
+        show(target);
+      }, 70));
+    }
+    const observer = new IntersectionObserver(entries => {
+      for (const {target, isIntersecting} of entries) {
+        clearTimeout(pending.get(target));
+        pending.delete(target);
+        if (isIntersecting) schedule(target);
+      }
+    }, {rootMargin:'100px 0px'});
+    slots.forEach(slot => observer.observe(slot));
+  }
+
+  function init() {
+    preferWebP(document);
+    const first = document.querySelector('#fk-ik img');
+    let timer;
+    function start() {
+      clearTimeout(timer);
+      first?.removeEventListener('load', start);
+      window.removeEventListener('scroll', start);
+      const second = document.querySelector('#dual_ik .demo-slot');
+      if (second && !location.hash && !scrollY) show(second);
+      observe(document.querySelectorAll('.demo-slot'));
+    }
+    // Don't let a stalled first request block the rest of the page.
+    if (!first || location.hash || scrollY || first.complete) return start();
+    timer = setTimeout(start, 2500);
+    first.addEventListener('load', start);
+    window.addEventListener('scroll', start, {passive:true});
+  }
+
+  // The inline script is in the head. Don't wait for unrelated deferred scripts.
+  document.addEventListener('readystatechange', init, {once:true});
+})();
 </script>
 <script src="guide.js?c=0e24aa5b" defer></script>
 </head><body class="home" id="top"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" style="width:0;height:0;position:absolute"><defs>
@@ -289,14 +356,14 @@ document.addEventListener('error', event => {
 </div>
 <div class="demos">
   <figure id="fk-ik">
-    <picture class="demo" style="--ratio:1080/540"><source type="image/webp" srcset="assets/kinematics-loop.webp"><img src="assets/kinematics.gif" width="1080" height="540" fetchpriority="high" alt="Forward kinematics maps joint positions to the tool center point (TCP) pose. Inverse kinematics solves for joint positions that achieve a target pose."></picture>
+    <picture class="demo" style="--ratio:1080/540"><source type="image/avif" srcset="assets/kinematics-loop.avif"><source type="image/webp" srcset="assets/kinematics-loop.webp"><img src="assets/kinematics.gif" width="1080" height="540" fetchpriority="high" alt="Forward kinematics maps joint positions to the tool center point (TCP) pose. Inverse kinematics solves for joint positions that achieve a target pose."></picture>
     <figcaption>
       <h3>Mapping between joint space and task space</h3>
       <p>On the left, FK computes the tool center point (TCP) pose from joint positions. On the right, IK finds joint positions that achieve a target TCP pose.</p>
     </figcaption>
   </figure>
   <figure id="dual_ik">
-    <picture class="demo" style="--ratio:1040/648"><source type="image/webp" srcset="assets/dual_ik-loop.webp"><img src="assets/dual_ik.gif" width="1040" height="648" fetchpriority="high" alt="The arms of RealBot 01 independently track figure-eight paths a quarter cycle apart. The reported frame rate measures IK computation only."></picture>
+    <span class="demo-slot" style="--ratio:1040/648;--width:1040px"><template><picture class="demo" style="--ratio:1040/648"><source type="image/avif" srcset="assets/dual_ik-loop.avif"><source type="image/webp" srcset="assets/dual_ik-loop.webp"><img src="assets/dual_ik.gif" width="1040" height="648" fetchpriority="high" alt="The arms of RealBot 01 independently track figure-eight paths a quarter cycle apart. The reported frame rate measures IK computation only."></picture></template><noscript><img src="assets/dual_ik.gif" width="1040" height="648" fetchpriority="high" alt="The arms of RealBot 01 independently track figure-eight paths a quarter cycle apart. The reported frame rate measures IK computation only."></noscript></span>
     <figcaption>
       <h3>Continuous dual-arm IK</h3>
       <p>Each arm tracks a figure-eight path independently. The frame rate is calculated from the combined time for two IK solves, one per arm.</p>
@@ -311,14 +378,14 @@ document.addEventListener('error', event => {
 </div>
 <div class="demos">
   <figure id="collision-check">
-    <picture class="demo" style="--ratio:1080/540"><source type="image/webp" srcset="assets/collision-loop.webp"><img src="assets/collision.gif" width="1080" height="540" loading="lazy" fetchpriority="low" decoding="async" alt="The left panel shows a collision between robot links. The right panel shows the wrist colliding with a box. Red highlights the links involved."></picture>
+    <span class="demo-slot" style="--ratio:1080/540;--width:1080px"><template><picture class="demo" style="--ratio:1080/540"><source type="image/avif" srcset="assets/collision-loop.avif"><source type="image/webp" srcset="assets/collision-loop.webp"><img src="assets/collision.gif" width="1080" height="540" loading="lazy" decoding="async" alt="The left panel shows a collision between robot links. The right panel shows the wrist colliding with a box. Red highlights the links involved."></picture></template><noscript><img src="assets/collision.gif" width="1080" height="540" loading="lazy" decoding="async" alt="The left panel shows a collision between robot links. The right panel shows the wrist colliding with a box. Red highlights the links involved."></noscript></span>
     <figcaption>
       <h3>Self-collisions and collisions with obstacles</h3>
       <p>Red highlights the colliding links. On the left, two links collide. On the right, the wrist collides with a box.</p>
     </figcaption>
   </figure>
   <figure id="point_cloud">
-    <picture class="demo" style="--ratio:1040/648"><source type="image/webp" srcset="assets/point_cloud-loop.webp"><img src="assets/point_cloud.gif" width="1040" height="648" loading="lazy" fetchpriority="low" decoding="async" alt="A plane of 4,200 points sweeps through Daxbot along the X axis. Colliding links appear in red and the corresponding voxels in orange. The timing includes point cloud updates and whole-body collision checks."></picture>
+    <span class="demo-slot" style="--ratio:1040/648;--width:1040px"><template><picture class="demo" style="--ratio:1040/648"><source type="image/avif" srcset="assets/point_cloud-loop.avif"><source type="image/webp" srcset="assets/point_cloud-loop.webp"><img src="assets/point_cloud.gif" width="1040" height="648" loading="lazy" decoding="async" alt="A plane of 4,200 points sweeps through Daxbot along the X axis. Colliding links appear in red and the corresponding voxels in orange. The timing includes point cloud updates and whole-body collision checks."></picture></template><noscript><img src="assets/point_cloud.gif" width="1040" height="648" loading="lazy" decoding="async" alt="A plane of 4,200 points sweeps through Daxbot along the X axis. Colliding links appear in red and the corresponding voxels in orange. The timing includes point cloud updates and whole-body collision checks."></noscript></span>
     <figcaption>
       <h3>Whole-body collision checks against a point cloud</h3>
       <p>A planar point cloud sweeps through Daxbot along the X axis. Red marks colliding links and orange marks the corresponding voxels. The frame rate accounts for both point cloud updates and whole-body collision checks.</p>
@@ -336,21 +403,21 @@ document.addEventListener('error', event => {
 
 <div class="demos robots three">
   <figure id="model-aubo_c5">
-    <picture class="demo" style="--ratio:640/672"><source type="image/webp" srcset="assets/robots/aubo_c5-loop.webp"><img src="assets/robots/aubo_c5.gif" width="640" height="672" loading="lazy" fetchpriority="low" decoding="async" alt="The AUBO C5 moves all six joints together. A dashed line traces the tool path. The upper right corner shows the angle of the first joint."></picture>
+    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/aubo_c5-loop.avif"><source type="image/webp" srcset="assets/robots/aubo_c5-loop.webp"><img src="assets/robots/aubo_c5.gif" width="640" height="672" loading="lazy" decoding="async" alt="The AUBO C5 moves all six joints together. A dashed line traces the tool path. The upper right corner shows the angle of the first joint."></picture></template><noscript><img src="assets/robots/aubo_c5.gif" width="640" height="672" loading="lazy" decoding="async" alt="The AUBO C5 moves all six joints together. A dashed line traces the tool path. The upper right corner shows the angle of the first joint."></noscript></span>
     <figcaption>
       <h3>Coordinated six-axis motion</h3>
       <p>All six joints move together to their target angles.</p>
     </figcaption>
   </figure>
   <figure id="model-ur5e">
-    <picture class="demo" style="--ratio:640/672"><source type="image/webp" srcset="assets/robots/ur5e-loop.webp"><img src="assets/robots/ur5e.gif" width="640" height="672" loading="lazy" fetchpriority="low" decoding="async" alt="The UR5e moves around a box that blocks the direct path to the target pose."></picture>
+    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/ur5e-loop.avif"><source type="image/webp" srcset="assets/robots/ur5e-loop.webp"><img src="assets/robots/ur5e.gif" width="640" height="672" loading="lazy" decoding="async" alt="The UR5e moves around a box that blocks the direct path to the target pose."></picture></template><noscript><img src="assets/robots/ur5e.gif" width="640" height="672" loading="lazy" decoding="async" alt="The UR5e moves around a box that blocks the direct path to the target pose."></noscript></span>
     <figcaption>
       <h3>Avoiding a box</h3>
       <p>The arm moves around the box to reach the target pose.</p>
     </figcaption>
   </figure>
   <figure id="model-rm_realbot01">
-    <picture class="demo" style="--ratio:640/672"><source type="image/webp" srcset="assets/robots/rm_realbot01-loop.webp"><img src="assets/robots/rm_realbot01.gif" width="640" height="672" loading="lazy" fetchpriority="low" decoding="async" alt="RealBot 01 uses its left arm, which has seven degrees of freedom, to lift and reorient the tool while avoiding a sphere."></picture>
+    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/rm_realbot01-loop.avif"><source type="image/webp" srcset="assets/robots/rm_realbot01-loop.webp"><img src="assets/robots/rm_realbot01.gif" width="640" height="672" loading="lazy" decoding="async" alt="RealBot 01 uses its left arm, which has seven degrees of freedom, to lift and reorient the tool while avoiding a sphere."></picture></template><noscript><img src="assets/robots/rm_realbot01.gif" width="640" height="672" loading="lazy" decoding="async" alt="RealBot 01 uses its left arm, which has seven degrees of freedom, to lift and reorient the tool while avoiding a sphere."></noscript></span>
     <figcaption>
       <h3>Avoiding a sphere</h3>
       <p>The 7-DOF left arm reorients the tool as it moves around the sphere.</p>
@@ -361,21 +428,21 @@ document.addEventListener('error', event => {
 
 <div class="demos robots three">
   <figure id="model-rm_65b">
-    <picture class="demo" style="--ratio:640/672"><source type="image/webp" srcset="assets/robots/rm_65b-loop.webp"><img src="assets/robots/rm_65b.gif" width="640" height="672" loading="lazy" fetchpriority="low" decoding="async" alt="The RM 65B moves its TCP 700 mm along a straight line with a fixed tool orientation."></picture>
+    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/rm_65b-loop.avif"><source type="image/webp" srcset="assets/robots/rm_65b-loop.webp"><img src="assets/robots/rm_65b.gif" width="640" height="672" loading="lazy" decoding="async" alt="The RM 65B moves its TCP 700 mm along a straight line with a fixed tool orientation."></picture></template><noscript><img src="assets/robots/rm_65b.gif" width="640" height="672" loading="lazy" decoding="async" alt="The RM 65B moves its TCP 700 mm along a straight line with a fixed tool orientation."></noscript></span>
     <figcaption>
       <h3>Translation at a fixed orientation</h3>
       <p>The TCP moves 700&nbsp;mm in a straight line while the tool maintains its orientation.</p>
     </figcaption>
   </figure>
   <figure id="model-ur10e">
-    <picture class="demo" style="--ratio:640/672"><source type="image/webp" srcset="assets/robots/ur10e-loop.webp"><img src="assets/robots/ur10e.gif" width="640" height="672" loading="lazy" fetchpriority="low" decoding="async" alt="The UR10e moves its TCP along a straight line while rotating the tool 90° about its local Y axis."></picture>
+    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/ur10e-loop.avif"><source type="image/webp" srcset="assets/robots/ur10e-loop.webp"><img src="assets/robots/ur10e.gif" width="640" height="672" loading="lazy" decoding="async" alt="The UR10e moves its TCP along a straight line while rotating the tool 90° about its local Y axis."></picture></template><noscript><img src="assets/robots/ur10e.gif" width="640" height="672" loading="lazy" decoding="async" alt="The UR10e moves its TCP along a straight line while rotating the tool 90° about its local Y axis."></noscript></span>
     <figcaption>
       <h3>Simultaneous translation and rotation</h3>
       <p>The TCP follows a straight line as the tool rotates 90° about its local Y axis.</p>
     </figcaption>
   </figure>
   <figure id="model-r1pro">
-    <picture class="demo" style="--ratio:640/672"><source type="image/webp" srcset="assets/robots/r1pro-loop.webp"><img src="assets/robots/r1pro.gif" width="640" height="672" loading="lazy" fetchpriority="low" decoding="async" alt="The R1 Pro coordinates its waist and right arm to move the TCP along a straight path."></picture>
+    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/r1pro-loop.avif"><source type="image/webp" srcset="assets/robots/r1pro-loop.webp"><img src="assets/robots/r1pro.gif" width="640" height="672" loading="lazy" decoding="async" alt="The R1 Pro coordinates its waist and right arm to move the TCP along a straight path."></picture></template><noscript><img src="assets/robots/r1pro.gif" width="640" height="672" loading="lazy" decoding="async" alt="The R1 Pro coordinates its waist and right arm to move the TCP along a straight path."></noscript></span>
     <figcaption>
       <h3>Coordinated waist and arm motion</h3>
       <p>The waist and right arm move together to keep the TCP on a straight path.</p>
@@ -390,14 +457,14 @@ document.addEventListener('error', event => {
 </div>
 <div class="demos">
   <figure id="panda">
-    <picture class="demo" style="--ratio:1200/536"><source type="image/webp" srcset="assets/panda-loop.webp"><img src="assets/panda.gif" width="1200" height="536" loading="lazy" fetchpriority="low" decoding="async" alt="Panda stops at a corner in the first panel, rounds the corner in the second, and retracts and returns after contact in the third."></picture>
+    <span class="demo-slot" style="--ratio:1200/536;--width:1200px"><template><picture class="demo" style="--ratio:1200/536"><source type="image/avif" srcset="assets/panda-loop.avif"><source type="image/webp" srcset="assets/panda-loop.webp"><img src="assets/panda.gif" width="1200" height="536" loading="lazy" decoding="async" alt="Panda stops at a corner in the first panel, rounds the corner in the second, and retracts and returns after contact in the third."></picture></template><noscript><img src="assets/panda.gif" width="1200" height="536" loading="lazy" decoding="async" alt="Panda stops at a corner in the first panel, rounds the corner in the second, and retracts and returns after contact in the third."></noscript></span>
     <figcaption>
       <h3>Stops and corner blending</h3>
       <p>The three panels show a full stop at a corner (left), a smooth blend (center), and retraction and return after contact (right).</p>
     </figcaption>
   </figure>
   <figure id="ur5e_contact">
-    <picture class="demo" style="--ratio:1200/600"><source type="image/webp" srcset="assets/ur5e_contact-loop.webp"><img src="assets/ur5e_contact.gif" width="1200" height="600" loading="lazy" fetchpriority="low" decoding="async" alt="The UR5e approaches along the tool axis, stops at contact, retracts diagonally, and returns to its starting configuration."></picture>
+    <span class="demo-slot" style="--ratio:1200/600;--width:1200px"><template><picture class="demo" style="--ratio:1200/600"><source type="image/avif" srcset="assets/ur5e_contact-loop.avif"><source type="image/webp" srcset="assets/ur5e_contact-loop.webp"><img src="assets/ur5e_contact.gif" width="1200" height="600" loading="lazy" decoding="async" alt="The UR5e approaches along the tool axis, stops at contact, retracts diagonally, and returns to its starting configuration."></picture></template><noscript><img src="assets/ur5e_contact.gif" width="1200" height="600" loading="lazy" decoding="async" alt="The UR5e approaches along the tool axis, stops at contact, retracts diagonally, and returns to its starting configuration."></noscript></span>
     <figcaption>
       <h3>Contact and retraction</h3>
       <p>The tool approaches along its axis, stops at contact, retracts diagonally, and returns to the starting pose of this stage.</p>
@@ -407,28 +474,28 @@ document.addEventListener('error', event => {
 
 <div class="demos robots four">
   <figure id="model-panda">
-    <picture class="demo" style="--ratio:640/672"><source type="image/webp" srcset="assets/robots/panda-loop.webp"><img src="assets/robots/panda.gif" width="640" height="672" loading="lazy" fetchpriority="low" decoding="async" alt="The Panda raises its tool, moves it horizontally, and lowers it, blending both corners."></picture>
+    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/panda-loop.avif"><source type="image/webp" srcset="assets/robots/panda-loop.webp"><img src="assets/robots/panda.gif" width="640" height="672" loading="lazy" decoding="async" alt="The Panda raises its tool, moves it horizontally, and lowers it, blending both corners."></picture></template><noscript><img src="assets/robots/panda.gif" width="640" height="672" loading="lazy" decoding="async" alt="The Panda raises its tool, moves it horizontally, and lowers it, blending both corners."></noscript></span>
     <figcaption>
       <h3>Corner blending</h3>
       <p>The tool moves up, across, and down in one continuous motion.</p>
     </figcaption>
   </figure>
   <figure id="model-piper">
-    <picture class="demo" style="--ratio:640/672"><source type="image/webp" srcset="assets/robots/piper-loop.webp"><img src="assets/robots/piper.gif" width="640" height="672" loading="lazy" fetchpriority="low" decoding="async" alt="PiPER approaches the target, stops at contact, retracts diagonally, and returns to its starting configuration."></picture>
+    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/piper-loop.avif"><source type="image/webp" srcset="assets/robots/piper-loop.webp"><img src="assets/robots/piper.gif" width="640" height="672" loading="lazy" decoding="async" alt="PiPER approaches the target, stops at contact, retracts diagonally, and returns to its starting configuration."></picture></template><noscript><img src="assets/robots/piper.gif" width="640" height="672" loading="lazy" decoding="async" alt="PiPER approaches the target, stops at contact, retracts diagonally, and returns to its starting configuration."></noscript></span>
     <figcaption>
       <h3>Contact and return</h3>
       <p>The tool stops at contact, retracts diagonally, and returns to its starting pose.</p>
     </figcaption>
   </figure>
   <figure id="model-ip">
-    <picture class="demo" style="--ratio:640/672"><source type="image/webp" srcset="assets/robots/ip-loop.webp"><img src="assets/robots/ip.gif" width="640" height="672" loading="lazy" fetchpriority="low" decoding="async" alt="The IP robot coordinates its waist and left arm to approach, grasp, lift, and carry the part back."></picture>
+    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/ip-loop.avif"><source type="image/webp" srcset="assets/robots/ip-loop.webp"><img src="assets/robots/ip.gif" width="640" height="672" loading="lazy" decoding="async" alt="The IP robot coordinates its waist and left arm to approach, grasp, lift, and carry the part back."></picture></template><noscript><img src="assets/robots/ip.gif" width="640" height="672" loading="lazy" decoding="async" alt="The IP robot coordinates its waist and left arm to approach, grasp, lift, and carry the part back."></noscript></span>
     <figcaption>
       <h3>Coordinated grasp and lift</h3>
       <p>The waist and left arm move together to lift the workpiece and carry it back.</p>
     </figcaption>
   </figure>
   <figure id="model-daxbot">
-    <picture class="demo" style="--ratio:640/672"><source type="image/webp" srcset="assets/robots/daxbot-loop.webp"><img src="assets/robots/daxbot.gif" width="640" height="672" loading="lazy" fetchpriority="low" decoding="async" alt="Daxbot’s left arm rises, turns, moves laterally, lowers, moves inward, retracts, and returns to its initial configuration."></picture>
+    <span class="demo-slot" style="--ratio:640/672;--width:640px"><template><picture class="demo" style="--ratio:640/672"><source type="image/avif" srcset="assets/robots/daxbot-loop.avif"><source type="image/webp" srcset="assets/robots/daxbot-loop.webp"><img src="assets/robots/daxbot.gif" width="640" height="672" loading="lazy" decoding="async" alt="Daxbot’s left arm rises, turns, moves laterally, lowers, moves inward, retracts, and returns to its initial configuration."></picture></template><noscript><img src="assets/robots/daxbot.gif" width="640" height="672" loading="lazy" decoding="async" alt="Daxbot’s left arm rises, turns, moves laterally, lowers, moves inward, retracts, and returns to its initial configuration."></noscript></span>
     <figcaption>
       <h3>Continuous seven-stage motion</h3>
       <p>Six smooth blends connect seven stages as the left arm returns to its starting configuration.</p>
@@ -443,14 +510,14 @@ document.addEventListener('error', event => {
 </div>
 <div class="demos">
   <figure id="blend">
-    <picture class="demo" style="--ratio:1200/600"><source type="image/webp" srcset="assets/blend-loop.webp"><img src="assets/blend.gif" width="1200" height="600" loading="lazy" fetchpriority="low" decoding="async" alt="For blend radii of 0, 50, and 90 mm, the path deviates from waypoint B by approximately 0.1, 14.2, and 36.8 mm, respectively. The blue curves show TCP speed."></picture>
+    <span class="demo-slot" style="--ratio:1200/600;--width:1200px"><template><picture class="demo" style="--ratio:1200/600"><source type="image/avif" srcset="assets/blend-loop.avif"><source type="image/webp" srcset="assets/blend-loop.webp"><img src="assets/blend.gif" width="1200" height="600" loading="lazy" decoding="async" alt="For blend radii of 0, 50, and 90 mm, the path deviates from waypoint B by approximately 0.1, 14.2, and 36.8 mm, respectively. The blue curves show TCP speed."></picture></template><noscript><img src="assets/blend.gif" width="1200" height="600" loading="lazy" decoding="async" alt="For blend radii of 0, 50, and 90 mm, the path deviates from waypoint B by approximately 0.1, 14.2, and 36.8 mm, respectively. The blue curves show TCP speed."></noscript></span>
     <figcaption>
       <h3>Effect of the blend radius</h3>
       <p>At blend radii of 0, 50, and 90&nbsp;mm, the path deviates from waypoint B by about 0.1, 14.2, and 36.8&nbsp;mm, respectively. The blue curves show TCP speed.</p>
     </figcaption>
   </figure>
   <figure id="trajectory-sampling">
-    <picture class="demo" style="--ratio:1200/600"><source type="image/webp" srcset="assets/trajectory-loop.webp"><img src="assets/trajectory.gif" width="1200" height="600" loading="lazy" fetchpriority="low" decoding="async" alt="The plots show the position, velocity, acceleration, and jerk of joint 1 during linear motion."></picture>
+    <span class="demo-slot" style="--ratio:1200/600;--width:1200px"><template><picture class="demo" style="--ratio:1200/600"><source type="image/avif" srcset="assets/trajectory-loop.avif"><source type="image/webp" srcset="assets/trajectory-loop.webp"><img src="assets/trajectory.gif" width="1200" height="600" loading="lazy" decoding="async" alt="The plots show the position, velocity, acceleration, and jerk of joint 1 during linear motion."></picture></template><noscript><img src="assets/trajectory.gif" width="1200" height="600" loading="lazy" decoding="async" alt="The plots show the position, velocity, acceleration, and jerk of joint 1 during linear motion."></noscript></span>
     <figcaption>
       <h3>Joint trajectory sampling</h3>
       <p>From top to bottom, the plots show the position, velocity, acceleration, and jerk of joint&nbsp;1.</p>
@@ -482,21 +549,21 @@ document.addEventListener('error', event => {
       <h3 data-stage="02">Planning group configuration</h3>
       <p>The UR5e planning group includes the six movable joints between base_link and wrist_3_link.</p>
     </figcaption>
-    <picture class="demo" style="--ratio:1152/648"><source type="image/webp" srcset="assets/create_group-loop.webp" media="(max-width: 900px), (pointer: coarse)"><img src="assets/create_group.gif" width="1152" height="648" loading="lazy" fetchpriority="low" decoding="async" alt="The Viewer shows how to name a planning group, select the base and tip links, and save the configuration."></picture>
+    <span class="demo-slot" style="--ratio:1152/648;--width:1152px"><template><picture class="demo" style="--ratio:1152/648"><source type="image/avif" srcset="assets/create_group-loop.avif" media="(max-width: 900px), (pointer: coarse)"><source type="image/webp" srcset="assets/create_group-loop.webp" media="(max-width: 900px), (pointer: coarse)"><img src="assets/create_group.gif" width="1152" height="648" loading="lazy" decoding="async" alt="The Viewer shows how to name a planning group, select the base and tip links, and save the configuration."></picture></template><noscript><img src="assets/create_group.gif" width="1152" height="648" loading="lazy" decoding="async" alt="The Viewer shows how to name a planning group, select the base and tip links, and save the configuration."></noscript></span>
   </figure>
   <figure id="tcp_offset">
     <figcaption class="stage">
       <h3 data-stage="03">Tool center point offset</h3>
       <p>The TCP shifts 100&nbsp;mm along the tip link’s local Z axis. The tip link remains fixed.</p>
     </figcaption>
-    <picture class="demo" style="--ratio:1152/648"><source type="image/webp" srcset="assets/tcp_offset-loop.webp" media="(max-width: 900px), (pointer: coarse)"><img src="assets/tcp_offset.gif" width="1152" height="648" loading="lazy" fetchpriority="low" decoding="async" alt="Setting the Z offset separates the TCP frame from the tip link frame."></picture>
+    <span class="demo-slot" style="--ratio:1152/648;--width:1152px"><template><picture class="demo" style="--ratio:1152/648"><source type="image/avif" srcset="assets/tcp_offset-loop.avif" media="(max-width: 900px), (pointer: coarse)"><source type="image/webp" srcset="assets/tcp_offset-loop.webp" media="(max-width: 900px), (pointer: coarse)"><img src="assets/tcp_offset.gif" width="1152" height="648" loading="lazy" decoding="async" alt="Setting the Z offset separates the TCP frame from the tip link frame."></picture></template><noscript><img src="assets/tcp_offset.gif" width="1152" height="648" loading="lazy" decoding="async" alt="Setting the Z offset separates the TCP frame from the tip link frame."></noscript></span>
   </figure>
   <figure id="quickstart">
     <figcaption class="stage">
       <h3 data-stage="04">Trajectory planning and playback</h3>
       <p>The Viewer plans a trajectory to the target joint angles and plays it back.</p>
     </figcaption>
-    <picture class="demo" style="--ratio:1152/648"><source type="image/webp" srcset="assets/quickstart-loop.webp" media="(max-width: 900px), (pointer: coarse)"><img src="assets/quickstart.gif" width="1152" height="648" loading="lazy" fetchpriority="low" decoding="async" alt="The Viewer shows how to adjust the target joint angles, preview the trajectory, and play it back."></picture>
+    <span class="demo-slot" style="--ratio:1152/648;--width:1152px"><template><picture class="demo" style="--ratio:1152/648"><source type="image/avif" srcset="assets/quickstart-loop.avif" media="(max-width: 900px), (pointer: coarse)"><source type="image/webp" srcset="assets/quickstart-loop.webp" media="(max-width: 900px), (pointer: coarse)"><img src="assets/quickstart.gif" width="1152" height="648" loading="lazy" decoding="async" alt="The Viewer shows how to adjust the target joint angles, preview the trajectory, and play it back."></picture></template><noscript><img src="assets/quickstart.gif" width="1152" height="648" loading="lazy" decoding="async" alt="The Viewer shows how to adjust the target joint angles, preview the trajectory, and play it back."></noscript></span>
   </figure>
 </div>
 </aside>

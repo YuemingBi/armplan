@@ -20,20 +20,84 @@
 <meta property="og:image:alt" content="ArmPlan 正运动学与逆运动学演示">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","url":"https://yuemingbi.github.io/armplan/manual.html","name":"ArmPlan 使用手册与 Python API 参考","inLanguage":"zh-CN","description":"从安装 ArmPlan、导入 URDF 和配置规划组开始，通过 Python 示例学习机械臂正逆运动学、碰撞检测、单段与多段运动规划和轨迹采样，查阅 API 参数与返回值。","keywords":"ArmPlan 使用手册, ArmPlan Python API, 机械臂运动规划教程, URDF, 规划组, 正逆运动学, 碰撞检测, 多段运动规划, 轨迹采样","isPartOf":{"@type":"WebSite","@id":"https://yuemingbi.github.io/armplan/#website","name":"ArmPlan","url":"https://yuemingbi.github.io/armplan/"},"headline":"ArmPlan 使用手册与 Python API 参考","about":{"@type":"SoftwareApplication","@id":"https://yuemingbi.github.io/armplan/#software","name":"ArmPlan","url":"https://yuemingbi.github.io/armplan/","sameAs":"https://pypi.org/project/armplan/","applicationCategory":"DeveloperApplication","operatingSystem":"Linux","softwareRequirements":"Python"}}</script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="site.css?c=a335e667">
-<link rel="stylesheet" href="manual.css?c=5154ccaf">
+<link rel="stylesheet" href="site.css?c=384c0151">
+<link rel="stylesheet" href="manual.css?c=7dff5b92">
 <script data-inline="media.js">'use strict';
 
-// If the animation cannot be fetched or decoded, let <picture> use its GIF.
-// Capture errors before the first image request, even on cached pages.
-document.addEventListener('error', event => {
-  const image = event.target;
-  if (image instanceof HTMLImageElement && image.matches('picture.demo > img')) {
-    image.parentElement.querySelector('source')?.remove();
+(() => {
+  // iOS 16.0 can accept AVIF without animating the sequence.
+  const stillOnly = /\bOS 16_0(?:_|\b)/.test(navigator.userAgent);
+  function preferWebP(root) {
+    if (stillOnly) root.querySelector('source[type="image/avif"]')?.remove();
   }
-}, true);
+
+  // Browsers may skip a format altogether. Drop the candidate that actually
+  // failed so a bad response cannot prevent the next format or GIF loading.
+  document.addEventListener('error', event => {
+    const img = event.target;
+    if (!(img instanceof HTMLImageElement) || !img.matches('picture.demo > img')) return;
+    const sources = [...img.parentElement.querySelectorAll('source')];
+    const failed = sources.find(s => new URL(s.srcset, document.baseURI).href === img.currentSrc);
+    if (failed) failed.remove();
+    else if (!img.currentSrc) sources[0]?.remove();
+  }, true);
+
+  function show(slot) {
+    const content = slot.querySelector('template').content;
+    preferWebP(content);
+    slot.replaceWith(content);
+  }
+
+  function observe(slots) {
+    if (!('IntersectionObserver' in window)) {
+      slots.forEach(show);
+      return;
+    }
+    const pending = new Map();
+    function schedule(target) {
+      const y = scrollY;
+      pending.set(target, setTimeout(() => {
+        pending.delete(target);
+        // During a fling one screenful can pass before an observer update.
+        if (Math.abs(scrollY - y) > innerHeight / 4) return schedule(target);
+        observer.unobserve(target);
+        show(target);
+      }, 70));
+    }
+    const observer = new IntersectionObserver(entries => {
+      for (const {target, isIntersecting} of entries) {
+        clearTimeout(pending.get(target));
+        pending.delete(target);
+        if (isIntersecting) schedule(target);
+      }
+    }, {rootMargin:'100px 0px'});
+    slots.forEach(slot => observer.observe(slot));
+  }
+
+  function init() {
+    preferWebP(document);
+    const first = document.querySelector('#fk-ik img');
+    let timer;
+    function start() {
+      clearTimeout(timer);
+      first?.removeEventListener('load', start);
+      window.removeEventListener('scroll', start);
+      const second = document.querySelector('#dual_ik .demo-slot');
+      if (second && !location.hash && !scrollY) show(second);
+      observe(document.querySelectorAll('.demo-slot'));
+    }
+    // Don't let a stalled first request block the rest of the page.
+    if (!first || location.hash || scrollY || first.complete) return start();
+    timer = setTimeout(start, 2500);
+    first.addEventListener('load', start);
+    window.addEventListener('scroll', start, {passive:true});
+  }
+
+  // The inline script is in the head. Don't wait for unrelated deferred scripts.
+  document.addEventListener('readystatechange', init, {once:true});
+})();
 </script>
-<script defer src="manual.js?c=d7440208"></script>
+<script defer src="manual.js?c=bcdcdd89"></script>
 </head>
 <body id="top">
 <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0"><defs>
@@ -120,14 +184,14 @@ document.addEventListener('error', event => {
 <li>确认蓝色运动链有 <strong>6 个自由度</strong>，点击“保存并应用配置”，切换到“规划”页。</li>
 </ol>
 <p>连续创建多个组时，用“添加规划组”暂存当前组，最后一次性保存。</p>
-<p><picture class="demo" style="--ratio:1152/648"><source type="image/webp" srcset="assets/create_group-loop.webp" media="(max-width: 900px), (pointer: coarse)"><img loading="lazy" fetchpriority="low" width="1152" height="648" src="assets/create_group.gif" alt="在 UR5e 空配置中填写组名、选择基座和末端、核对自由度并保存"></picture></p>
+<p><span class="demo-slot" style="--ratio:1152/648;--width:1152px"><template><picture class="demo" style="--ratio:1152/648"><source type="image/avif" srcset="assets/create_group-loop.avif" media="(max-width: 900px), (pointer: coarse)"><source type="image/webp" srcset="assets/create_group-loop.webp" media="(max-width: 900px), (pointer: coarse)"><img loading="lazy" width="1152" height="648" src="assets/create_group.gif" alt="在 UR5e 空配置中填写组名、选择基座和末端、核对自由度并保存"></picture></template><noscript><img loading="lazy" width="1152" height="648" src="assets/create_group.gif" alt="在 UR5e 空配置中填写组名、选择基座和末端、核对自由度并保存"></noscript></span></p>
 <h4 id="133-规划与播放" data-alternate="133-plan-and-play-a-trajectory">1.3.3 规划与播放</h4>
 <ol>
 <li>将“规划组”设为 <code>arm</code>，“规划方法”设为“关节”。</li>
 <li>拖动目标关节滑块或输入关节角，观察青色虚影显示的目标姿态。</li>
 <li>点击“规划”预览轨迹，再点击“播放”。拖动时间轴查看各时刻的关节状态。</li>
 </ol>
-<p><picture class="demo" style="--ratio:1152/648"><source type="image/webp" srcset="assets/quickstart-loop.webp" media="(max-width: 900px), (pointer: coarse)"><img loading="lazy" fetchpriority="low" width="1152" height="648" src="assets/quickstart.gif" alt="选择关节规划，调整目标关节，预览轨迹并播放"></picture></p>
+<p><span class="demo-slot" style="--ratio:1152/648;--width:1152px"><template><picture class="demo" style="--ratio:1152/648"><source type="image/avif" srcset="assets/quickstart-loop.avif" media="(max-width: 900px), (pointer: coarse)"><source type="image/webp" srcset="assets/quickstart-loop.webp" media="(max-width: 900px), (pointer: coarse)"><img loading="lazy" width="1152" height="648" src="assets/quickstart.gif" alt="选择关节规划，调整目标关节，预览轨迹并播放"></picture></template><noscript><img loading="lazy" width="1152" height="648" src="assets/quickstart.gif" alt="选择关节规划，调整目标关节，预览轨迹并播放"></noscript></span></p>
 <p>Viewer 从实体模型的当前姿态开始规划。起点碰撞时，在“配置 → 规划组 → 命名姿态”中调整关节，记录无碰撞的 <code>home</code> 并保存配置。</p>
 <h3 id="14-python-关节规划" data-alternate="14-joint-planning-in-python">1.4 Python 关节规划</h3>
 <p>在 <code>your_robot_config/</code> 的上一级目录运行。从各关节的限位中点出发，让第一个规划组的末关节移动全行程的 1%。</p>
@@ -189,7 +253,7 @@ else:
 <p><code>tcp_offset</code> 定义工具中心点（TCP）相对 Tip 的位姿，顺序为 <code>[x, y, z, roll, pitch, yaw]</code>，单位为 m 和 rad。默认 TCP 与 Tip 重合。</p>
 <p><img loading="lazy" width="1200" height="600" src="assets/configuration.png" alt="从基座经末端连杆到 TCP 的变换"></p>
 <p>在 Viewer 的“TCP 偏移”中将 Z 设为 <code>0.10</code>，其余五项设为零。TCP 沿 Tip 的蓝色轴移动 100 mm，Tip 保持原位。保存后，正逆运动学、雅可比矩阵和笛卡尔规划共用该偏移。</p>
-<p><picture class="demo" style="--ratio:1152/648"><source type="image/webp" srcset="assets/tcp_offset-loop.webp" media="(max-width: 900px), (pointer: coarse)"><img loading="lazy" fetchpriority="low" width="1152" height="648" src="assets/tcp_offset.gif" alt="在 Viewer 中输入局部 Z 偏移，观察 TCP 与 Tip 分离并保存"></picture></p>
+<p><span class="demo-slot" style="--ratio:1152/648;--width:1152px"><template><picture class="demo" style="--ratio:1152/648"><source type="image/avif" srcset="assets/tcp_offset-loop.avif" media="(max-width: 900px), (pointer: coarse)"><source type="image/webp" srcset="assets/tcp_offset-loop.webp" media="(max-width: 900px), (pointer: coarse)"><img loading="lazy" width="1152" height="648" src="assets/tcp_offset.gif" alt="在 Viewer 中输入局部 Z 偏移，观察 TCP 与 Tip 分离并保存"></picture></template><noscript><img loading="lazy" width="1152" height="648" src="assets/tcp_offset.gif" alt="在 Viewer 中输入局部 Z 偏移，观察 TCP 与 Tip 分离并保存"></noscript></span></p>
 <h4 id="212-命名姿态与运动上限" data-alternate="212-named-poses-and-motion-limits">2.1.2 命名姿态与运动上限</h4>
 <ul>
 <li><strong>命名姿态</strong>　调整关节并填写名称，点击“记录当前姿态”并保存。Viewer 启动时从中性姿态出发，按配置顺序应用各组的 <code>home</code>，最后应用 <code>--state</code> 指定的姿态。</li>
@@ -356,7 +420,7 @@ for name in robot.group_names:
 <p><code>A_T_B</code> 表示 B 在 A 坐标系中的位姿。已知目标在根坐标系下的位姿 <code>root_T_target</code> 时，用 <code>root_T_base.inverse() @ root_T_target</code> 转到组基座坐标系。</p>
 <h3 id="23-位姿与运动学" data-alternate="23-poses-and-kinematics">2.3 位姿与运动学</h3>
 <p><strong>正运动学（FK）</strong> 根据关节位置计算 TCP 位姿。<strong>逆运动学（IK）</strong> 从关节初值出发，求解能到达目标位姿的关节位置。</p>
-<p><picture class="demo" style="--ratio:1080/540"><source type="image/webp" srcset="assets/kinematics-loop.webp"><img loading="lazy" fetchpriority="low" width="1080" height="540" src="assets/kinematics.gif" alt="左侧改变关节位置观察 TCP，右侧移动 TCP 观察关节解"></picture></p>
+<p><span class="demo-slot" style="--ratio:1080/540;--width:1080px"><template><picture class="demo" style="--ratio:1080/540"><source type="image/avif" srcset="assets/kinematics-loop.avif"><source type="image/webp" srcset="assets/kinematics-loop.webp"><img loading="lazy" width="1080" height="540" src="assets/kinematics.gif" alt="左侧改变关节位置观察 TCP，右侧移动 TCP 观察关节解"></picture></template><noscript><img loading="lazy" width="1080" height="540" src="assets/kinematics.gif" alt="左侧改变关节位置观察 TCP，右侧移动 TCP 观察关节解"></noscript></span></p>
 <h4 id="231-正解与逆解" data-alternate="231-forward-and-inverse-kinematics">2.3.1 正解与逆解</h4>
 <p>用 FK 计算起始 TCP 位姿，再沿组基座的 +Y 方向平移 300 mm，保持朝向。IK 以 <code>seed</code> 为初值，传入 <code>state=start</code> 检查候选解的终点碰撞。</p>
 <pre><code class="language-python">import armplan as ap
@@ -382,7 +446,7 @@ else:
 <h4 id="232-双臂连续-ik" data-alternate="232-continuous-dual-arm-ik">2.3.2 双臂连续 IK</h4>
 <p>RealBot 01 的左右手沿两条「∞」形轨迹运动，右手比左手提前四分之一周期。每侧独立调用 <code>group.ik(seed, target)</code>，用本次返回的 <code>ik.joints</code> 作为下一帧的 <code>seed</code>。</p>
 <p>左右臂各求解一次计为一帧。FPS 只统计 IK 求解，整机碰撞检查在两侧关节解合并后执行。</p>
-<p><picture class="demo" style="--ratio:1040/648"><source type="image/webp" srcset="assets/dual_ik-loop.webp"><img loading="lazy" fetchpriority="low" width="1040" height="648" src="assets/dual_ik.gif" alt="RealBot 01 双臂追踪移动目标，右侧同步显示 14 个关节角和两侧 TCP 的位置、旋转误差"></picture></p>
+<p><span class="demo-slot" style="--ratio:1040/648;--width:1040px"><template><picture class="demo" style="--ratio:1040/648"><source type="image/avif" srcset="assets/dual_ik-loop.avif"><source type="image/webp" srcset="assets/dual_ik-loop.webp"><img loading="lazy" width="1040" height="648" src="assets/dual_ik.gif" alt="RealBot 01 双臂追踪移动目标，右侧同步显示 14 个关节角和两侧 TCP 的位置、旋转误差"></picture></template><noscript><img loading="lazy" width="1040" height="648" src="assets/dual_ik.gif" alt="RealBot 01 双臂追踪移动目标，右侧同步显示 14 个关节角和两侧 TCP 的位置、旋转误差"></noscript></span></p>
 <h4 id="233-位姿格式转换" data-alternate="233-convert-pose-representations">2.3.3 位姿格式转换</h4>
 <p>下例将绕 Z 轴旋转 90° 的位姿从欧拉角转为四元数、齐次矩阵，再读回欧拉角。</p>
 <pre><code class="language-python">import armplan as ap
@@ -395,7 +459,7 @@ print(from_matrix.as_xyz_rpy(degrees=True))
 </code></pre>
 <h3 id="24-碰撞检测与避障" data-alternate="24-collision-detection-and-avoidance">2.4 碰撞检测与避障</h3>
 <p>Viewer 用红色标出发生碰撞的连杆，侧栏列出碰撞双方。在“障碍物”中添加箱体，拖动坐标轴平移，拖动圆环旋转。选择“无”结束编辑，点击“删除所选”移除物体。</p>
-<p><picture class="demo" style="--ratio:1080/540"><source type="image/webp" srcset="assets/collision-loop.webp"><img loading="lazy" fetchpriority="low" width="1080" height="540" src="assets/collision.gif" alt="左侧为连杆自碰撞，右侧为手腕与箱体碰撞"></picture></p>
+<p><span class="demo-slot" style="--ratio:1080/540;--width:1080px"><template><picture class="demo" style="--ratio:1080/540"><source type="image/avif" srcset="assets/collision-loop.avif"><source type="image/webp" srcset="assets/collision-loop.webp"><img loading="lazy" width="1080" height="540" src="assets/collision.gif" alt="左侧为连杆自碰撞，右侧为手腕与箱体碰撞"></picture></template><noscript><img loading="lazy" width="1080" height="540" src="assets/collision.gif" alt="左侧为连杆自碰撞，右侧为手腕与箱体碰撞"></noscript></span></p>
 <h4 id="241-检查状态和路径" data-alternate="241-check-states-and-paths">2.4.1 检查状态和路径</h4>
 <p>让第一个关节从 −0.85 rad 转到 0.85 rad。箱体位于直连路径中间，位置相对机器人根坐标系定义。</p>
 <pre><code class="language-python">import armplan as ap
@@ -472,7 +536,7 @@ for contacts in ([], [rule]):
 <h4 id="244-点云碰撞检测" data-alternate="244-point-cloud-collision-detection">2.4.4 点云碰撞检测</h4>
 <p>用 <code>scene = ap.Scene(points=points, resolution=0.02)</code> 载入根坐标系下的 <code>(N, 3)</code> 点云，调用 <code>robot.collision.colliding_pairs(state, scene=scene)</code> 获取全部碰撞对。</p>
 <p>4,200 个点组成的平面沿 X 轴往返穿过 Daxbot 全身和底盘。红色标出碰撞连杆，橙色标出碰撞体素。FPS 表示每秒完成的点云更新与整机碰撞查询次数。</p>
-<p><picture class="demo" style="--ratio:1040/648"><source type="image/webp" srcset="assets/point_cloud-loop.webp"><img loading="lazy" fetchpriority="low" width="1040" height="648" src="assets/point_cloud.gif" alt="平面点云从身前穿到身后再返回，右侧同步显示碰撞截面"></picture></p>
+<p><span class="demo-slot" style="--ratio:1040/648;--width:1040px"><template><picture class="demo" style="--ratio:1040/648"><source type="image/avif" srcset="assets/point_cloud-loop.avif"><source type="image/webp" srcset="assets/point_cloud-loop.webp"><img loading="lazy" width="1040" height="648" src="assets/point_cloud.gif" alt="平面点云从身前穿到身后再返回，右侧同步显示碰撞截面"></picture></template><noscript><img loading="lazy" width="1040" height="648" src="assets/point_cloud.gif" alt="平面点云从身前穿到身后再返回，右侧同步显示碰撞截面"></noscript></span></p>
 <h3 id="25-关节位姿与直线规划" data-alternate="25-joint-pose-and-linear-planning">2.5 关节、位姿与直线规划</h3>
 <table>
 <thead>
@@ -503,7 +567,7 @@ for contacts in ([], [rule]):
 <td>选择“序列规划”，按顺序添加阶段</td>
 </tr>
 </tbody></table>
-<p><picture class="demo" style="--ratio:1200/600"><source type="image/webp" srcset="assets/planning-loop.webp"><img loading="lazy" fetchpriority="low" width="1200" height="600" src="assets/planning.gif" alt="相同起点和目标下，关节、位姿和直线三种规划的 TCP 路径"></picture></p>
+<p><span class="demo-slot" style="--ratio:1200/600;--width:1200px"><template><picture class="demo" style="--ratio:1200/600"><source type="image/avif" srcset="assets/planning-loop.avif"><source type="image/webp" srcset="assets/planning-loop.webp"><img loading="lazy" width="1200" height="600" src="assets/planning.gif" alt="相同起点和目标下，关节、位姿和直线三种规划的 TCP 路径"></picture></template><noscript><img loading="lazy" width="1200" height="600" src="assets/planning.gif" alt="相同起点和目标下，关节、位姿和直线三种规划的 TCP 路径"></noscript></span></p>
 <h4 id="251-比较三种路径" data-alternate="251-compare-the-three-paths">2.5.1 比较三种路径</h4>
 <p>沿用箱体避障示例的起点和目标，在空场景中比较三种路径。将 <code>tcp_offset</code> 显式设为零，TCP 与末端重合。</p>
 <pre><code class="language-python">import armplan as ap
@@ -551,7 +615,7 @@ else:
 </code></pre>
 <h3 id="26-多阶段规划与圆滑过渡" data-alternate="26-multi-stage-planning-and-blending">2.6 多阶段规划与圆滑过渡</h3>
 <p>在 Viewer 中选择“序列规划”，按顺序添加<strong>阶段</strong>（Stage）。每个阶段指定规划方法和目标，前一阶段的终态是下一阶段的起点。</p>
-<p><picture class="demo" style="--ratio:1200/536"><source type="image/webp" srcset="assets/panda-loop.webp"><img loading="lazy" fetchpriority="low" width="1200" height="536" src="assets/panda.gif" alt="Panda 在两个转角分别停稳或圆滑通过，第三列展示接触后撤离并返回"></picture></p>
+<p><span class="demo-slot" style="--ratio:1200/536;--width:1200px"><template><picture class="demo" style="--ratio:1200/536"><source type="image/avif" srcset="assets/panda-loop.avif"><source type="image/webp" srcset="assets/panda-loop.webp"><img loading="lazy" width="1200" height="536" src="assets/panda.gif" alt="Panda 在两个转角分别停稳或圆滑通过，第三列展示接触后撤离并返回"></picture></template><noscript><img loading="lazy" width="1200" height="536" src="assets/panda.gif" alt="Panda 在两个转角分别停稳或圆滑通过，第三列展示接触后撤离并返回"></noscript></span></p>
 <h4 id="261-在指定位置停稳" data-alternate="261-stop-at-a-specified-position">2.6.1 在指定位置停稳</h4>
 <p>在拍照或操作工具的位置设置 <code>stop_name</code>。规划器在该处将速度和加速度降为零，并按停止点划分<strong>运动段</strong>（Block）。</p>
 <pre><code class="language-python">import armplan as ap
@@ -578,7 +642,7 @@ for block in result.blocks:
 <p>第一段停在 <code>inspect</code>，第二段回到起点。<code>result.trajectory</code> 保存完整轨迹。Viewer 的“轨迹 → 播放范围”可切换整条轨迹和单个运动段。</p>
 <h4 id="262-连续通过转角" data-alternate="262-blend-through-a-corner">2.6.2 连续通过转角</h4>
 <p>从 A 经 B 到 C 时，在<strong>到达 B 的阶段</strong>设置 <code>blend_radius</code>。半径限定 TCP 可以偏离 B 点的范围，单位为 m。</p>
-<p><picture class="demo" style="--ratio:1200/600"><source type="image/webp" srcset="assets/blend-loop.webp"><img loading="lazy" fetchpriority="low" width="1200" height="600" src="assets/blend.gif" alt="两个直线阶段在 0、50、90 mm 过渡半径下的 TCP 路径和速度"></picture></p>
+<p><span class="demo-slot" style="--ratio:1200/600;--width:1200px"><template><picture class="demo" style="--ratio:1200/600"><source type="image/avif" srcset="assets/blend-loop.avif"><source type="image/webp" srcset="assets/blend-loop.webp"><img loading="lazy" width="1200" height="600" src="assets/blend.gif" alt="两个直线阶段在 0、50、90 mm 过渡半径下的 TCP 路径和速度"></picture></template><noscript><img loading="lazy" width="1200" height="600" src="assets/blend.gif" alt="两个直线阶段在 0、50、90 mm 过渡半径下的 TCP 路径和速度"></noscript></span></p>
 <p>沿组基座的 +X、+Y 方向各移动 100 mm，比较 0、50、90 mm 三档过渡半径。</p>
 <pre><code class="language-python">import armplan as ap
 
@@ -602,7 +666,7 @@ for radius_mm in (0, 50, 90):
 <h3 id="27-接触抓取与放置" data-alternate="27-contact-picking-and-placing">2.7 接触、抓取与放置</h3>
 <h4 id="271-接触后返回起点" data-alternate="271-return-to-the-starting-position-after-contact">2.7.1 接触后返回起点</h4>
 <p>在 Viewer 的“序列规划”中添加“接触”阶段，勾选“返回起点”。撤离后，机械臂回到该阶段开始时的关节位置。</p>
-<p><picture class="demo" style="--ratio:1200/600"><source type="image/webp" srcset="assets/ur5e_contact-loop.webp"><img loading="lazy" fetchpriority="low" width="1200" height="600" src="assets/ur5e_contact.gif" alt="UR5e 在 grasp 处停稳，沿斜线撤离并返回本阶段起点"></picture></p>
+<p><span class="demo-slot" style="--ratio:1200/600;--width:1200px"><template><picture class="demo" style="--ratio:1200/600"><source type="image/avif" srcset="assets/ur5e_contact-loop.avif"><source type="image/webp" srcset="assets/ur5e_contact-loop.webp"><img loading="lazy" width="1200" height="600" src="assets/ur5e_contact.gif" alt="UR5e 在 grasp 处停稳，沿斜线撤离并返回本阶段起点"></picture></template><noscript><img loading="lazy" width="1200" height="600" src="assets/ur5e_contact.gif" alt="UR5e 在 grasp 处停稳，沿斜线撤离并返回本阶段起点"></noscript></span></p>
 <p>目标位姿相对组基座，接近和撤离偏移相对<strong>接触点的 TCP 坐标系</strong>。下例沿局部 +Z 接近，在 <code>grasp</code> 停稳，再沿 +X、−Z 斜向撤离。</p>
 <pre><code class="language-python">import armplan as ap
 
@@ -680,7 +744,7 @@ else:
 <h3 id="28-轨迹采样与衔接" data-alternate="28-trajectory-sampling-and-transitions">2.8 轨迹采样与衔接</h3>
 <h4 id="281-单点查询与定频采样" data-alternate="281-evaluate-a-single-instant-and-sample-at-a-fixed-rate">2.8.1 单点查询与定频采样</h4>
 <p>拖动 Viewer 时间轴，曲线上的竖线标出对应时刻的关节位置、速度、加速度和加加速度。</p>
-<p><picture class="demo" style="--ratio:1200/600"><source type="image/webp" srcset="assets/trajectory-loop.webp"><img loading="lazy" fetchpriority="low" width="1200" height="600" src="assets/trajectory.gif" alt="轨迹回放同步显示关节位置、速度、加速度和加加速度"></picture></p>
+<p><span class="demo-slot" style="--ratio:1200/600;--width:1200px"><template><picture class="demo" style="--ratio:1200/600"><source type="image/avif" srcset="assets/trajectory-loop.avif"><source type="image/webp" srcset="assets/trajectory-loop.webp"><img loading="lazy" width="1200" height="600" src="assets/trajectory.gif" alt="轨迹回放同步显示关节位置、速度、加速度和加加速度"></picture></template><noscript><img loading="lazy" width="1200" height="600" src="assets/trajectory.gif" alt="轨迹回放同步显示关节位置、速度、加速度和加加速度"></noscript></span></p>
 <p>沿用第 2.5.1 节的直线运动，先读取轨迹中点，再按 100 Hz 采样。</p>
 <pre><code class="language-python">import armplan as ap
 

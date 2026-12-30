@@ -12,6 +12,8 @@ const copyText = english ? 'Copy' : '复制';
 if (location.protocol === 'file:') {
   all('a[href="./"]').forEach(link => link.href = 'index.html');
 }
+// Raw fallback HTML is not part of the manual's searchable text.
+all('.demo-slot noscript').forEach(node => node.remove());
 const index = all('article h2, article h3, article h4').map(heading => {
   const parts = [];
   const methods = new Set();
