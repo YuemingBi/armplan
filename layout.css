@@ -72,6 +72,12 @@ html{scroll-padding-top:67px}
 }
 
 /* Demonstrations */
+.demo-frame{display:contents}
+@media(max-width:700px){
+ .demo-frame{display:block;align-self:start;border-radius:10px;background:var(--preview) center/contain no-repeat}
+ #panda .demo-frame{background-color:#101c23}
+ .previews .demo-frame picture img:not(.ready){opacity:0}
+}
 .chapter{margin-top:24px;--demo-gap:16px}
 h2{font-size:clamp(1.375rem,2.05vw,1.625rem)}
 .home h3{font-size:1.0625rem;letter-spacing:-.02em;font-weight:620}
