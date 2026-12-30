@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="936" height="214" viewBox="0 0 936 214" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">从机器人根坐标系到工具中心点</title>
+  <desc id="desc">根坐标系下的 TCP 位姿等于根到组基座的变换乘以组基座到 TCP 的变换。正运动学已经包含末端到 TCP 的偏移。</desc>
+  <style>
+    text { font: 17px "SFMono-Regular", Consolas, "Liberation Mono", monospace; fill: #466174; text-anchor: middle; }
+    .name { font: 700 19px "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif; fill: white; }
+  </style>
+  <rect width="936" height="214" fill="white"/>
+  <rect x="279" y="18" width="642" height="129" fill="#eaf6f4" rx="10"/>
+  <g fill="#203f54">
+    <rect x="14" y="64" width="126" height="67" rx="6"/>
+    <rect x="295" y="64" width="126" height="67" rx="6" fill="#08776e"/>
+    <rect x="537" y="64" width="126" height="67" rx="6"/>
+    <rect x="778" y="64" width="126" height="67" rx="6" fill="#08776e"/>
+  </g>
+  <g>
+    <text class="name" x="77" y="92">根坐标系</text><text x="77" y="116" style="fill:#cee0e9">Root</text>
+    <text class="name" x="358" y="92">组基座</text><text x="358" y="116" style="fill:#d5f4f0">Base</text>
+    <text class="name" x="600" y="92">末端</text><text x="600" y="116" style="fill:#cee0e9">Tip</text>
+    <text class="name" x="841" y="92">工具中心点</text><text x="841" y="116" style="fill:#d5f4f0">TCP</text>
+  </g>
+  <path d="M149 98H284m-9 -7l9 7-9 7 M430 98H526m-9 -7l9 7-9 7 M672 98H767m-9 -7l9 7-9 7" fill="none" stroke="#608094" stroke-width="2.4"/>
+  <text x="217" y="84">root_T_base</text>
+  <text x="479" y="84">q</text><text x="720" y="84">tcp_offset</text>
+  <text x="600" y="47" style="fill:#08776e;font-weight:bold;font-size:19px">base_T_tcp = group.fk(q)</text>
+  <text x="468" y="188" style="fill:#203f54;font-weight:bold;font-size:20px">root_T_tcp = root_T_base @ base_T_tcp</text>
+</svg>

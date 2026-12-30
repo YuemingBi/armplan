@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="996" height="276" viewBox="0 0 996 276"
+     role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">跨工位抓取与放置</title>
+  <desc id="desc">A 工位先抓取，再撤离并收臂。机械臂到达运输姿态后启动底盘导航。
+    移动期间保持夹持，等待导航成功且底盘停稳。更新起点、场景和目标后，在 B 工位重新规划放置与撤离。
+    两次规划分别返回两个运动段。</desc>
+  <style>
+    text { text-anchor: middle; font: 18px "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif; fill: #203f54; }
+    .head text { fill: #fff; font-size: 19px; font-weight: 700; }
+    .labels text { font-weight: 700; }
+    .code text { font: bold 17px "SFMono-Regular",Consolas,"Liberation Mono","DejaVu Sans Mono",monospace; }
+    .event text { fill: #ae4509; }
+    .hold text { fill: #076a61; font-weight: 700; }
+  </style>
+  <rect width="996" height="276" fill="white"/>
+  <g class="labels">
+    <text x="52" y="47">流程</text>
+    <text x="52" y="101">机械臂</text>
+    <text x="52" y="150">运动段</text>
+    <text x="52" y="226">段末动作</text>
+  </g>
+  <g fill="#203f54">
+    <rect x="108" y="16" width="328" height="48" rx="6"/>
+    <rect x="448" y="16" width="196" height="48" rx="6" fill="#08776e"/>
+    <rect x="656" y="16" width="328" height="48" rx="6"/>
+  </g>
+  <g class="head">
+    <text x="272" y="47">A 工位 · 抓取与收臂</text>
+    <text x="546" y="47">底盘导航</text>
+    <text x="820" y="47">B 工位 · 重新规划放置</text>
+  </g>
+  <g fill="#edf3f7">
+    <rect x="108" y="72" width="328" height="44" rx="6"/>
+    <rect x="656" y="72" width="328" height="44" rx="6"/>
+    <rect x="108" y="122" width="328" height="44" rx="6"/>
+    <rect x="656" y="122" width="328" height="44" rx="6"/>
+  </g>
+  <path d="M272 79v30m0 20v30 M820 79v30m0 20v30" stroke="#b5cbd7" stroke-width="2"/>
+  <text x="190" y="101">接近、接触</text>
+  <text x="354" y="101">撤离、收臂</text>
+  <text x="738" y="101">接近、接触</text>
+  <text x="902" y="101">撤离</text>
+  <g class="code">
+    <text x="190" y="150">blocks[0]</text>
+    <text x="354" y="150">blocks[1]</text>
+    <text x="738" y="150">blocks[0]</text>
+    <text x="902" y="150">blocks[1]</text>
+  </g>
+  <path d="M190 166v24 M354 166v24 M738 166v24 M902 166v24" stroke="#6d8796" stroke-width="2"/>
+  <g fill="#6d8796">
+    <circle cx="354" cy="188" r="5"/><circle cx="902" cy="188" r="5"/>
+    <circle cx="190" cy="188" r="6" fill="#df620b"/><circle cx="738" cy="188" r="6" fill="#df620b"/>
+  </g>
+  <g class="event code">
+    <text x="190" y="219">grasp</text>
+    <text x="738" y="219">release</text>
+  </g>
+  <text x="190" y="247">闭合夹爪</text>
+  <text x="354" y="219">确认收臂到位</text>
+  <text x="354" y="247">启动导航</text>
+  <text x="738" y="247">打开夹爪</text>
+  <text x="902" y="233">任务完成</text>
+  <rect x="448" y="72" width="196" height="188" rx="6" fill="#dff4ed"/>
+  <g class="hold">
+    <text x="546" y="101">保持运输姿态</text>
+    <text x="546" y="129">保持夹持</text>
+    <path d="M465 146h162" stroke="#9ccfc3"/>
+    <path d="M537 162h6v20h-6z M549 162h6v20h-6z" fill="#08776e"/>
+    <text x="546" y="210" style="font-size:20px">等待底盘到位</text>
+    <text x="546" y="240" style="font-size:16px;font-weight:500">导航成功且底盘停稳</text>
+  </g>
+</svg>

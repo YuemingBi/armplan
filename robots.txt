@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yuemingbi.github.io/armplan/sitemap.xml

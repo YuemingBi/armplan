@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArmPlan — Python Library for Robotic Arm Motion Planning</title>
+<meta name="description" content="ArmPlan is a lightweight Python library for robotic arm motion planning, kinematics, collision detection and trajectory analysis on CPUs. No ROS or GPU required.">
+<meta name="keywords" content="ArmPlan, Python robotics, robotic arm motion planning, robot manipulator, forward kinematics, inverse kinematics, collision detection, obstacle avoidance, path planning, trajectory planning, trajectory analysis, CPU">
+<link rel="canonical" href="https://yuemingbi.github.io/armplan/en.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuemingbi.github.io/armplan/">
+<link rel="alternate" hreflang="en" href="https://yuemingbi.github.io/armplan/en.html">
+<link rel="alternate" hreflang="x-default" href="https://yuemingbi.github.io/armplan/">
+<meta property="og:site_name" content="ArmPlan">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://yuemingbi.github.io/armplan/en.html">
+<meta property="og:title" content="ArmPlan — Python Library for Robotic Arm Motion Planning">
+<meta property="og:description" content="ArmPlan is a lightweight Python library for robotic arm motion planning, kinematics, collision detection and trajectory analysis on CPUs. No ROS or GPU required.">
+<meta property="og:image" content="https://yuemingbi.github.io/armplan/assets/kinematics.gif">
+<meta property="og:image:alt" content="ArmPlan forward and inverse kinematics">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://yuemingbi.github.io/armplan/en.html","name":"ArmPlan — Python Library for Robotic Arm Motion Planning","inLanguage":"en","description":"ArmPlan is a lightweight Python library for robotic arm motion planning, kinematics, collision detection and trajectory analysis on CPUs. No ROS or GPU required.","keywords":"ArmPlan, Python robotics, robotic arm motion planning, robot manipulator, forward kinematics, inverse kinematics, collision detection, obstacle avoidance, path planning, trajectory planning, trajectory analysis, CPU","isPartOf":{"@type":"WebSite","@id":"https://yuemingbi.github.io/armplan/#website","name":"ArmPlan","url":"https://yuemingbi.github.io/armplan/"},"mainEntity":{"@type":"SoftwareApplication","@id":"https://yuemingbi.github.io/armplan/#software","name":"ArmPlan","url":"https://yuemingbi.github.io/armplan/en.html","sameAs":"https://pypi.org/project/armplan/","applicationCategory":"DeveloperApplication","operatingSystem":"Linux","softwareRequirements":"Python","description":"ArmPlan is a lightweight Python library for robotic arm motion planning, kinematics, collision detection and trajectory analysis on CPUs. No ROS or GPU required."}}</script>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="stylesheet" href="site.css?c=d854b7c3">
+<link rel="stylesheet" href="layout.css?c=df6ff925">
+<script src="guide.js?c=7e52aee0" defer></script>
+</head><body class="home" id="top"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" style="width:0;height:0;position:absolute"><defs>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C8 3 5 4 2 4v15c3 0 6-1 10 2 4-3 7-2 10-2V4c-3 0-6-1-10 2v15"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v12h1"/></symbol>
+<symbol id="i-lang" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 12h18"/></symbol>
+<symbol id="i-github" viewBox="0 0 98 96"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M48.854 0C21.839 0 0 22 0 49.217c0 21.756 13.993 40.172 33.405 46.69 2.427.49 3.316-1.059 3.316-2.362 0-1.141-.08-5.052-.08-9.127-13.59 2.934-16.42-5.867-16.42-5.867-2.184-5.704-5.42-7.17-5.42-7.17-4.448-3.015.324-3.015.324-3.015 4.934.326 7.523 5.052 7.523 5.052 4.367 7.496 11.404 5.378 14.235 4.074.404-3.178 1.699-5.378 3.074-6.6-10.839-1.141-22.243-5.378-22.243-24.283 0-5.378 1.94-9.778 5.014-13.2-.485-1.222-2.184-6.275.486-13.038 0 0 4.125-1.304 13.426 5.052a46.97 46.97 0 0 1 12.214-1.63c4.125 0 8.33.571 12.213 1.63 9.302-6.356 13.427-5.052 13.427-5.052 2.67 6.763.97 11.816.485 13.038 3.155 3.422 5.015 7.822 5.015 13.2 0 18.905-11.404 23.06-22.324 24.283 1.78 1.548 3.316 4.481 3.316 9.126 0 6.6-.08 11.897-.08 13.526 0 1.304.89 2.853 3.316 2.364 19.412-6.52 33.405-24.935 33.405-46.691C97.707 22 75.788 0 48.854 0z"/></symbol>
+</defs></svg><header><nav class="wrap nav">
+<a href="#top" class="brand"><img src="mark.svg" width="28" height="28" alt="">ArmPlan</a>
+<div class="navlinks">
+  <a href="#kinematics">Kinematics</a>
+  <a href="#collision"><span class="full">Collision detection</span><span class="mini">Collision</span></a>
+  <a href="#planning"><span class="full">Single-stage</span><span class="mini">Single</span></a>
+  <a href="#sequence"><span class="full">Multi-stage</span><span class="mini">Multi</span></a>
+  <a href="#trajectory"><span class="full">Trajectory analysis</span><span class="mini">Trajectories</span></a>
+</div>
+<div class="navtools">
+  <a id="language" href="./" hreflang="zh-CN" lang="zh-CN" title="切换到中文" aria-label="切换到中文"><svg class="icon"><use href="#i-lang"/></svg><span>中文</span></a>
+</div>
+</nav></header>
+<main>
+<div class="intro wrap">
+<h1><img src="mark.svg" width="56" height="56" alt=""><span>Arm<span class="accent">Plan</span></span></h1>
+<p class="subtitle"><span>ArmPlan is a lightweight, versatile, and efficient Python library for robotic arm motion planning.</span><span class="capabilities"> It handles kinematics, collision detection, motion planning, and trajectory analysis on the CPU without requiring ROS or a GPU.</span></p>
+<div class="actions">
+<a class="primary" href="#start">Installation and Setup</a>
+<a class="docsLink" href="manual-en.html" hreflang="en"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Python API</a>
+<a class="github" href="https://github.com/YuemingBi/armplan"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+<a class="pypi" href="https://pypi.org/project/armplan/"><img class="icon" src="pypi.svg" alt="">PyPI</a>
+</div>
+</div>
+<section id="kinematics" class="chapter wrap paired" aria-labelledby="kinematics-title">
+<div class="section-title">
+  <h2 id="kinematics-title">Forward and inverse kinematics</h2>
+  <p>ArmPlan solves kinematics for each planning group. During tracking, each IK step starts from the previous joint solution.</p>
+  <p class="platform">All demonstrations run on NVIDIA Orin.</p>
+</div>
+<div class="demos">
+  <figure id="fk-ik">
+    <img src="assets/kinematics.gif" width="1080" height="540" fetchpriority="high" alt="Forward kinematics maps joint positions to the tool center point (TCP) pose. Inverse kinematics solves for joint positions that achieve a target pose.">
+    <figcaption>
+      <h3>Joint and task space mapping</h3>
+      <p>On the left, FK computes the tool center point (TCP) pose from joint positions. On the right, IK finds joint positions for a target pose.</p>
+    </figcaption>
+  </figure>
+  <figure id="dual_ik">
+    <img src="assets/dual_ik.gif" width="1040" height="648" fetchpriority="high" alt="The two arms of RealBot 01 solve IK independently and track figure eights a quarter cycle apart. The frame rate covers only the IK solves.">
+    <figcaption>
+      <h3>Continuous dual-arm IK</h3>
+      <p>Each arm tracks a figure eight independently. Each frame includes one IK solve per arm.</p>
+    </figcaption>
+  </figure>
+</div>
+</section>
+<section id="collision" class="chapter wrap paired" aria-labelledby="collision-title">
+<div class="section-title">
+  <h2 id="collision-title">Collision detection</h2>
+  <p>ArmPlan checks for self-collisions and collisions with obstacles modeled as shapes or point clouds.</p>
+</div>
+<div class="demos">
+  <figure id="collision-check">
+    <img src="assets/collision.gif" width="1080" height="540" loading="lazy" decoding="async" alt="The left panel shows contact between links. The right panel shows contact between the wrist and a box. Red highlights the affected links.">
+    <figcaption>
+      <h3>Self and environment collisions</h3>
+      <p>Red highlights self-collisions on the left and wrist–box collisions on the right.</p>
+    </figcaption>
+  </figure>
+  <figure id="point_cloud">
+    <img src="assets/point_cloud.gif" width="1040" height="648" loading="lazy" decoding="async" alt="A plane of 4,200 points sweeps along the X axis through Daxbot. Red marks affected links and orange marks voxels. The frame rate includes cloud updates and whole-body collision checks.">
+    <figcaption>
+      <h3>Point cloud collision detection</h3>
+      <p>A point cloud sweeps through Daxbot along X. Red marks colliding links and orange marks voxels. FPS includes point cloud updates and whole-body collision checks.</p>
+    </figcaption>
+  </figure>
+</div>
+</section>
+
+<section id="planning" class="chapter wrap" aria-labelledby="planning-title">
+<div class="section-title">
+  <h2 id="planning-title">Single-stage motion planning</h2>
+  <p>Joint planning moves each joint to its specified position. Pose planning can route the arm around obstacles to reach the target TCP pose. Linear planning follows a straight TCP path with shortest-arc rotation.</p>
+</div>
+<h3 class="divider">Joint and pose planning</h3>
+
+<div class="demos robots three">
+  <figure id="model-aubo_c5">
+    <img src="assets/robots/aubo_c5.gif" width="640" height="672" loading="lazy" decoding="async" alt="The AUBO C5 moves all six joints. The dashed line traces the tool path, and the upper right shows the first joint angle.">
+    <figcaption>
+      <h3>Six-axis coordination</h3>
+      <p>All six joints move together to their target angles.</p>
+    </figcaption>
+  </figure>
+  <figure id="model-ur5e">
+    <img src="assets/robots/ur5e.gif" width="640" height="672" loading="lazy" decoding="async" alt="The UR5e moves around a box that blocks the direct path to the target pose.">
+    <figcaption>
+      <h3>Box avoidance</h3>
+      <p>The arm moves around the box to reach the target pose.</p>
+    </figcaption>
+  </figure>
+  <figure id="model-rm_realbot01">
+    <img src="assets/robots/rm_realbot01.gif" width="640" height="672" loading="lazy" decoding="async" alt="RealBot 01 raises and reorients the tool on its seven-axis left arm while avoiding a sphere.">
+    <figcaption>
+      <h3>Sphere avoidance</h3>
+      <p>The seven-axis left arm reorients the tool as it moves around the sphere.</p>
+    </figcaption>
+  </figure>
+</div>
+<h3 class="divider">Cartesian linear motion</h3>
+
+<div class="demos robots three">
+  <figure id="model-rm_65b">
+    <img src="assets/robots/rm_65b.gif" width="640" height="672" loading="lazy" decoding="async" alt="The RM 65B moves its TCP 700 mm along a straight line with a fixed tool orientation.">
+    <figcaption>
+      <h3>Fixed-orientation motion</h3>
+      <p>The TCP travels 700&nbsp;mm in a straight line with no change in tool orientation.</p>
+    </figcaption>
+  </figure>
+  <figure id="model-ur10e">
+    <img src="assets/robots/ur10e.gif" width="640" height="672" loading="lazy" decoding="async" alt="The UR10e moves its TCP along a straight line while rotating the tool 90° about its local Y axis.">
+    <figcaption>
+      <h3>Translation with rotation</h3>
+      <p>The TCP follows a straight line as the tool rotates 90° about its local Y axis.</p>
+    </figcaption>
+  </figure>
+  <figure id="model-r1pro">
+    <img src="assets/robots/r1pro.gif" width="640" height="672" loading="lazy" decoding="async" alt="The R1 Pro coordinates its waist and right arm to move the TCP along a straight path.">
+    <figcaption>
+      <h3>Waist and arm coordination</h3>
+      <p>The waist and right arm move together to keep the TCP on a straight path.</p>
+    </figcaption>
+  </figure>
+</div>
+</section>
+<section id="sequence" class="chapter wrap" aria-labelledby="sequence-title">
+<div class="section-title">
+  <h2 id="sequence-title">Multi-stage motion planning</h2>
+  <p>A sequence combines joint, pose, linear, and contact motions. Corners can blend smoothly. At stops, velocity and acceleration drop to zero.</p>
+</div>
+<div class="demos">
+  <figure id="panda">
+    <img src="assets/panda.gif" width="1200" height="536" loading="lazy" decoding="async" alt="The three Panda trajectories show a full stop at a corner, a continuous blend and a return after contact.">
+    <figcaption>
+      <h3>Stops and blends</h3>
+      <p>The panels show stops at corners, blended turns and a return after contact, from left to right.</p>
+    </figcaption>
+  </figure>
+  <figure id="ur5e_contact">
+    <img src="assets/ur5e_contact.gif" width="1200" height="600" loading="lazy" decoding="async" alt="The UR5e approaches along the tool axis, stops at contact, retracts diagonally and returns to its starting configuration.">
+    <figcaption>
+      <h3>Contact and retraction</h3>
+      <p>The tool approaches along its axis, stops at contact, retracts diagonally and returns to the start of the stage.</p>
+    </figcaption>
+  </figure>
+</div>
+
+<div class="demos robots four">
+  <figure id="model-panda">
+    <img src="assets/robots/panda.gif" width="640" height="672" loading="lazy" decoding="async" alt="The Panda moves its tool up, across and down, blending both corners.">
+    <figcaption>
+      <h3>Blended corners</h3>
+      <p>The tool moves up, across and down without stopping at the corners.</p>
+    </figcaption>
+  </figure>
+  <figure id="model-piper">
+    <img src="assets/robots/piper.gif" width="640" height="672" loading="lazy" decoding="async" alt="PiPER approaches the target, stops at contact, retracts diagonally, and returns to its starting configuration.">
+    <figcaption>
+      <h3>Contact and return</h3>
+      <p>The tool stops at contact, retracts diagonally and returns to the start.</p>
+    </figcaption>
+  </figure>
+  <figure id="model-ip">
+    <img src="assets/robots/ip.gif" width="640" height="672" loading="lazy" decoding="async" alt="The IP robot coordinates its waist and left arm to approach, grasp, lift and carry the part back.">
+    <figcaption>
+      <h3>Coordinated grasp and lift</h3>
+      <p>The waist and left arm move together to grasp, lift and carry the part back.</p>
+    </figcaption>
+  </figure>
+  <figure id="model-daxbot">
+    <img src="assets/robots/daxbot.gif" width="640" height="672" loading="lazy" decoding="async" alt="The Daxbot left arm lifts, turns, moves sideways, descends, moves inward, retracts and returns to its initial configuration.">
+    <figcaption>
+      <h3>Seven-stage motion</h3>
+      <p>The left arm blends six transitions before returning to its initial pose.</p>
+    </figcaption>
+  </figure>
+</div>
+</section>
+<section id="trajectory" class="chapter wrap" aria-labelledby="trajectory-title">
+<div class="section-title">
+  <h2 id="trajectory-title">Trajectory analysis and sampling</h2>
+  <p>ArmPlan evaluates joint states at any time or at fixed intervals. Sampling includes the endpoint, so the last interval may be shorter.</p>
+</div>
+<div class="demos">
+  <figure id="blend">
+    <img src="assets/blend.gif" width="1200" height="600" loading="lazy" decoding="async" alt="For blend radii of 0, 50 and 90 mm, deviations from waypoint B are 0.1, 14.2 and 36.8 mm respectively. Blue traces show TCP speed.">
+    <figcaption>
+      <h3>Effect of blend radius</h3>
+      <p>Blend radii of 0, 50, and 90&nbsp;mm give offsets of 0.1, 14.2, and 36.8&nbsp;mm at B. Blue curves show TCP speed.</p>
+    </figcaption>
+  </figure>
+  <figure id="trajectory-sampling">
+    <img src="assets/trajectory.gif" width="1200" height="600" loading="lazy" decoding="async" alt="The plots show the position, velocity, acceleration and jerk of joint 1 during a linear motion.">
+    <figcaption>
+      <h3>Joint trajectory sampling</h3>
+      <p>The curves show joint&nbsp;1 position, velocity, acceleration, and jerk, from top to bottom.</p>
+    </figcaption>
+  </figure>
+</div>
+</section>
+<aside id="start" class="chapter wrap" aria-labelledby="start-title">
+<div class="section-title"><h2 id="start-title">Installation and Setup</h2></div>
+<div class="walkthrough">
+  <div class="start">
+    <div class="stage">
+      <h3 data-stage="01">Installation and model initialization</h3>
+      <p>ArmPlan builds a robot configuration from a URDF and mesh files.</p>
+    </div>
+    <div class="code">
+      <div class="codebar">
+        <span>Linux x86_64 / ARM64 · CPython</span>
+        <button data-code="start-code"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
+      </div>
+      <pre id="start-code"><code data-hint="Install ArmPlan"><em>python</em> -m pip install armplan</code>
+<code data-hint="Generate the robot configuration"><em>armplan</em> init ./robot_description <span>--out ./robot_config</span></code>
+<code data-hint="Start the viewer"><em>armplan</em> viewer ./robot_config <span>--host 127.0.0.1</span></code></pre>
+      <p>./robot_description is the robot model directory.</p>
+    </div>
+  </div>
+  <figure id="create_group">
+    <figcaption class="stage">
+      <h3 data-stage="02">Planning group configuration</h3>
+      <p>The UR5e group spans six movable joints from base_link to wrist_3_link.</p>
+    </figcaption>
+    <img src="assets/create_group.gif" width="1152" height="648" loading="lazy" decoding="async" alt="The viewer shows the group name, base link and tip link being set and saved.">
+  </figure>
+  <figure id="tcp_offset">
+    <figcaption class="stage">
+      <h3 data-stage="03">Tool center point offset</h3>
+      <p>The TCP shifts 100&nbsp;mm along the tip’s local Z axis. The link stays fixed.</p>
+    </figcaption>
+    <img src="assets/tcp_offset.gif" width="1152" height="648" loading="lazy" decoding="async" alt="Setting the Z offset separates the TCP frame from the tip link frame.">
+  </figure>
+  <figure id="quickstart">
+    <figcaption class="stage">
+      <h3 data-stage="04">Trajectory planning and playback</h3>
+      <p>The viewer plans and replays motion to the target joint angles.</p>
+    </figcaption>
+    <img src="assets/quickstart.gif" width="1152" height="648" loading="lazy" decoding="async" alt="Target joint angles are adjusted in the viewer before the trajectory is previewed and played back.">
+  </figure>
+</div>
+</aside>
+</main>
+<footer class="wrap"><div><strong>ArmPlan</strong></div><div><a href="mailto:yuemingbi@163.com">Contact</a><a href="#top">Back to top ↑</a></div></footer>
+<div class="toast" role="status" hidden></div></body></html>

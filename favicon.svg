@@ -1,0 +1,12 @@
+<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd">
+  <style>
+    .link { fill:#11232c }
+    .tip { fill:#007c69 }
+    @media (prefers-color-scheme:dark) {
+      .link { fill:#f0f7f8 }
+      .tip { fill:#32d3b4 }
+    }
+  </style>
+  <path class="link" d="M0 15 5 3A3.2 3.2 0 1 1 7.5 7.36L4.15 15ZM6.6 4.2a1.35 1.35 0 1 0 2.7 0 1.35 1.35 0 1 0-2.7 0Z"/>
+  <path class="tip" d="M8.5 8.43A4.3 4.3 0 0 0 12.05 5.5L15.55 11.7A2.2 2.2 0 1 1 11.73 13.9L10.7 12.2Q8.5 12.7 7.6 15H5.25Q6.2 11.55 9.55 10.3ZM12.6 12.8a1.05 1.05 0 1 0 2.1 0 1.05 1.05 0 1 0-2.1 0Z"/>
+</svg>

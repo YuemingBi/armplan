@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArmPlan — 基于 CPU 的 Python 机械臂运动规划库</title>
+<meta name="description" content="ArmPlan 是一款轻量、通用且高效的 Python 机械臂运动规划库，支持在 CPU 上求解正逆运动学、检测碰撞、规划避障路径并分析轨迹，无需依赖 ROS 或 GPU。">
+<meta name="keywords" content="ArmPlan, 机械臂运动规划, 机器人运动规划, Python 机械臂, 轻量级运动规划库, 正运动学, 逆运动学, 碰撞检测, 机械臂避障, 轨迹规划, 轨迹分析, CPU">
+<link rel="canonical" href="https://yuemingbi.github.io/armplan/">
+<link rel="alternate" hreflang="zh-CN" href="https://yuemingbi.github.io/armplan/">
+<link rel="alternate" hreflang="en" href="https://yuemingbi.github.io/armplan/en.html">
+<link rel="alternate" hreflang="x-default" href="https://yuemingbi.github.io/armplan/">
+<meta property="og:site_name" content="ArmPlan">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://yuemingbi.github.io/armplan/">
+<meta property="og:title" content="ArmPlan — 基于 CPU 的 Python 机械臂运动规划库">
+<meta property="og:description" content="ArmPlan 是一款轻量、通用且高效的 Python 机械臂运动规划库，支持在 CPU 上求解正逆运动学、检测碰撞、规划避障路径并分析轨迹，无需依赖 ROS 或 GPU。">
+<meta property="og:image" content="https://yuemingbi.github.io/armplan/assets/kinematics.gif">
+<meta property="og:image:alt" content="ArmPlan 正运动学与逆运动学演示">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://yuemingbi.github.io/armplan/","name":"ArmPlan — 基于 CPU 的 Python 机械臂运动规划库","inLanguage":"zh-CN","description":"ArmPlan 是一款轻量、通用且高效的 Python 机械臂运动规划库，支持在 CPU 上求解正逆运动学、检测碰撞、规划避障路径并分析轨迹，无需依赖 ROS 或 GPU。","keywords":"ArmPlan, 机械臂运动规划, 机器人运动规划, Python 机械臂, 轻量级运动规划库, 正运动学, 逆运动学, 碰撞检测, 机械臂避障, 轨迹规划, 轨迹分析, CPU","isPartOf":{"@type":"WebSite","@id":"https://yuemingbi.github.io/armplan/#website","name":"ArmPlan","url":"https://yuemingbi.github.io/armplan/"},"mainEntity":{"@type":"SoftwareApplication","@id":"https://yuemingbi.github.io/armplan/#software","name":"ArmPlan","url":"https://yuemingbi.github.io/armplan/","sameAs":"https://pypi.org/project/armplan/","applicationCategory":"DeveloperApplication","operatingSystem":"Linux","softwareRequirements":"Python","description":"ArmPlan 是一款轻量、通用且高效的 Python 机械臂运动规划库，支持在 CPU 上求解正逆运动学、检测碰撞、规划避障路径并分析轨迹，无需依赖 ROS 或 GPU。"}}</script>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="stylesheet" href="site.css?c=d854b7c3">
+<link rel="stylesheet" href="layout.css?c=df6ff925">
+<script src="guide.js?c=7e52aee0" defer></script>
+</head><body class="home" id="top"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" style="width:0;height:0;position:absolute"><defs>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C8 3 5 4 2 4v15c3 0 6-1 10 2 4-3 7-2 10-2V4c-3 0-6-1-10 2v15"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v12h1"/></symbol>
+<symbol id="i-lang" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 12h18"/></symbol>
+<symbol id="i-github" viewBox="0 0 98 96"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M48.854 0C21.839 0 0 22 0 49.217c0 21.756 13.993 40.172 33.405 46.69 2.427.49 3.316-1.059 3.316-2.362 0-1.141-.08-5.052-.08-9.127-13.59 2.934-16.42-5.867-16.42-5.867-2.184-5.704-5.42-7.17-5.42-7.17-4.448-3.015.324-3.015.324-3.015 4.934.326 7.523 5.052 7.523 5.052 4.367 7.496 11.404 5.378 14.235 4.074.404-3.178 1.699-5.378 3.074-6.6-10.839-1.141-22.243-5.378-22.243-24.283 0-5.378 1.94-9.778 5.014-13.2-.485-1.222-2.184-6.275.486-13.038 0 0 4.125-1.304 13.426 5.052a46.97 46.97 0 0 1 12.214-1.63c4.125 0 8.33.571 12.213 1.63 9.302-6.356 13.427-5.052 13.427-5.052 2.67 6.763.97 11.816.485 13.038 3.155 3.422 5.015 7.822 5.015 13.2 0 18.905-11.404 23.06-22.324 24.283 1.78 1.548 3.316 4.481 3.316 9.126 0 6.6-.08 11.897-.08 13.526 0 1.304.89 2.853 3.316 2.364 19.412-6.52 33.405-24.935 33.405-46.691C97.707 22 75.788 0 48.854 0z"/></symbol>
+</defs></svg><header><nav class="wrap nav">
+<a href="#top" class="brand"><img src="mark.svg" width="28" height="28" alt="">ArmPlan</a>
+<div class="navlinks">
+  <a href="#kinematics">运动学</a>
+  <a href="#collision"><span class="full">碰撞检测</span><span class="mini">碰撞</span></a>
+  <a href="#planning"><span class="full">单段规划</span><span class="mini">单段规划</span></a>
+  <a href="#sequence"><span class="full">多段规划</span><span class="mini">多段规划</span></a>
+  <a href="#trajectory"><span class="full">轨迹分析</span><span class="mini">轨迹</span></a>
+</div>
+<div class="navtools">
+  <a id="language" href="en.html" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg class="icon"><use href="#i-lang"/></svg><span>EN</span></a>
+</div>
+</nav></header>
+<main>
+<div class="intro wrap">
+<h1><img src="mark.svg" width="56" height="56" alt=""><span>Arm<span class="accent">Plan</span></span></h1>
+<p class="subtitle"><span>ArmPlan 是一款轻量、通用且高效的 Python 机械臂运动规划库，</span><span class="capabilities">可在 CPU 上完成运动学求解、碰撞检测、运动规划与轨迹分析，无需依赖 ROS 或 GPU。</span></p>
+<div class="actions">
+<a class="primary" href="#start">安装与配置</a>
+<a class="docsLink" href="manual.html" hreflang="zh-CN"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Python API</a>
+<a class="github" href="https://github.com/YuemingBi/armplan"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+<a class="pypi" href="https://pypi.org/project/armplan/"><img class="icon" src="pypi.svg" alt="">PyPI</a>
+</div>
+</div>
+<section id="kinematics" class="chapter wrap paired" aria-labelledby="kinematics-title">
+<div class="section-title">
+  <h2 id="kinematics-title">正运动学与逆运动学</h2>
+  <p>ArmPlan 按规划组求解正逆运动学，连续跟踪时，逆解以上一帧的关节位置为初值。</p>
+  <p class="platform">所有演示均在 NVIDIA Orin 平台上运行。</p>
+</div>
+<div class="demos">
+  <figure id="fk-ik">
+    <img src="assets/kinematics.gif" width="1080" height="540" fetchpriority="high" alt="正运动学根据关节位置计算工具中心点（TCP）的位姿。逆运动学根据目标位姿求解关节位置。">
+    <figcaption>
+      <h3>关节空间与任务空间的映射</h3>
+      <p>左图由关节位置求工具中心点（TCP）位姿，右图由目标位姿求关节位置。</p>
+    </figcaption>
+  </figure>
+  <figure id="dual_ik">
+    <img src="assets/dual_ik.gif" width="1040" height="648" fetchpriority="high" alt="RealBot 01 的左右臂独立跟踪两条相位相差四分之一周期的八字形轨迹。图中帧率仅反映双臂逆解的计算速度。">
+    <figcaption>
+      <h3>双臂连续逆解</h3>
+      <p>双臂独立跟踪八字形轨迹，帧率按左右臂各完成一次逆解的总耗时计算。</p>
+    </figcaption>
+  </figure>
+</div>
+</section>
+<section id="collision" class="chapter wrap paired" aria-labelledby="collision-title">
+<div class="section-title">
+  <h2 id="collision-title">碰撞检测</h2>
+  <p>ArmPlan 检测自碰撞和环境碰撞，障碍物可用几何模型或点云表示。</p>
+</div>
+<div class="demos">
+  <figure id="collision-check">
+    <img src="assets/collision.gif" width="1080" height="540" loading="lazy" decoding="async" alt="左图显示机械臂连杆之间的自碰撞，右图显示腕部与箱体的碰撞。发生碰撞的连杆以红色标出。">
+    <figcaption>
+      <h3>自碰撞与环境碰撞</h3>
+      <p>左图为连杆自碰撞，右图为腕部与箱体碰撞，红色标出碰撞连杆。</p>
+    </figcaption>
+  </figure>
+  <figure id="point_cloud">
+    <img src="assets/point_cloud.gif" width="1040" height="648" loading="lazy" decoding="async" alt="由 4,200 个点组成的平面沿 X 轴扫过 Daxbot。红色表示发生碰撞的连杆，橙色表示碰撞体素。帧率统计包含点云更新和整机碰撞查询。">
+    <figcaption>
+      <h3>基于点云的全身碰撞检测</h3>
+      <p>平面点云沿&nbsp;X&nbsp;轴扫过&nbsp;Daxbot，碰撞连杆标红、体素标橙，帧率统计包含点云更新和整机碰撞查询。</p>
+    </figcaption>
+  </figure>
+</div>
+</section>
+
+<section id="planning" class="chapter wrap" aria-labelledby="planning-title">
+<div class="section-title">
+  <h2 id="planning-title">单段运动规划</h2>
+  <p>关节规划使各关节到达指定位置，位姿规划可绕过障碍物到达目标位姿。直线规划中，TCP 沿直线移动，姿态按最短路径插值。</p>
+</div>
+<h3 class="divider">关节规划与位姿规划</h3>
+
+<div class="demos robots three">
+  <figure id="model-aubo_c5">
+    <img src="assets/robots/aubo_c5.gif" width="640" height="672" loading="lazy" decoding="async" alt="AUBO C5 六轴联动，虚线标出末端路径，右上角显示第一关节的角度。">
+    <figcaption>
+      <h3>六轴联动</h3>
+      <p>六个关节协同转动，分别到达设定角度。</p>
+    </figcaption>
+  </figure>
+  <figure id="model-ur5e">
+    <img src="assets/robots/ur5e.gif" width="640" height="672" loading="lazy" decoding="async" alt="UR5e 绕过起点与目标之间的箱体，到达目标位姿。">
+    <figcaption>
+      <h3>箱体避障</h3>
+      <p>机械臂绕过路径上的箱体，到达目标位姿。</p>
+    </figcaption>
+  </figure>
+  <figure id="model-rm_realbot01">
+    <img src="assets/robots/rm_realbot01.gif" width="640" height="672" loading="lazy" decoding="async" alt="RealBot 01 的七自由度左臂绕过球形障碍物，抬升末端并调整姿态。">
+    <figcaption>
+      <h3>球体避障</h3>
+      <p>七自由度左臂绕过球体，同时调整末端姿态。</p>
+    </figcaption>
+  </figure>
+</div>
+<h3 class="divider">笛卡尔直线运动</h3>
+
+<div class="demos robots three">
+  <figure id="model-rm_65b">
+    <img src="assets/robots/rm_65b.gif" width="640" height="672" loading="lazy" decoding="async" alt="RM 65B 的 TCP 沿直线平移 700 mm，工具姿态保持不变。">
+    <figcaption>
+      <h3>定姿直线平移</h3>
+      <p>TCP 沿直线移动 700&nbsp;mm，工具朝向不变。</p>
+    </figcaption>
+  </figure>
+  <figure id="model-ur10e">
+    <img src="assets/robots/ur10e.gif" width="640" height="672" loading="lazy" decoding="async" alt="UR10e 沿直线移动 TCP，同时绕工具坐标系的 Y 轴旋转 90°。">
+    <figcaption>
+      <h3>平移与同步旋转</h3>
+      <p>TCP 沿直线移动，工具同步旋转 90°。</p>
+    </figcaption>
+  </figure>
+  <figure id="model-r1pro">
+    <img src="assets/robots/r1pro.gif" width="640" height="672" loading="lazy" decoding="async" alt="R1 Pro 的腰部与右臂协同运动，TCP 沿直线到达目标。">
+    <figcaption>
+      <h3>腰臂协同直线运动</h3>
+      <p>腰部与右臂联动，使 TCP 沿直线到达目标。</p>
+    </figcaption>
+  </figure>
+</div>
+</section>
+<section id="sequence" class="chapter wrap" aria-labelledby="sequence-title">
+<div class="section-title">
+  <h2 id="sequence-title">多段运动规划</h2>
+  <p>关节、位姿、直线和接触运动可组合成一条轨迹，转角可圆滑过渡，停止点处速度和加速度归零。</p>
+</div>
+<div class="demos">
+  <figure id="panda">
+    <img src="assets/panda.gif" width="1200" height="536" loading="lazy" decoding="async" alt="Panda 的三组轨迹分别展示转角停稳、连续通过转角，以及接触目标后撤离并返回。">
+    <figcaption>
+      <h3>停止点与圆滑过渡</h3>
+      <p>左图在转角停稳，中图圆滑通过转角，右图展示接触后的撤离与返回。</p>
+    </figcaption>
+  </figure>
+  <figure id="ur5e_contact">
+    <img src="assets/ur5e_contact.gif" width="1200" height="600" loading="lazy" decoding="async" alt="UR5e 沿工具轴接近目标，在接触点停稳，随后沿斜线撤离并返回该阶段的起始位置。">
+    <figcaption>
+      <h3>接触与撤离</h3>
+      <p>工具沿自身轴线接近目标，在接触点停稳后斜向撤离，返回本阶段起点。</p>
+    </figcaption>
+  </figure>
+</div>
+
+<div class="demos robots four">
+  <figure id="model-panda">
+    <img src="assets/robots/panda.gif" width="640" height="672" loading="lazy" decoding="async" alt="Panda 的末端依次抬升、横移和下降，连续通过两个转角。">
+    <figcaption>
+      <h3>转角圆滑过渡</h3>
+      <p>抬升、横移和下降三段运动圆滑衔接。</p>
+    </figcaption>
+  </figure>
+  <figure id="model-piper">
+    <img src="assets/robots/piper.gif" width="640" height="672" loading="lazy" decoding="async" alt="PiPER 接近目标，在接触点停稳，随后斜向撤离并返回起点。">
+    <figcaption>
+      <h3>接触与返回</h3>
+      <p>末端停稳后斜向撤离，再返回起点。</p>
+    </figcaption>
+  </figure>
+  <figure id="model-ip">
+    <img src="assets/robots/ip.gif" width="640" height="672" loading="lazy" decoding="async" alt="IP 的腰部与左臂协同完成接近、抓取、提起工件和携物返回。">
+    <figcaption>
+      <h3>腰臂协同抓取</h3>
+      <p>腰部与左臂联动，提起工件并返回。</p>
+    </figcaption>
+  </figure>
+  <figure id="model-daxbot">
+    <img src="assets/robots/daxbot.gif" width="640" height="672" loading="lazy" decoding="async" alt="Daxbot 左臂依次抬升、转向、横移、下降、内收、回撤并复位。">
+    <figcaption>
+      <h3>七段连续运动</h3>
+      <p>左臂经六处圆滑过渡回到初始姿态。</p>
+    </figcaption>
+  </figure>
+</div>
+</section>
+<section id="trajectory" class="chapter wrap" aria-labelledby="trajectory-title">
+<div class="section-title">
+  <h2 id="trajectory-title">轨迹分析与采样</h2>
+  <p>关节状态可按时刻查询或按固定周期采样，采样包含终点，最后一个间隔可短于设定周期。</p>
+</div>
+<div class="demos">
+  <figure id="blend">
+    <img src="assets/blend.gif" width="1200" height="600" loading="lazy" decoding="async" alt="过渡半径为 0、50 和 90 mm 时，轨迹与目标点 B 的偏差分别为 0.1、14.2 和 36.8 mm。蓝色曲线表示 TCP 速度。">
+    <figcaption>
+      <h3>过渡半径对轨迹的影响</h3>
+      <p>过渡半径为 0、50、90&nbsp;mm 时，B&nbsp;点偏差分别约为 0.1、14.2、36.8&nbsp;mm，蓝线表示 TCP&nbsp;速度。</p>
+    </figcaption>
+  </figure>
+  <figure id="trajectory-sampling">
+    <img src="assets/trajectory.gif" width="1200" height="600" loading="lazy" decoding="async" alt="曲线与机械臂的直线运动同步，依次表示第 1 个关节的位置、速度、加速度和加加速度。">
+    <figcaption>
+      <h3>关节轨迹采样</h3>
+      <p>曲线自上而下依次为关节&nbsp;1&nbsp;的位置、速度、加速度和加加速度。</p>
+    </figcaption>
+  </figure>
+</div>
+</section>
+<aside id="start" class="chapter wrap" aria-labelledby="start-title">
+<div class="section-title"><h2 id="start-title">安装与配置</h2></div>
+<div class="walkthrough">
+  <div class="start">
+    <div class="stage">
+      <h3 data-stage="01">安装与模型初始化</h3>
+      <p>ArmPlan 根据 URDF 和网格文件生成机器人配置。</p>
+    </div>
+    <div class="code">
+      <div class="codebar">
+        <span>Linux x86_64 / ARM64 · CPython</span>
+        <button data-code="start-code"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>复制命令</span></button>
+      </div>
+      <pre id="start-code"><code data-hint="安装 ArmPlan"><em>python</em> -m pip install armplan</code>
+<code data-hint="生成机器人配置"><em>armplan</em> init ./robot_description <span>--out ./robot_config</span></code>
+<code data-hint="启动 Viewer"><em>armplan</em> viewer ./robot_config <span>--host 127.0.0.1</span></code></pre>
+      <p>./robot_description 为机器人模型目录。</p>
+    </div>
+  </div>
+  <figure id="create_group">
+    <figcaption class="stage">
+      <h3 data-stage="02">规划组配置</h3>
+      <p>UR5e 规划组包含从 base_link 到 wrist_3_link 的六个活动关节。</p>
+    </figcaption>
+    <img src="assets/create_group.gif" width="1152" height="648" loading="lazy" decoding="async" alt="在 Viewer 中填写规划组名称、选择基座和末端连杆并保存配置。">
+  </figure>
+  <figure id="tcp_offset">
+    <figcaption class="stage">
+      <h3 data-stage="03">工具中心点偏移</h3>
+      <p>TCP 沿末端连杆局部 Z&nbsp;轴偏移 100&nbsp;mm，连杆位置不变。</p>
+    </figcaption>
+    <img src="assets/tcp_offset.gif" width="1152" height="648" loading="lazy" decoding="async" alt="在 Viewer 中设置 Z 轴偏移，TCP 坐标系与末端连杆坐标系分离。">
+  </figure>
+  <figure id="quickstart">
+    <figcaption class="stage">
+      <h3 data-stage="04">轨迹规划与回放</h3>
+      <p>Viewer 根据目标关节角规划轨迹<wbr>并回放运动。</p>
+    </figcaption>
+    <img src="assets/quickstart.gif" width="1152" height="648" loading="lazy" decoding="async" alt="在 Viewer 中调整目标关节角、预览轨迹并播放规划结果。">
+  </figure>
+</div>
+</aside>
+</main>
+<footer class="wrap"><div><strong>ArmPlan</strong></div><div><a href="mailto:yuemingbi@163.com">联系作者</a><a href="#top">回到顶部 ↑</a></div></footer>
+<div class="toast" role="status" hidden></div></body></html>

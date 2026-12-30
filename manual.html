@@ -1,0 +1,2052 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArmPlan 使用手册与 Python API 参考</title>
+<meta name="description" content="从安装 ArmPlan、导入 URDF 和配置规划组开始，通过 Python 示例学习机械臂正逆运动学、碰撞检测、单段与多段运动规划和轨迹采样，查阅 API 参数与返回值。">
+<meta name="keywords" content="ArmPlan 使用手册, ArmPlan Python API, 机械臂运动规划教程, URDF, 规划组, 正逆运动学, 碰撞检测, 多段运动规划, 轨迹采样">
+<link rel="canonical" href="https://yuemingbi.github.io/armplan/manual.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuemingbi.github.io/armplan/manual.html">
+<link rel="alternate" hreflang="en" href="https://yuemingbi.github.io/armplan/manual-en.html">
+<link rel="alternate" hreflang="x-default" href="https://yuemingbi.github.io/armplan/manual.html">
+<meta property="og:site_name" content="ArmPlan">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://yuemingbi.github.io/armplan/manual.html">
+<meta property="og:title" content="ArmPlan 使用手册与 Python API 参考">
+<meta property="og:description" content="从安装 ArmPlan、导入 URDF 和配置规划组开始，通过 Python 示例学习机械臂正逆运动学、碰撞检测、单段与多段运动规划和轨迹采样，查阅 API 参数与返回值。">
+<meta property="og:image" content="https://yuemingbi.github.io/armplan/assets/kinematics.gif">
+<meta property="og:image:alt" content="ArmPlan 正运动学与逆运动学演示">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","url":"https://yuemingbi.github.io/armplan/manual.html","name":"ArmPlan 使用手册与 Python API 参考","inLanguage":"zh-CN","description":"从安装 ArmPlan、导入 URDF 和配置规划组开始，通过 Python 示例学习机械臂正逆运动学、碰撞检测、单段与多段运动规划和轨迹采样，查阅 API 参数与返回值。","keywords":"ArmPlan 使用手册, ArmPlan Python API, 机械臂运动规划教程, URDF, 规划组, 正逆运动学, 碰撞检测, 多段运动规划, 轨迹采样","isPartOf":{"@type":"WebSite","@id":"https://yuemingbi.github.io/armplan/#website","name":"ArmPlan","url":"https://yuemingbi.github.io/armplan/"},"headline":"ArmPlan 使用手册与 Python API 参考","about":{"@type":"SoftwareApplication","@id":"https://yuemingbi.github.io/armplan/#software","name":"ArmPlan","url":"https://yuemingbi.github.io/armplan/","sameAs":"https://pypi.org/project/armplan/","applicationCategory":"DeveloperApplication","operatingSystem":"Linux","softwareRequirements":"Python"}}</script>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="site.css?c=d854b7c3">
+<link rel="stylesheet" href="manual.css?c=82a84435">
+<script defer src="manual.js?c=b3ae4828"></script>
+</head>
+<body id="top">
+<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0"><defs>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v12h1"/></symbol>
+<symbol id="i-lang" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 12h18"/></symbol>
+</defs></svg>
+<header class="doc-nav">
+  <nav class="wrap nav" aria-label="手册导航">
+    <a href="./" class="brand"><img src="mark.svg" width="34" height="34" alt="">ArmPlan</a>
+    <div class="doc-links">
+      <a href="#1-安装与配置">安装与配置</a>
+      <a href="#2-使用教程">使用教程</a>
+      <a href="#3-python-api-参考">Python API</a>
+    </div>
+    <div class="doc-tools">
+      <a href="./" class="home-link">返回首页</a>
+      <a href="manual-en.html" id="language" hreflang="en" lang="en" aria-label="Switch to English" title="Switch to English"><svg class="icon" aria-hidden="true"><use href="#i-lang"/></svg>EN</a>
+    </div>
+  </nav>
+</header>
+<main class="wrap layout">
+  <aside>
+    <div class="finder" role="search">
+      <input type="search" id="search" placeholder="搜索章节或 API 名" aria-label="搜索使用手册" autocomplete="off">
+      <div id="results" aria-live="polite"></div>
+    </div>
+    <strong id="toc-title">文档目录</strong>
+    <nav id="toc" aria-labelledby="toc-title"><a class="lv2" href="#1-安装与配置">1. 安装与配置</a>
+<a class="lv3" href="#11-安装">1.1 安装</a>
+<a class="lv3" href="#12-初始化机器人">1.2 初始化机器人</a>
+<a class="lv3" href="#13-viewer-配置与规划">1.3 Viewer 配置与规划</a>
+<a class="lv3" href="#14-python-关节规划">1.4 Python 关节规划</a>
+<a class="lv2" href="#2-使用教程">2. 使用教程</a>
+<a class="lv3" href="#21-机器人配置">2.1 机器人配置</a>
+<a class="lv3" href="#22-整机状态与规划组">2.2 整机状态与规划组</a>
+<a class="lv3" href="#23-位姿与运动学">2.3 位姿与运动学</a>
+<a class="lv3" href="#24-碰撞检测与避障">2.4 碰撞检测与避障</a>
+<a class="lv3" href="#25-关节位姿与直线规划">2.5 关节、位姿与直线规划</a>
+<a class="lv3" href="#26-多阶段规划与圆滑过渡">2.6 多阶段规划与圆滑过渡</a>
+<a class="lv3" href="#27-接触抓取与放置">2.7 接触、抓取与放置</a>
+<a class="lv3" href="#28-轨迹采样与衔接">2.8 轨迹采样与衔接</a>
+<a class="lv3" href="#29-异步规划">2.9 异步规划</a>
+<a class="lv2" href="#3-python-api-参考">3. Python API 参考</a>
+<a class="lv3" href="#31-机器人与关节状态">3.1 机器人与关节状态</a>
+<a class="lv3" href="#32-位姿与坐标系">3.2 位姿与坐标系</a>
+<a class="lv3" href="#33-运动学">3.3 运动学</a>
+<a class="lv3" href="#34-碰撞检测与场景">3.4 碰撞检测与场景</a>
+<a class="lv3" href="#35-运动规划">3.5 运动规划</a>
+<a class="lv3" href="#36-多阶段与接触规划">3.6 多阶段与接触规划</a>
+<a class="lv3" href="#37-轨迹与时间参数化">3.7 轨迹与时间参数化</a>
+<a class="lv3" href="#38-异步规划与取消">3.8 异步规划与取消</a>
+<a class="lv3" href="#39-命令行与配置迁移">3.9 命令行与配置迁移</a></nav>
+  </aside>
+  <article id="guide"><h1 id="armplan-使用手册">ArmPlan 使用手册</h1>
+<p>Python API 与使用教程</p>
+<h2 id="1-安装与配置" data-alternate="1-installation-and-setup"><span id="1-快速开始"></span>1. 安装与配置</h2><nav class="chapter-links" aria-label="1. 安装与配置"><a class="lv3" href="#11-安装">1.1 安装</a>
+<a class="lv3" href="#12-初始化机器人">1.2 初始化机器人</a>
+<a class="lv3" href="#13-viewer-配置与规划">1.3 Viewer 配置与规划</a>
+<a class="lv3" href="#14-python-关节规划">1.4 Python 关节规划</a></nav>
+<h3 id="11-安装" data-alternate="11-installation">1.1 安装</h3>
+<p>Linux x86_64 / ARM64 · CPython</p>
+<pre><code class="language-bash">python -m pip install armplan
+</code></pre>
+<h3 id="12-初始化机器人" data-alternate="12-initialize-a-robot">1.2 初始化机器人</h3>
+<p>以 UR5e 为例，从模型目录生成配置。已有配置可直接启动 Viewer。</p>
+<pre><code class="language-text">your_robot_description/          your_robot_config/
+├── urdf/                        ├── planning.yaml        规划组与姿态
+│   └── ur5e.urdf                ├── joint_limits.yaml    关节运动上限
+└── meshes/                      └── self_collision.yaml  自碰撞采样结果
+</code></pre>
+<p>模型目录下只有一个已展开的 URDF 时传入目录，有多个时指定文件路径。</p>
+<pre><code class="language-bash">armplan init your_robot_description --out your_robot_config
+</code></pre>
+<p><code>init</code> 解析模型、网格和关节限位，采样自碰撞对。新配置的规划组为空。</p>
+<h3 id="13-viewer-配置与规划" data-alternate="13-planning-in-the-viewer">1.3 Viewer 配置与规划</h3>
+<h4 id="131-启动-viewer" data-alternate="131-launch-the-viewer">1.3.1 启动 Viewer</h4>
+<pre><code class="language-bash">armplan viewer your_robot_config
+</code></pre>
+<p>打开终端显示的地址。首次启动新配置时，Viewer 自动进入“配置”页。</p>
+<h4 id="132-创建规划组" data-alternate="132-create-a-planning-group">1.3.2 创建规划组</h4>
+<ol>
+<li>在“编辑组”中选择“＋ 新规划组”，填写组名 <code>arm</code>。</li>
+<li>将 <strong>Base link</strong> 设为 <code>base_link</code>，<strong>Tip link</strong> 设为 <code>wrist_3_link</code>。</li>
+<li>确认蓝色运动链有 <strong>6 个自由度</strong>，点击“保存并应用配置”，切换到“规划”页。</li>
+</ol>
+<p>连续创建多个组时，用“添加规划组”暂存当前组，最后一次性保存。</p>
+<p><img loading="lazy" width="1152" height="648" src="assets/create_group.gif" alt="在 UR5e 空配置中填写组名、选择基座和末端、核对自由度并保存"></p>
+<h4 id="133-规划与播放" data-alternate="133-plan-and-play-a-trajectory">1.3.3 规划与播放</h4>
+<ol>
+<li>将“规划组”设为 <code>arm</code>，“规划方法”设为“关节”。</li>
+<li>拖动目标关节滑块或输入关节角，观察青色虚影显示的目标姿态。</li>
+<li>点击“规划”预览轨迹，再点击“播放”。拖动时间轴查看各时刻的关节状态。</li>
+</ol>
+<p><img loading="lazy" width="1152" height="648" src="assets/quickstart.gif" alt="选择关节规划，调整目标关节，预览轨迹并播放"></p>
+<p>Viewer 从实体模型的当前姿态开始规划。起点碰撞时，在“配置 → 规划组 → 命名姿态”中调整关节，记录无碰撞的 <code>home</code> 并保存配置。</p>
+<h3 id="14-python-关节规划" data-alternate="14-joint-planning-in-python">1.4 Python 关节规划</h3>
+<p>在 <code>your_robot_config/</code> 的上一级目录运行。从各关节的限位中点出发，让第一个规划组的末关节移动全行程的 1%。</p>
+<pre><code class="language-python">import armplan as ap
+
+robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
+group = robot.group(robot.group_names[0])
+
+start = (robot.limits.lower + robot.limits.upper) / 2
+goal = group.joints_from_state(start)
+goal[-1] += 0.01 * (group.limits.upper[-1] - group.limits.lower[-1])
+
+result = group.plan_joint(start, goal)
+if result.success:
+    print(&quot;规划时间 ms&quot;, result.elapsed * 1000)
+    print(&quot;轨迹时长 s&quot;, result.trajectory.duration)
+else:
+    print(result.status, result.message)
+</code></pre>
+<p><strong>规划时间</strong>是求解耗时，<strong>轨迹时长</strong>是从起点运动到终点的时间。</p>
+<h2 id="2-使用教程" data-alternate="2-tutorials">2. 使用教程</h2><nav class="chapter-links" aria-label="2. 使用教程"><a class="lv3" href="#21-机器人配置">2.1 机器人配置</a>
+<a class="lv3" href="#22-整机状态与规划组">2.2 整机状态与规划组</a>
+<a class="lv3" href="#23-位姿与运动学">2.3 位姿与运动学</a>
+<a class="lv3" href="#24-碰撞检测与避障">2.4 碰撞检测与避障</a>
+<a class="lv3" href="#25-关节位姿与直线规划">2.5 关节、位姿与直线规划</a>
+<a class="lv3" href="#26-多阶段规划与圆滑过渡">2.6 多阶段规划与圆滑过渡</a>
+<a class="lv3" href="#27-接触抓取与放置">2.7 接触、抓取与放置</a>
+<a class="lv3" href="#28-轨迹采样与衔接">2.8 轨迹采样与衔接</a>
+<a class="lv3" href="#29-异步规划">2.9 异步规划</a></nav>
+<p>各段 Python 示例可独立运行，使用第 1 章创建的 UR5e <code>arm</code> 组，默认工具偏移为零。更换模型时，按实际运动链调整组名、起点和目标。</p>
+<table>
+<thead>
+<tr>
+<th>规划输入</th>
+<th>规划时使用的内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>起点 <code>start</code></td>
+<td>整机所有独立关节的位置</td>
+</tr>
+<tr>
+<td>规划组 <code>group</code></td>
+<td>本次运动的关节、基座、末端和工具偏移</td>
+</tr>
+<tr>
+<td>目标 <code>goal</code> 或 <code>target</code></td>
+<td>组内关节位置或相对组基座的工具中心点（TCP）位姿</td>
+</tr>
+<tr>
+<td>场景 <code>scene</code></td>
+<td>障碍物、附着物体和允许接触的区域</td>
+</tr>
+</tbody></table>
+<p>规划成功后，<code>result.trajectory</code> 用于采样和回放，<code>result.final_state</code> 可作为下一次规划的整机起点。</p>
+<h3 id="21-机器人配置" data-alternate="21-robot-configuration">2.1 机器人配置</h3>
+<p>规划组由基座（Base）到末端（Tip）的运动链定义，至少包含一个独立活动关节。目标位姿以组基座为参考系。</p>
+<h4 id="211-工具中心点" data-alternate="211-tool-center-point">2.1.1 工具中心点</h4>
+<p><code>tcp_offset</code> 定义工具中心点（TCP）相对 Tip 的位姿，顺序为 <code>[x, y, z, roll, pitch, yaw]</code>，单位为 m 和 rad。默认 TCP 与 Tip 重合。</p>
+<p><img loading="lazy" width="1200" height="600" src="assets/configuration.png" alt="从基座经末端连杆到 TCP 的变换"></p>
+<p>在 Viewer 的“TCP 偏移”中将 Z 设为 <code>0.10</code>，其余五项设为零。TCP 沿 Tip 的蓝色轴移动 100 mm，Tip 保持原位。保存后，正逆运动学、雅可比矩阵和笛卡尔规划共用该偏移。</p>
+<p><img loading="lazy" width="1152" height="648" src="assets/tcp_offset.gif" alt="在 Viewer 中输入局部 Z 偏移，观察 TCP 与 Tip 分离并保存"></p>
+<h4 id="212-命名姿态与运动上限" data-alternate="212-named-poses-and-motion-limits">2.1.2 命名姿态与运动上限</h4>
+<ul>
+<li><strong>命名姿态</strong>　调整关节并填写名称，点击“记录当前姿态”并保存。Viewer 启动时从中性姿态出发，按配置顺序应用各组的 <code>home</code>，最后应用 <code>--state</code> 指定的姿态。</li>
+<li><strong>共用参数</strong>　为整组设置运动上限，留空项沿用各关节的限值。</li>
+<li><strong>关节参数</strong>　选择关节并设置上限，点击“保存并应用关节参数”写入 <code>joint_limits.yaml</code>。</li>
+</ul>
+<h4 id="213-规划组配置示例" data-alternate="213-example-group-configuration">2.1.3 规划组配置示例</h4>
+<p><code>planning.yaml</code> 中的 <code>arm</code> 组可按下例配置。后续示例沿用第 1 章的默认配置。</p>
+<pre><code class="language-yaml">groups:
+  arm:
+    base_link: base_link
+    tip_link: wrist_3_link
+    tcp_offset: [0.0, 0.0, 0.10, 0.0, 0.0, 0.0]
+    states:
+      home: {shoulder_pan_joint: -1.1, shoulder_lift_joint: -1.8, elbow_joint: 1.8,
+             wrist_1_joint: -1.5, wrist_2_joint: -1.5, wrist_3_joint: 0.0}
+    joint_limits: {velocity: 0.3, acceleration: 0.5, jerk: 10.0}
+</code></pre>
+<h4 id="214-关节限值" data-alternate="214-joint-limits">2.1.4 关节限值</h4>
+<p>初始化时优先读取 URDF 的运动上限，缺失的项使用下表默认值。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+<th>转动关节</th>
+<th>移动关节</th>
+<th align="right">默认值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>velocity</code></td>
+<td>速度上限</td>
+<td>rad/s</td>
+<td>m/s</td>
+<td align="right">1.0</td>
+</tr>
+<tr>
+<td><code>acceleration</code></td>
+<td>加速度上限</td>
+<td>rad/s²</td>
+<td>m/s²</td>
+<td align="right">1.0</td>
+</tr>
+<tr>
+<td><code>jerk</code></td>
+<td>加加速度上限</td>
+<td>rad/s³</td>
+<td>m/s³</td>
+<td align="right">10.0</td>
+</tr>
+</tbody></table>
+<p>每项按<strong>单次请求 → 组内共用参数 → 逐关节限值</strong>的顺序取值，受 URDF 声明的机械上限约束。</p>
+<h4 id="215-碰撞排除规则" data-alternate="215-collision-exclusions">2.1.5 碰撞排除规则</h4>
+<p>在 Viewer 的“排除规则”中填写连杆名，或编辑 <code>planning.yaml</code> 顶层字段。</p>
+<pre><code class="language-yaml">model:
+  exclude_subtrees: []
+collision:
+  exclude_links: []
+  disable_pairs: []
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>作用</th>
+<th>输入</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>model.exclude_subtrees</code></td>
+<td>从整机状态、运动学和碰撞模型移除该连杆及全部后代</td>
+<td>连杆名或 glob 模式</td>
+</tr>
+<tr>
+<td><code>collision.exclude_links</code></td>
+<td>移除指定连杆的碰撞几何，保留运动学关系和后代</td>
+<td>连杆名或 glob 模式</td>
+</tr>
+<tr>
+<td><code>collision.disable_pairs</code></td>
+<td>跳过指定连杆对之间的自碰撞检查</td>
+<td>每项为两个不同连杆的精确名称，如 <code>[link_a, link_b]</code></td>
+</tr>
+</tbody></table>
+<p><strong>自动采样结果</strong></p>
+<p>初始化先排除相邻或刚性连接的连杆对。采样结果保存在 <code>self_collision.yaml</code>。</p>
+<table>
+<thead>
+<tr>
+<th>采样结果</th>
+<th>规划时的处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>全部碰撞 · <code>always_colliding_pairs</code></td>
+<td>排除该连杆对</td>
+</tr>
+<tr>
+<td>全部分离 · <code>pairs</code></td>
+<td>保留检测，降低检查优先级</td>
+</tr>
+<tr>
+<td>部分碰撞</td>
+<td>正常检测</td>
+</tr>
+</tbody></table>
+<h3 id="22-整机状态与规划组" data-alternate="22-whole-robot-state-and-planning-groups">2.2 整机状态与规划组</h3>
+<p>规划组决定哪些关节运动。以左臂为例，右臂和腰部保持起点姿态，参与碰撞检测。</p>
+<p><img loading="lazy" width="1200" height="520" src="assets/groups.png" alt="同一模型的左臂、右臂与腰臂协同规划组"></p>
+<h4 id="221-设置规划起点" data-alternate="221-set-the-start-state">2.2.1 设置规划起点</h4>
+<p>Python 规划时显式传入整机状态 <code>start</code>。Viewer 中的姿态与 Python 脚本相互独立。</p>
+<table>
+<thead>
+<tr>
+<th>起点来源</th>
+<th>Python 写法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>中性姿态</td>
+<td><code>start = robot.neutral_state</code>，各关节取限位内最接近零的位置</td>
+</tr>
+<tr>
+<td>已保存的 <code>home</code></td>
+<td><code>start = group.state_with_preset(robot.neutral_state, &quot;home&quot;)</code></td>
+</tr>
+<tr>
+<td>实测关节位置</td>
+<td><code>start = robot.state_from_joints(measured)</code>，按名称提供全部独立关节位置</td>
+</tr>
+</tbody></table>
+<p>下例用中性姿态模拟反馈，将组内第一个关节转动 0.15 rad，再写回整机状态。</p>
+<pre><code class="language-python">import armplan as ap
+
+robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
+group = robot.group(&quot;arm&quot;)
+measured = dict(zip(robot.joint_names, robot.neutral_state))
+start = robot.state_from_joints(measured)
+
+goal = group.joints_from_state(start)
+goal[0] += 0.15
+full_goal = group.state_with_joints(start, goal)
+print(group.joint_names, goal)
+print(robot.joint_names, full_goal)
+</code></pre>
+<p><code>state_with_joints</code> 按关节名回填。本例中，<code>shoulder_pan_joint</code> 在组内对应 <code>goal[0]</code>，在整机中对应 <code>full_goal[2]</code>。</p>
+<p>用 <code>robot.collision.check(start).valid</code> 检查起点。发生碰撞时，<code>robot.collision.colliding_pairs(start)</code> 列出碰撞双方。</p>
+<h4 id="222-在同一台机器人上使用多个组" data-alternate="222-use-multiple-groups-on-one-robot">2.2.2 在同一台机器人上使用多个组</h4>
+<p>正运动学 <code>group.fk(q)</code> 给出 TCP 相对组基座的位姿，已包含工具偏移。比较不同组的 TCP 位置时，先将位姿转换到机器人根坐标系。</p>
+<p><img loading="lazy" width="936" height="214" src="assets/frames.svg" alt="从机器人根坐标系到组基座、末端和 TCP 的变换关系"></p>
+<pre><code class="language-python">import armplan as ap
+
+robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
+state = robot.neutral_state
+for name in robot.group_names:
+    group = robot.group(name)
+    q = group.joints_from_state(state)
+    root_T_base = robot.get_link_transform(state, group.base_link)
+    base_T_tcp = group.fk(q)
+    root_T_tcp = root_T_base @ base_T_tcp
+    print(name, root_T_tcp.as_xyz_rpy())
+</code></pre>
+<p><code>A_T_B</code> 表示 B 在 A 坐标系中的位姿。已知目标在根坐标系下的位姿 <code>root_T_target</code> 时，用 <code>root_T_base.inverse() @ root_T_target</code> 转到组基座坐标系。</p>
+<h3 id="23-位姿与运动学" data-alternate="23-poses-and-kinematics">2.3 位姿与运动学</h3>
+<p><strong>正运动学（FK）</strong> 根据关节位置计算 TCP 位姿。<strong>逆运动学（IK）</strong> 从关节初值出发，求解能到达目标位姿的关节位置。</p>
+<p><img loading="lazy" width="1080" height="540" src="assets/kinematics.gif" alt="左侧改变关节位置观察 TCP，右侧移动 TCP 观察关节解"></p>
+<h4 id="231-正解与逆解" data-alternate="231-forward-and-inverse-kinematics">2.3.1 正解与逆解</h4>
+<p>用 FK 计算起始 TCP 位姿，再沿组基座的 +Y 方向平移 300 mm，保持朝向。IK 以 <code>seed</code> 为初值，传入 <code>state=start</code> 检查候选解的终点碰撞。</p>
+<pre><code class="language-python">import armplan as ap
+
+robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
+group = robot.group(&quot;arm&quot;)
+seed = [-0.85, -1.8, 1.8, -1.5, -1.5, 0]
+start = group.state_with_joints(robot.neutral_state, seed)
+tcp = group.fk(seed)
+target = ap.Pose.from_xyz_rpy([0, 0.30, 0], [0, 0, 0]) @ tcp
+
+options = ap.IKOptions(mode=ap.ik.Mode.DISTANCE, max_solutions=4)
+ik = group.ik(seed, target, options=options, state=start)
+if ik.success:
+    print(&quot;首选解&quot;, ik.joints)
+    print(&quot;雅可比矩阵&quot;, group.jacobian(ik.joints).shape)
+    for solution in ik.solutions:
+        print(solution.position_error, solution.rotation_error)
+else:
+    print(ik.status)
+</code></pre>
+<p><code>ik.joints</code> 是首选解，<code>ik.solutions</code> 列出全部返回的候选解。位置和旋转误差分别用 m 和 rad 表示。只求运动学解时，调用 <code>group.ik(seed, target)</code>。</p>
+<h4 id="232-双臂连续-ik" data-alternate="232-continuous-dual-arm-ik">2.3.2 双臂连续 IK</h4>
+<p>RealBot 01 的左右手沿两条「∞」形轨迹运动，右手比左手提前四分之一周期。每侧独立调用 <code>group.ik(seed, target)</code>，用本次返回的 <code>ik.joints</code> 作为下一帧的 <code>seed</code>。</p>
+<p>左右臂各求解一次计为一帧。FPS 只统计 IK 求解，整机碰撞检查在两侧关节解合并后执行。</p>
+<p><img loading="lazy" width="1040" height="648" src="assets/dual_ik.gif" alt="RealBot 01 双臂追踪移动目标，右侧同步显示 14 个关节角和两侧 TCP 的位置、旋转误差"></p>
+<h4 id="233-位姿格式转换" data-alternate="233-convert-pose-representations">2.3.3 位姿格式转换</h4>
+<p>下例将绕 Z 轴旋转 90° 的位姿从欧拉角转为四元数、齐次矩阵，再读回欧拉角。</p>
+<pre><code class="language-python">import armplan as ap
+
+pose = ap.Pose.from_xyz_rpy([0.4, 0.1, 0.5], [0, 0, 90], degrees=True)
+xyz_quat = pose.as_xyz_quat(order=&quot;xyzw&quot;)
+from_quat = ap.Pose.from_xyz_quat(xyz_quat[:3], xyz_quat[3:], order=&quot;xyzw&quot;)
+from_matrix = ap.Pose.from_matrix(from_quat.as_matrix())
+print(from_matrix.as_xyz_rpy(degrees=True))
+</code></pre>
+<h3 id="24-碰撞检测与避障" data-alternate="24-collision-detection-and-avoidance">2.4 碰撞检测与避障</h3>
+<p>Viewer 用红色标出发生碰撞的连杆，侧栏列出碰撞双方。在“障碍物”中添加箱体，拖动坐标轴平移，拖动圆环旋转。选择“无”结束编辑，点击“删除所选”移除物体。</p>
+<p><img loading="lazy" width="1080" height="540" src="assets/collision.gif" alt="左侧为连杆自碰撞，右侧为手腕与箱体碰撞"></p>
+<h4 id="241-检查状态和路径" data-alternate="241-check-states-and-paths">2.4.1 检查状态和路径</h4>
+<p>让第一个关节从 −0.85 rad 转到 0.85 rad。箱体位于直连路径中间，位置相对机器人根坐标系定义。</p>
+<pre><code class="language-python">import armplan as ap
+
+robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
+group = robot.group(&quot;arm&quot;)
+q = [-0.85, -1.8, 1.8, -1.5, -1.5, 0]
+start = group.state_with_joints(robot.neutral_state, q)
+goal = q.copy()
+goal[0] = 0.85
+end = group.state_with_joints(start, goal)
+mid = (start + end) / 2
+
+box_pose = ap.Pose.from_xyz_rpy([0.39, 0.14, 0.48], [0, 0, 0])
+box = ap.Object.box(&quot;box&quot;, [0.16, 0.16, 0.28], pose=box_pose)
+scene = ap.Scene(objects=[box])
+
+collision = robot.collision
+print(&quot;起点、中点、终点&quot;, collision.check_batch([start, mid, end], scene=scene))
+print(&quot;中点碰撞对&quot;, collision.colliding_pairs(mid, scene=scene))
+edge = collision.check_motion([start, end], scene=scene)
+print(&quot;关节直连可行&quot;, edge.valid)
+
+target = group.fk(goal)
+result = group.plan_pose(start, target, scene=scene)
+print(&quot;位姿规划&quot;, result.status, result.message)
+</code></pre>
+<p><code>[True, False, True]</code> 表示起点和终点可行，中点发生碰撞。直连检查失败，位姿规划绕过箱体到达目标。</p>
+<p><code>scene=scene</code> 只用于本次调用。多个规划组共用同一场景时，调用 <code>robot.set_scene(scene)</code>。</p>
+<h4 id="242-最小净距与批量检查" data-alternate="242-clearance-and-batch-checks">2.4.2 最小净距与批量检查</h4>
+<pre><code class="language-python">import armplan as ap
+
+robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
+group = robot.group(&quot;arm&quot;)
+start = robot.neutral_state
+q = group.joints_from_state(start)
+goal = q.copy()
+goal[0] += 0.15
+
+check = robot.collision.check(start, clearance=0.005)
+if not check.valid:
+    print(check.status, check.entity_a, check.entity_b)
+print(&quot;最小距离 m&quot;, robot.collision.distance(start))
+print(&quot;候选终点&quot;, group.check_states(start, [q, goal]))
+print(&quot;直连路径&quot;, group.check_motions(start, [q], [goal]))
+</code></pre>
+<p><code>clearance=0.005</code> 将本次状态检查的最小净距设为 5 mm。<code>check_states</code> 和 <code>check_motions</code> 按行检查候选，组外关节保持 <code>start</code> 中的位置。</p>
+<h4 id="243-限定允许接触的区域" data-alternate="243-restrict-contact-to-specific-regions">2.4.3 限定允许接触的区域</h4>
+<p>探头附着在末端，工件固定在场景中。<code>ap.ContactRule</code> 只允许探头的 +Z 侧与工件的 −Z 侧在指定区域内接触，最大穿透深度为 1 mm。</p>
+<pre><code class="language-python">import armplan as ap
+
+robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
+group = robot.group(&quot;arm&quot;)
+state = robot.neutral_state
+root_T_tip = robot.get_link_transform(state, group.tip_link)
+
+def offset(z):
+    return ap.Pose.from_xyz_rpy([0, 0, z], [0, 0, 0])
+
+probe = ap.Object.sphere(&quot;probe&quot;, 0.01, pose=offset(0.10), parent_link=group.tip_link)
+part = ap.Object.sphere(&quot;part&quot;, 0.01, pose=root_T_tip @ offset(0.1195))
+rule = ap.ContactRule(
+    probe.id, part.id,
+    lower_a=[-0.005, -0.005, 0.009], upper_a=[0.005, 0.005, 0.011],
+    lower_b=[-0.005, -0.005, -0.011], upper_b=[0.005, 0.005, -0.009],
+    max_penetration=0.001,
+)
+for contacts in ([], [rule]):
+    scene = ap.Scene(objects=[probe, part], contacts=contacts)
+    check = robot.collision.check(state, scene=scene)
+    print(check.status, check.accepted_contacts)
+</code></pre>
+<p>两球重叠 0.5 mm。默认检查返回 <code>COLLISION</code>，启用规则后返回 <code>VALID</code>。<code>accepted_contacts</code> 中的 <code>0</code> 对应第一条规则。</p>
+<h4 id="244-点云碰撞检测" data-alternate="244-point-cloud-collision-detection">2.4.4 点云碰撞检测</h4>
+<p>用 <code>scene = ap.Scene(points=points, resolution=0.02)</code> 载入根坐标系下的 <code>(N, 3)</code> 点云，调用 <code>robot.collision.colliding_pairs(state, scene=scene)</code> 获取全部碰撞对。</p>
+<p>4,200 个点组成的平面沿 X 轴往返穿过 Daxbot 全身和底盘。红色标出碰撞连杆，橙色标出碰撞体素。FPS 表示每秒完成的点云更新与整机碰撞查询次数。</p>
+<p><img loading="lazy" width="1040" height="648" src="assets/point_cloud.gif" alt="平面点云从身前穿到身后再返回，右侧同步显示碰撞截面"></p>
+<h3 id="25-关节位姿与直线规划" data-alternate="25-joint-pose-and-linear-planning">2.5 关节、位姿与直线规划</h3>
+<table>
+<thead>
+<tr>
+<th>目标</th>
+<th>规划方法</th>
+<th>Viewer 操作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>各关节到达指定位置</td>
+<td><code>plan_joint</code></td>
+<td>选择“关节”，调整目标关节</td>
+</tr>
+<tr>
+<td>TCP 到达指定位姿，允许绕障</td>
+<td><code>plan_pose</code></td>
+<td>选择“位姿”，拖动目标坐标系</td>
+</tr>
+<tr>
+<td>TCP 沿直线到达指定位姿</td>
+<td><code>plan_line</code></td>
+<td>选择“直线”，设置目标位置和朝向</td>
+</tr>
+<tr>
+<td>串联多个动作</td>
+<td><code>plan_sequence</code></td>
+<td>选择“序列规划”，按顺序添加阶段</td>
+</tr>
+</tbody></table>
+<p><img loading="lazy" width="1200" height="600" src="assets/planning.gif" alt="相同起点和目标下，关节、位姿和直线三种规划的 TCP 路径"></p>
+<h4 id="251-比较三种路径" data-alternate="251-compare-the-three-paths">2.5.1 比较三种路径</h4>
+<p>沿用箱体避障示例的起点和目标，在空场景中比较三种路径。将 <code>tcp_offset</code> 显式设为零，TCP 与末端重合。</p>
+<pre><code class="language-python">import armplan as ap
+
+robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
+group = robot.group(&quot;arm&quot;)
+q = [-0.85, -1.8, 1.8, -1.5, -1.5, 0]
+start = group.state_with_joints(robot.neutral_state, q)
+goal = q.copy()
+goal[0] = 0.85
+tcp_offset = [0, 0, 0, 0, 0, 0]
+target = group.fk(goal, tcp_offset=tcp_offset)
+joint = group.plan_joint(start, goal)
+pose = group.plan_pose(start, target, tcp_offset=tcp_offset)
+line = group.plan_line(start, target, tcp_offset=tcp_offset)
+
+for name, result in [(&quot;关节&quot;, joint), (&quot;位姿&quot;, pose), (&quot;直线&quot;, line)]:
+    if result.success:
+        print(name, &quot;规划时间 ms&quot;, result.elapsed * 1000,
+              &quot;轨迹时长 s&quot;, result.trajectory.duration)
+    else:
+        print(name, result.status, result.message)
+</code></pre>
+<p><code>tcp_offset</code> 仅覆盖本次调用的工具偏移。工具的碰撞外形由模型或附着物体定义。</p>
+<h4 id="252-规划时限与运动上限" data-alternate="252-planning-timeout-and-motion-limits">2.5.2 规划时限与运动上限</h4>
+<p><code>options.planning.timeout</code> 控制求解时间预算。<code>options.limits</code> 限制运动速度、加速度和加加速度，影响轨迹时长。</p>
+<pre><code class="language-python">import armplan as ap
+
+robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
+group = robot.group(&quot;arm&quot;)
+start = robot.neutral_state
+goal = group.joints_from_state(start)
+goal[0] += 0.15
+
+options = group.motion_options()
+options.planning.timeout = 1.0
+options.limits = ap.DynamicLimits.uniform(
+    group.dof, velocity=0.3, acceleration=0.5, jerk=10.0
+)
+result = group.plan_joint(start, goal, options=options)
+if result.success:
+    print(&quot;终点整机状态&quot;, result.final_state)
+else:
+    print(result.status, result.message)
+</code></pre>
+<h3 id="26-多阶段规划与圆滑过渡" data-alternate="26-multi-stage-planning-and-blending">2.6 多阶段规划与圆滑过渡</h3>
+<p>在 Viewer 中选择“序列规划”，按顺序添加<strong>阶段</strong>（Stage）。每个阶段指定规划方法和目标，前一阶段的终态是下一阶段的起点。</p>
+<p><img loading="lazy" width="1200" height="536" src="assets/panda.gif" alt="Panda 在两个转角分别停稳或圆滑通过，第三列展示接触后撤离并返回"></p>
+<h4 id="261-在指定位置停稳" data-alternate="261-stop-at-a-specified-position">2.6.1 在指定位置停稳</h4>
+<p>在拍照或操作工具的位置设置 <code>stop_name</code>。规划器在该处将速度和加速度降为零，并按停止点划分<strong>运动段</strong>（Block）。</p>
+<pre><code class="language-python">import armplan as ap
+
+robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
+group = robot.group(&quot;arm&quot;)
+start = robot.neutral_state
+q = group.joints_from_state(start)
+goal = q.copy()
+goal[0] += 0.15
+stages = [
+    ap.Stage.pose(group.fk(goal), stop_name=&quot;inspect&quot;),
+    ap.Stage.joint(q),
+]
+
+result = group.plan_sequence(start, stages, options=ap.SequenceOptions(timeout=5.0))
+if not result.success:
+    raise RuntimeError(result.message)
+for block in result.blocks:
+    print(block.stop_name, block.trajectory.duration)
+    if block.stop_name == &quot;inspect&quot;:
+        print(&quot;本段结束后拍照&quot;)
+</code></pre>
+<p>第一段停在 <code>inspect</code>，第二段回到起点。<code>result.trajectory</code> 保存完整轨迹。Viewer 的“轨迹 → 播放范围”可切换整条轨迹和单个运动段。</p>
+<h4 id="262-连续通过转角" data-alternate="262-blend-through-a-corner">2.6.2 连续通过转角</h4>
+<p>从 A 经 B 到 C 时，在<strong>到达 B 的阶段</strong>设置 <code>blend_radius</code>。半径限定 TCP 可以偏离 B 点的范围，单位为 m。</p>
+<p><img loading="lazy" width="1200" height="600" src="assets/blend.gif" alt="两个直线阶段在 0、50、90 mm 过渡半径下的 TCP 路径和速度"></p>
+<p>沿组基座的 +X、+Y 方向各移动 100 mm，比较 0、50、90 mm 三档过渡半径。</p>
+<pre><code class="language-python">import armplan as ap
+
+robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
+group = robot.group(&quot;arm&quot;)
+q = [0, -1.8, 1.8, -1.5, -1.5, 0]
+start = group.state_with_joints(robot.neutral_state, q)
+a = group.fk(q)
+b = ap.Pose.from_xyz_rpy([0.10, 0, 0], [0, 0, 0]) @ a
+c = ap.Pose.from_xyz_rpy([0, 0.10, 0], [0, 0, 0]) @ b
+
+for radius_mm in (0, 50, 90):
+    stages = [ap.Stage.line(b, blend_radius=radius_mm / 1000), ap.Stage.line(c)]
+    result = group.plan_sequence(start, stages)
+    if not result.success:
+        raise RuntimeError(result.message)
+    corner = result.stages[0]
+    print(radius_mm, corner.blended, round(corner.position_error * 1000, 1))
+</code></pre>
+<p>默认配置下，三次规划在 B 处的偏差依次约为 <strong>0.1、14.2、36.8 mm</strong>。<code>corner.blend_radius</code> 为采用的半径上限，<code>corner.position_error</code> 为实际偏差，单位均为 m。</p>
+<h3 id="27-接触抓取与放置" data-alternate="27-contact-picking-and-placing">2.7 接触、抓取与放置</h3>
+<h4 id="271-接触后返回起点" data-alternate="271-return-to-the-starting-position-after-contact">2.7.1 接触后返回起点</h4>
+<p>在 Viewer 的“序列规划”中添加“接触”阶段，勾选“返回起点”。撤离后，机械臂回到该阶段开始时的关节位置。</p>
+<p><img loading="lazy" width="1200" height="600" src="assets/ur5e_contact.gif" alt="UR5e 在 grasp 处停稳，沿斜线撤离并返回本阶段起点"></p>
+<p>目标位姿相对组基座，接近和撤离偏移相对<strong>接触点的 TCP 坐标系</strong>。下例沿局部 +Z 接近，在 <code>grasp</code> 停稳，再沿 +X、−Z 斜向撤离。</p>
+<pre><code class="language-python">import armplan as ap
+
+robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
+group = robot.group(&quot;arm&quot;)
+q = [-0.85, -1.8, 1.8, -1.5, -1.5, 0]
+start = group.state_with_joints(robot.neutral_state, q)
+tcp_offset = [0, 0, 0.10, 0, 0, 0]
+tcp = group.fk(q, tcp_offset=tcp_offset)
+target = ap.Pose.from_xyz_rpy([0.10, 0.40, -0.20], [0, 0, 0]) @ tcp
+
+contact = ap.Stage.contact(
+    poses=[target],
+    approach_offset=[0, 0, -0.12],
+    retreat_offset=[0.12, 0, -0.18],
+    approach_blend_radius=0.01,
+    retreat_blend_radius=0.02,
+    stop_name=&quot;grasp&quot;,
+    return_to_start=True,
+)
+result = group.plan_sequence(start, [contact], tcp_offset=tcp_offset)
+if not result.success:
+    raise RuntimeError(result.message)
+stage = result.stages[0]
+print(&quot;接触时的关节位置&quot;, result.trajectory.evaluate(stage.stop_time).position)
+for phase in stage.phases:
+    print(phase.name, phase.start_time, phase.end_time, phase.blended)
+</code></pre>
+<p>本例的接触阶段在 <code>grasp</code> 处分成两段。第一段接近并接触目标，第二段撤离并返回起点。</p>
+<h4 id="272-固定底盘抓取与放置" data-alternate="272-pick-and-place-with-a-stationary-base">2.7.2 固定底盘抓取与放置</h4>
+<p>用 <code>[pick, place]</code> 一次规划抓取和放置。下例在两者之间插入途经位姿 <code>via</code>，将方块沿组基座 −Y 方向移动 300 mm，途中抬高 150 mm。</p>
+<pre><code class="language-python">import armplan as ap
+
+robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
+group = robot.group(&quot;arm&quot;)
+q = [-0.85, -1.8, 1.8, -1.5, -1.5, 0]
+start = group.state_with_joints(robot.neutral_state, q)
+tcp_offset = [0, 0, 0.10, 0, 0, 0]
+tcp = group.fk(q, tcp_offset=tcp_offset)
+pick_pose = ap.Pose.from_xyz_rpy([0.10, 0.40, -0.20], [0, 0, 0]) @ tcp
+via_pose = ap.Pose.from_xyz_rpy([0, -0.15, 0.15], [0, 0, 0]) @ pick_pose
+place_pose = ap.Pose.from_xyz_rpy([0, -0.30, 0], [0, 0, 0]) @ pick_pose
+
+root_T_base = robot.get_link_transform(start, group.base_link)
+part = ap.Object.box(&quot;part&quot;, [0.03, 0.03, 0.04], pose=root_T_base @ pick_pose)
+
+def handling(pose, stop, action, *, return_to_start=False):
+    return ap.Stage.contact(
+        poses=[pose], stop_name=stop, action=action, object_id=part.id,
+        approach_offset=[0, 0, -0.05], retreat_offset=[0, 0, -0.05],
+        return_to_start=return_to_start,
+    )
+
+pick = handling(pick_pose, &quot;grasp&quot;, &quot;attach&quot;)
+via = ap.Stage.pose(via_pose)
+place = handling(place_pose, &quot;release&quot;, &quot;detach&quot;)
+result = group.plan_sequence(
+    start, [pick, via, place], scene=ap.Scene(objects=[part]), tcp_offset=tcp_offset
+)
+if not result.success:
+    print(result.failed_stage, result.failed_phase, result.message)
+else:
+    for block in result.blocks:
+        print(block.stop_name, block.final_scene.objects[0].parent_link)
+</code></pre>
+<p><code>action</code> 更新场景中的物体状态。应用程序依次执行 <code>result.blocks</code>，在 <code>grasp</code> 闭合夹爪，在 <code>release</code> 打开夹爪。<code>via</code> 位于第二段，不增加停止点。</p>
+<h4 id="273-移动底盘换工位" data-alternate="273-move-between-workstations-with-a-mobile-base">2.7.3 移动底盘换工位</h4>
+<p>两个工位分别调用 <code>plan_sequence</code>，由应用程序协调底盘和夹爪。</p>
+<p><img loading="lazy" width="996" height="276" src="assets/sequence_timeline.svg" alt="A 工位抓取并收臂，底盘导航期间机械臂保持运输姿态。确认底盘到位并停稳后，更新起点和场景，再规划 B 工位放置。"></p>
+<ol>
+<li><strong>抓取</strong>　起点即运输姿态时，创建 <code>pick</code> 时设置 <code>return_to_start=True</code>，规划 <code>[pick]</code>。另有运输姿态时，沿用上例的 <code>pick</code>，规划 <code>[pick, ap.Stage.joint(q_transport)]</code>。</li>
+<li><strong>导航</strong>　收臂到位后启动导航，保持夹持。<strong>导航成功且底盘停稳后，才规划放置。</strong></li>
+<li><strong>放置</strong>　用实测关节位置更新起点，保留 <code>final_scene</code> 中的附着物并更新障碍物。按到站后的组基座位姿计算 <code>base_T_place = world_T_base.inverse() @ world_T_place</code>，再规划 <code>[handling(base_T_place, &quot;release&quot;, &quot;detach&quot;)]</code>。</li>
+</ol>
+<h3 id="28-轨迹采样与衔接" data-alternate="28-trajectory-sampling-and-transitions">2.8 轨迹采样与衔接</h3>
+<h4 id="281-单点查询与定频采样" data-alternate="281-evaluate-a-single-instant-and-sample-at-a-fixed-rate">2.8.1 单点查询与定频采样</h4>
+<p>拖动 Viewer 时间轴，曲线上的竖线标出对应时刻的关节位置、速度、加速度和加加速度。</p>
+<p><img loading="lazy" width="1200" height="600" src="assets/trajectory.gif" alt="轨迹回放同步显示关节位置、速度、加速度和加加速度"></p>
+<p>沿用第 2.5.1 节的直线运动，先读取轨迹中点，再按 100 Hz 采样。</p>
+<pre><code class="language-python">import armplan as ap
+
+robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
+group = robot.group(&quot;arm&quot;)
+q = [-0.85, -1.8, 1.8, -1.5, -1.5, 0]
+start = group.state_with_joints(robot.neutral_state, q)
+goal = q.copy()
+goal[0] = 0.85
+tcp_offset = [0, 0, 0, 0, 0, 0]
+target = group.fk(goal, tcp_offset=tcp_offset)
+result = group.plan_line(start, target, tcp_offset=tcp_offset)
+if not result.success:
+    raise RuntimeError(result.message)
+
+trajectory = result.trajectory
+mid = trajectory.evaluate(trajectory.duration / 2)
+print(mid.position, mid.velocity, mid.acceleration, mid.jerk)
+
+samples = trajectory.sample(period=1 / 100)
+print(result.joint_names, samples.positions.shape)
+print(&quot;终点&quot;, samples.time[-1], samples.positions[-1])
+</code></pre>
+<p><code>samples.positions</code> 每行对应一个时刻，每列对应 <code>result.joint_names</code> 中的一个关节。<code>samples.time[-1]</code> 等于 <code>trajectory.duration</code>，单位为秒。</p>
+<h4 id="282-时间参数化与轨迹衔接" data-alternate="282-time-parameterization-and-trajectory-transitions">2.8.2 时间参数化与轨迹衔接</h4>
+<p><code>ap.parameterize</code> 为 <code>plan_joint_path</code> 返回的关节路径分配时间。<code>ap.transition</code> 根据两端的关节位置、速度和加速度生成连接轨迹。</p>
+<pre><code class="language-python">import armplan as ap
+import numpy as np
+
+robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
+group = robot.group(&quot;arm&quot;)
+start = robot.neutral_state
+q = group.joints_from_state(start)
+goal = q.copy()
+goal[0] += 0.15
+motion = group.motion_options()
+
+path = group.plan_joint_path(start, goal, options=motion.planning)
+if not path.success:
+    raise RuntimeError(path.message)
+timed = ap.parameterize(path.path, group.limits, motion.limits, options=motion.timing)
+
+zero = np.zeros(group.dof)
+begin = ap.BoundaryState(q, zero, zero)
+end = ap.BoundaryState(goal, zero, zero)
+bridge = ap.transition(begin, end, group.limits, motion.limits)
+for result in (timed, bridge):
+    print(result.trajectory.duration if result.success else result.message)
+</code></pre>
+<p>校验连接轨迹时，先用 <code>group.state_with_joints</code> 将组内采样点转为整机状态，再调用 <code>robot.collision.check_motion</code> 检查路径。</p>
+<h3 id="29-异步规划" data-alternate="29-asynchronous-planning">2.9 异步规划</h3>
+<p><code>SequenceQueue</code> 在后台规划。<code>submit</code> 立即返回任务 ID，<code>wait</code> 等待结果。</p>
+<pre><code class="language-python">import armplan as ap
+
+robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
+group = robot.group(&quot;arm&quot;)
+start = robot.neutral_state
+goal = group.joints_from_state(start)
+goal[0] += 0.15
+
+with ap.SequenceQueue(group.native, workers=1) as queue:
+    job = queue.submit(start, [ap.Stage.joint(goal)], ap.SequenceOptions(timeout=5.0))
+    done = queue.wait(job, timeout=6.0)
+    if done is None:
+        queue.cancel(job)
+    elif done.publishable:
+        print(&quot;轨迹时长 s&quot;, done.result.trajectory.duration)
+    elif done.result is not None:
+        print(done.result.status, done.result.message)
+    else:
+        print(done.status, done.error)
+</code></pre>
+<p>规划时限 5 秒，包含排队时间。<code>wait</code> 最多等 6 秒，超时后示例主动取消任务。场景变更导致结果过期时，队列返回 <code>STALE</code>，可用新场景重新提交。</p>
+<h2 id="3-python-api-参考" data-alternate="3-python-api-reference">3. Python API 参考</h2>
+<p>沿用 <code>import armplan as ap</code>。<code>robot</code> 和 <code>group</code> 分别为 <code>ap.Robot</code> 和 <code>ap.Group</code> 实例。签名中 <code>*</code> 后的参数按名称传入。</p>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>常用接口</th>
+<th>使用示例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="#31-%E6%9C%BA%E5%99%A8%E4%BA%BA%E4%B8%8E%E5%85%B3%E8%8A%82%E7%8A%B6%E6%80%81">机器人与关节状态</a></td>
+<td><code>load_robot</code>、<code>group</code>、<code>state_from_joints</code>、<code>joints_from_state</code>、<code>state_with_joints</code></td>
+<td><a href="#22-%E6%95%B4%E6%9C%BA%E7%8A%B6%E6%80%81%E4%B8%8E%E8%A7%84%E5%88%92%E7%BB%84">组装整机状态</a></td>
+</tr>
+<tr>
+<td><a href="#32-%E4%BD%8D%E5%A7%BF%E4%B8%8E%E5%9D%90%E6%A0%87%E7%B3%BB">位姿与坐标系</a></td>
+<td><code>Pose</code>、<code>get_adjacent_transform</code>、<code>get_link_transform</code></td>
+<td><a href="#222-%E5%9C%A8%E5%90%8C%E4%B8%80%E5%8F%B0%E6%9C%BA%E5%99%A8%E4%BA%BA%E4%B8%8A%E4%BD%BF%E7%94%A8%E5%A4%9A%E4%B8%AA%E7%BB%84">变换参考系</a></td>
+</tr>
+<tr>
+<td><a href="#33-%E8%BF%90%E5%8A%A8%E5%AD%A6">运动学</a></td>
+<td><code>fk</code>、<code>ik</code>、<code>jacobian</code>、<code>IKOptions</code></td>
+<td><a href="#23-%E4%BD%8D%E5%A7%BF%E4%B8%8E%E8%BF%90%E5%8A%A8%E5%AD%A6">正解与逆解</a></td>
+</tr>
+<tr>
+<td><a href="#34-%E7%A2%B0%E6%92%9E%E6%A3%80%E6%B5%8B%E4%B8%8E%E5%9C%BA%E6%99%AF">碰撞检测与场景</a></td>
+<td><code>check</code>、<code>check_motion</code>、<code>distance</code>、<code>Scene</code>、<code>Object</code>、<code>ContactRule</code></td>
+<td><a href="#24-%E7%A2%B0%E6%92%9E%E6%A3%80%E6%B5%8B%E4%B8%8E%E9%81%BF%E9%9A%9C">检查路径</a></td>
+</tr>
+<tr>
+<td><a href="#35-%E8%BF%90%E5%8A%A8%E8%A7%84%E5%88%92">运动规划</a></td>
+<td><code>plan_joint</code>、<code>plan_pose</code>、<code>plan_line</code>、<code>motion_options</code></td>
+<td><a href="#25-%E5%85%B3%E8%8A%82%E4%BD%8D%E5%A7%BF%E4%B8%8E%E7%9B%B4%E7%BA%BF%E8%A7%84%E5%88%92">比较规划方法</a></td>
+</tr>
+<tr>
+<td><a href="#36-%E5%A4%9A%E9%98%B6%E6%AE%B5%E4%B8%8E%E6%8E%A5%E8%A7%A6%E8%A7%84%E5%88%92">多阶段与接触规划</a></td>
+<td><code>plan_sequence</code>、<code>Stage</code>、<code>SequenceOptions</code>、<code>SequenceResult</code></td>
+<td><a href="#262-%E8%BF%9E%E7%BB%AD%E9%80%9A%E8%BF%87%E8%BD%AC%E8%A7%92">圆滑过渡</a> · <a href="#272-%E5%9B%BA%E5%AE%9A%E5%BA%95%E7%9B%98%E6%8A%93%E5%8F%96%E4%B8%8E%E6%94%BE%E7%BD%AE">固定底盘</a> · <a href="#273-%E7%A7%BB%E5%8A%A8%E5%BA%95%E7%9B%98%E6%8D%A2%E5%B7%A5%E4%BD%8D">换工位</a></td>
+</tr>
+<tr>
+<td><a href="#37-%E8%BD%A8%E8%BF%B9%E4%B8%8E%E6%97%B6%E9%97%B4%E5%8F%82%E6%95%B0%E5%8C%96">轨迹与时间参数化</a></td>
+<td><code>evaluate</code>、<code>sample</code>、<code>parameterize</code>、<code>transition</code></td>
+<td><a href="#28-%E8%BD%A8%E8%BF%B9%E9%87%87%E6%A0%B7%E4%B8%8E%E8%A1%94%E6%8E%A5">按频率采样</a></td>
+</tr>
+<tr>
+<td><a href="#38-%E5%BC%82%E6%AD%A5%E8%A7%84%E5%88%92%E4%B8%8E%E5%8F%96%E6%B6%88">异步规划与取消</a></td>
+<td><code>SequenceQueue</code>、<code>Cancellation</code></td>
+<td><a href="#29-%E5%BC%82%E6%AD%A5%E8%A7%84%E5%88%92">提交任务</a></td>
+</tr>
+<tr>
+<td><a href="#39-%E5%91%BD%E4%BB%A4%E8%A1%8C%E4%B8%8E%E9%85%8D%E7%BD%AE%E8%BF%81%E7%A7%BB">命令行与配置迁移</a></td>
+<td><code>init</code>、<code>viewer</code>、<code>setup validate</code>、<code>setup export</code></td>
+<td><a href="#12-%E5%88%9D%E5%A7%8B%E5%8C%96%E6%9C%BA%E5%99%A8%E4%BA%BA">初始化</a> · <a href="#132-%E5%88%9B%E5%BB%BA%E8%A7%84%E5%88%92%E7%BB%84">创建规划组</a></td>
+</tr>
+</tbody></table>
+<h3 id="31-机器人与关节状态" data-alternate="31-robots-and-joint-states">3.1 机器人与关节状态</h3>
+<p>转动关节用 rad，移动关节用 m。整机状态 <code>state</code>、<code>start</code> 可传向量或包含全部独立关节的字典。状态转换返回 NumPy 向量。</p>
+<h4 id="311-模型加载与状态转换" data-alternate="311-model-loading-and-state-conversion">3.1.1 模型加载与状态转换</h4>
+<table>
+<thead>
+<tr>
+<th>接口</th>
+<th>返回值与用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ap.load_robot(config, *, verify=False)</code></td>
+<td>从 <code>planning.yaml</code> 路径（<code>str</code> 或 <code>Path</code>）加载 <code>ap.Robot</code>。<code>verify=True</code> 校验 URDF 和资源内容</td>
+</tr>
+<tr>
+<td><code>robot.group(name)</code></td>
+<td>按 <code>robot.group_names</code> 中的名称取得 <code>ap.Group</code>。各组共享模型和场景</td>
+</tr>
+<tr>
+<td><code>robot.state_from_joints(joints)</code></td>
+<td>将关节字典或整机向量转换为整机状态，忽略字典中的额外键</td>
+</tr>
+<tr>
+<td><code>group.joints_from_state(state)</code></td>
+<td>从整机状态提取组内关节向量 <code>q</code></td>
+</tr>
+<tr>
+<td><code>group.state_with_joints(state, q)</code></td>
+<td>用 <code>q</code> 替换组内位置，返回新整机状态</td>
+</tr>
+<tr>
+<td><code>group.state_with_preset(state, name)</code></td>
+<td>只更新预设中列出的关节，返回新整机状态</td>
+</tr>
+</tbody></table>
+<h4 id="312-关节顺序与位置限位" data-alternate="312-joint-order-and-position-limits">3.1.2 关节顺序与位置限位</h4>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>整机 <code>robot</code></th>
+<th>规划组 <code>group</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>名称</td>
+<td><code>robot_id</code></td>
+<td><code>group_name</code></td>
+</tr>
+<tr>
+<td>位置向量</td>
+<td><code>state</code> 或 <code>start</code>，形状 <code>(robot.dof,)</code></td>
+<td><code>q</code>，形状 <code>(group.dof,)</code></td>
+</tr>
+<tr>
+<td>向量顺序</td>
+<td><code>robot.joint_names</code>，全部独立关节</td>
+<td><code>group.joint_names</code>，从基座到末端</td>
+</tr>
+<tr>
+<td>位置下限与上限</td>
+<td><code>robot.limits.lower</code>、<code>robot.limits.upper</code></td>
+<td><code>group.limits.lower</code>、<code>group.limits.upper</code></td>
+</tr>
+<tr>
+<td>预设名称</td>
+<td><code>robot.named_states</code>，按组名查询</td>
+<td><code>group.preset_names</code></td>
+</tr>
+</tbody></table>
+<p><code>robot.neutral_state</code> 取限位内最接近零的位置。两种 <code>limits</code> 均为 <code>ap.PositionLimits</code>。<code>limits.contains(q, tolerance=0.0)</code> 检查向量是否在限位内，返回 <code>bool</code>。</p>
+<h3 id="32-位姿与坐标系" data-alternate="32-poses-and-coordinate-frames">3.2 位姿与坐标系</h3>
+<h4 id="321-创建与读取位姿" data-alternate="321-creating-and-reading-poses">3.2.1 创建与读取位姿</h4>
+<p><code>ap.Pose</code> 表示刚体变换。<code>xyz</code> 是三维平移向量（m），<code>rpy</code> 按 roll、pitch、yaw 排列，旋转矩阵为 <code>Rz(yaw) @ Ry(pitch) @ Rx(roll)</code>。</p>
+<table>
+<thead>
+<tr>
+<th>创建 <code>ap.Pose</code></th>
+<th>导出 NumPy 数组</th>
+<th>形状与约定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ap.Pose.from_xyz_rpy(xyz, rpy, *, degrees=False)</code></td>
+<td><code>pose.as_xyz_rpy(*, degrees=False)</code></td>
+<td><code>(6,)</code>，XYZ 后接 RPY，默认 rad，<code>degrees=True</code> 使用度</td>
+</tr>
+<tr>
+<td><code>ap.Pose.from_xyz_quat(xyz, quat, *, order=&quot;xyzw&quot;)</code></td>
+<td><code>pose.as_xyz_quat(*, order=&quot;xyzw&quot;)</code></td>
+<td><code>(7,)</code>，XYZ 后接四元数。也支持 <code>&quot;wxyz&quot;</code>，输入的非零四元数自动归一化</td>
+</tr>
+<tr>
+<td><code>ap.Pose.from_matrix(matrix)</code></td>
+<td><code>pose.as_matrix()</code></td>
+<td><code>(4, 4)</code> 齐次矩阵，末行为 <code>[0, 0, 0, 1]</code></td>
+</tr>
+</tbody></table>
+<h4 id="322-连杆变换与坐标系转换" data-alternate="322-link-and-frame-transforms">3.2.2 连杆变换与坐标系转换</h4>
+<p><code>A_T_B</code> 表示 B 相对 A 的位姿。<code>A_T_B @ B_T_C</code> 得到 <code>A_T_C</code>，<code>A_T_B.inverse()</code> 得到 <code>B_T_A</code>。</p>
+<table>
+<thead>
+<tr>
+<th>坐标系查询</th>
+<th>返回的 <code>ap.Pose</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>robot.get_adjacent_transform(parent, child, *, position=0.0)</code></td>
+<td>相邻子连杆相对父连杆的位姿。<code>position</code> 为关节位置，固定关节取零</td>
+</tr>
+<tr>
+<td><code>robot.get_link_transform(state, link, *, reference=None)</code></td>
+<td><code>state</code> 下 <code>link</code> 相对 <code>reference</code> 的位姿，默认参考系为模型根坐标系</td>
+</tr>
+</tbody></table>
+<h4 id="323-工具偏移" data-alternate="323-tool-offset">3.2.3 工具偏移</h4>
+<p><code>group.base_link</code> 为基座，<code>group.tip_link</code> 为末端。<code>group.tcp_offset</code> 是 TCP 相对末端的 XYZ + RPY 六元组（m、rad）。<code>tcp_offset=None</code> 沿用组配置，传入六维向量、<code>ap.Pose</code> 或 4×4 齐次矩阵只替换本次偏移。</p>
+<h3 id="33-运动学" data-alternate="33-kinematics">3.3 运动学</h3>
+<h4 id="331-正解逆解与雅可比矩阵" data-alternate="331-fk-ik-and-the-jacobian">3.3.1 正解、逆解与雅可比矩阵</h4>
+<table>
+<thead>
+<tr>
+<th>调用</th>
+<th>返回值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>group.fk(q, *, tcp_offset=None)</code></td>
+<td>TCP 相对组基座的位姿 <code>ap.Pose</code></td>
+</tr>
+<tr>
+<td><code>group.jacobian(q, *, tcp_offset=None)</code></td>
+<td><code>(6, group.dof)</code> 雅可比矩阵 <code>J</code>。<code>J @ q_dot</code> 的前三项为 TCP 在组基座系下的线速度，后三项为角速度</td>
+</tr>
+<tr>
+<td><code>group.ik(seed, target, options=None, *, state=None, scene=None, tcp_offset=None)</code></td>
+<td><code>ap.ik.Result</code>，含首选解和候选列表</td>
+</tr>
+</tbody></table>
+<h4 id="332-逆运动学输入" data-alternate="332-ik-inputs">3.3.2 逆运动学输入</h4>
+<table>
+<thead>
+<tr>
+<th>IK 输入</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>seed</code></td>
+<td>按 <code>group.joint_names</code> 排列的初值向量</td>
+</tr>
+<tr>
+<td><code>target</code></td>
+<td>组基座下的目标 TCP 位姿，接受 <code>ap.Pose</code> 或齐次矩阵</td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td>传入整机状态时固定组外关节，检查候选终点碰撞。省略时仅求运动学解</td>
+</tr>
+<tr>
+<td><code>scene</code></td>
+<td>本次检查的 <code>ap.Scene</code>，需同时传入 <code>state</code></td>
+</tr>
+<tr>
+<td><code>options</code></td>
+<td><code>ap.IKOptions()</code>，构造参数按名称传入</td>
+</tr>
+</tbody></table>
+<h4 id="333-求解策略与误差容限" data-alternate="333-solver-strategy-and-tolerances">3.3.3 求解策略与误差容限</h4>
+<p><strong>求解模式、精度与时限</strong></p>
+<table>
+<thead>
+<tr>
+<th><code>ap.IKOptions</code> 参数</th>
+<th>默认值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>mode</code></td>
+<td><code>ap.ik.Mode.SPEED</code></td>
+<td><code>SPEED</code> 优先速度，<code>DISTANCE</code> 优先接近初值，<code>PRECISION</code> 优先精度</td>
+</tr>
+<tr>
+<td><code>position_tolerance</code></td>
+<td>0.001 m</td>
+<td>TCP 位置误差上限</td>
+</tr>
+<tr>
+<td><code>rotation_tolerance</code></td>
+<td>0.01 rad</td>
+<td>TCP 旋转误差上限</td>
+</tr>
+<tr>
+<td><code>timeout</code></td>
+<td>0.01 s</td>
+<td>单次求解时限</td>
+</tr>
+<tr>
+<td><code>min_search_time</code></td>
+<td>0 s</td>
+<td><code>SPEED</code> 模式下的最短搜索时间</td>
+</tr>
+</tbody></table>
+<p><strong>候选解筛选</strong></p>
+<table>
+<thead>
+<tr>
+<th><code>ap.IKOptions</code> 参数</th>
+<th>默认值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>max_solutions</code></td>
+<td>1</td>
+<td>候选解数量上限</td>
+</tr>
+<tr>
+<td><code>min_separation</code></td>
+<td>0.001</td>
+<td>两解各关节差值均不超过此值时保留较优解</td>
+</tr>
+<tr>
+<td><code>max_seed_distance</code></td>
+<td>无上限</td>
+<td>每个关节相对初值的最大变化量</td>
+</tr>
+<tr>
+<td><code>joint_margin</code></td>
+<td>0</td>
+<td>距关节上下限的预留量</td>
+</tr>
+</tbody></table>
+<p><strong>求解后端与执行方式</strong></p>
+<table>
+<thead>
+<tr>
+<th><code>ap.IKOptions</code> 参数</th>
+<th>默认值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>backends</code></td>
+<td><code>NR</code>、<code>NLOPT</code></td>
+<td><code>ap.ik.Backend</code> 列表，可选 <code>NR</code>、<code>KDL</code>、<code>NLOPT</code></td>
+</tr>
+<tr>
+<td><code>execution</code></td>
+<td><code>ap.ik.Execution.SERIAL</code></td>
+<td><code>SERIAL</code> 串行，<code>PARALLEL</code> 并行</td>
+</tr>
+<tr>
+<td><code>random_seed</code></td>
+<td>42</td>
+<td>随机种子</td>
+</tr>
+</tbody></table>
+<h4 id="334-求解结果与候选解" data-alternate="334-results-and-candidate-solutions">3.3.4 求解结果与候选解</h4>
+<p><strong>求解结果 Result</strong></p>
+<table>
+<thead>
+<tr>
+<th><code>ap.ik.Result</code> 字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>success</code>、<code>status</code></td>
+<td>成功标志和 <code>ap.ik.Status</code>，取值为 <code>SUCCESS</code>、<code>TIMEOUT</code>、<code>NO_SOLUTION</code>、<code>CANCELLED</code></td>
+</tr>
+<tr>
+<td><code>joints</code>、<code>solutions</code></td>
+<td>首选关节向量和按优先级排序的候选解列表。无解时分别为 <code>None</code> 和 <code>[]</code></td>
+</tr>
+<tr>
+<td><code>elapsed</code>、<code>first_solution_time</code></td>
+<td>总耗时、首解耗时（s）。无解时后者为 <code>None</code></td>
+</tr>
+<tr>
+<td><code>attempts</code>、<code>rejected</code></td>
+<td>求解尝试次数、候选校验失败次数</td>
+</tr>
+</tbody></table>
+<p><strong>候选解 Solution</strong></p>
+<table>
+<thead>
+<tr>
+<th><code>ap.ik.Solution</code> 字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>joints</code>、<code>seed_distance</code></td>
+<td>关节向量、相对初值的最大单关节变化量</td>
+</tr>
+<tr>
+<td><code>position_error</code>、<code>rotation_error</code></td>
+<td>TCP 位置误差（m）和旋转误差（rad）</td>
+</tr>
+<tr>
+<td><code>backend</code></td>
+<td>求解后端。<code>SEED</code> 表示直接采用起始候选</td>
+</tr>
+</tbody></table>
+<h3 id="34-碰撞检测与场景" data-alternate="34-collision-detection-and-scenes">3.4 碰撞检测与场景</h3>
+<h4 id="341-状态与路径" data-alternate="341-states-and-paths">3.4.1 状态与路径</h4>
+<p>用 <code>collision = robot.collision</code> 获取整机查询接口。<code>clearance</code> 为最小净距（m）。<code>scene=None</code> 沿用当前场景，<code>ap.Scene</code> 只覆盖本次查询。批量检查返回 <code>(N,)</code> 布尔数组，<code>True</code> 表示该行有效。</p>
+<p><strong>整机碰撞查询</strong></p>
+<table>
+<thead>
+<tr>
+<th>调用</th>
+<th>输入与返回值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>collision.check(state, *, scene=None, clearance=0.0)</code></td>
+<td>检查关节限位、碰撞和净距，返回 <code>ap.collision.CheckResult</code></td>
+</tr>
+<tr>
+<td><code>collision.colliding_pairs(state, *, scene=None)</code></td>
+<td>返回去重的碰撞对 <code>list[tuple[str, str]]</code></td>
+</tr>
+<tr>
+<td><code>collision.distance(state, *, scene=None)</code></td>
+<td>返回最近有符号距离（m），正值表示分离，负值表示穿透。仅适用于无接触规则的场景</td>
+</tr>
+<tr>
+<td><code>collision.check_batch(states, *, scene=None, clearance=0.0)</code></td>
+<td>逐行检查 <code>(N, robot.dof)</code> 整机状态矩阵</td>
+</tr>
+<tr>
+<td><code>collision.check_motion(states, options=None, *, scene=None, cancel=None)</code></td>
+<td>检查整机状态矩阵的各行及行间插值，返回 <code>ap.collision.MotionResult</code>。<code>cancel</code> 接受 <code>ap.Cancellation</code></td>
+</tr>
+</tbody></table>
+<p><strong>规划组候选检查</strong></p>
+<table>
+<thead>
+<tr>
+<th>调用</th>
+<th>输入与返回值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>group.check_state(state, *, scene=None, clearance=0.0)</code></td>
+<td>返回整机状态是否有效（<code>bool</code>）</td>
+</tr>
+<tr>
+<td><code>group.check_states(start, states, *, scene=None, clearance=0.0)</code></td>
+<td>逐行检查 <code>(N, group.dof)</code> 组内位置，组外关节取自 <code>start</code></td>
+</tr>
+<tr>
+<td><code>group.check_motions(start, starts, goals, options=None, *, scene=None)</code></td>
+<td>将两个 <code>(N, group.dof)</code> 矩阵逐行配对，检查关节直连运动。组外关节取自 <code>start</code>，<code>options</code> 为 <code>ap.PlanOptions</code></td>
+</tr>
+</tbody></table>
+<h4 id="342-路径检查选项" data-alternate="342-path-checking-options">3.4.2 路径检查选项</h4>
+<table>
+<thead>
+<tr>
+<th><code>collision.check_motion</code> 的 <code>ap.CollisionOptions</code></th>
+<th>默认值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>max_joint_step</code>、<code>max_prismatic_step</code></td>
+<td>0.04 rad、0.001 m</td>
+<td>转动、移动关节的最大采样步长</td>
+</tr>
+<tr>
+<td><code>minimum_clearance</code></td>
+<td>0 m</td>
+<td>最小净距</td>
+</tr>
+<tr>
+<td><code>max_samples</code></td>
+<td>100000</td>
+<td>路径采样数上限</td>
+</tr>
+<tr>
+<td><code>timeout</code></td>
+<td>0 s</td>
+<td>检查时限，零表示不限时</td>
+</tr>
+</tbody></table>
+<h4 id="343-碰撞检查结果" data-alternate="343-collision-check-results">3.4.3 碰撞检查结果</h4>
+<table>
+<thead>
+<tr>
+<th>结果</th>
+<th>字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ap.collision.CheckResult</code></td>
+<td><code>valid</code>、<code>status</code></td>
+<td>有效标志及 <code>ap.collision.Status</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>entity_a</code>、<code>entity_b</code>、<code>distance</code></td>
+<td>违规实体对及距离（m），未计算距离时为 <code>NaN</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>accepted_contacts</code></td>
+<td>合规接触对应的 <code>scene.contacts</code> 下标列表，从 0 开始</td>
+</tr>
+<tr>
+<td><code>ap.collision.MotionResult</code></td>
+<td><code>valid</code>、<code>checked_states</code>、<code>result</code></td>
+<td>路径有效标志、已检查状态数、<code>CheckResult</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>segment_index</code>、<code>fraction</code>、<code>joints</code></td>
+<td>问题采样点所在段的下标、段内进度和整机位置</td>
+</tr>
+</tbody></table>
+<p><code>ap.collision.Status</code> 包含 <code>VALID</code>、<code>JOINT_LIMITS</code>、<code>COLLISION</code>、<code>CLEARANCE_VIOLATION</code>、<code>CONTACT_VIOLATION</code>、<code>SAMPLE_LIMIT</code>、<code>TIMEOUT</code>、<code>CANCELLED</code>。</p>
+<h4 id="344-场景与物体" data-alternate="344-scenes-and-objects">3.4.4 场景与物体</h4>
+<p>物体 <code>id</code> 为场景内唯一的非空字符串，不能与连杆重名。构造方法还接受 <code>pose</code>（<code>ap.Pose</code> 或 4×4 矩阵，默认单位变换）和 <code>parent_link=&quot;&quot;</code>。物体默认固定在根坐标系，指定父连杆后相对该连杆定位并随之移动。</p>
+<table>
+<thead>
+<tr>
+<th>调用</th>
+<th>参数与用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ap.Object.box(id, size)</code></td>
+<td>长方体，<code>size</code> 为 XYZ 三轴完整边长（m）</td>
+</tr>
+<tr>
+<td><code>ap.Object.sphere(id, radius)</code></td>
+<td>球体，<code>radius</code> 为半径（m）</td>
+</tr>
+<tr>
+<td><code>ap.Object.cylinder(id, radius, length)</code></td>
+<td>圆柱体，半径和沿局部 Z 轴的高度（m）</td>
+</tr>
+<tr>
+<td><code>ap.Object.mesh(id, path, scale=(1, 1, 1))</code></td>
+<td>网格文件路径和三轴缩放系数</td>
+</tr>
+<tr>
+<td><code>ap.Scene(objects=..., contacts=..., points=..., resolution=0.01)</code></td>
+<td>物体列表、接触规则列表和 <code>(N, 3)</code> 点云默认为空，<code>resolution</code> 为点云分辨率（m）</td>
+</tr>
+<tr>
+<td><code>robot.set_scene(scene)</code></td>
+<td>更新共享场景。<code>robot.scene</code> 返回快照，<code>robot.scene_revision</code> 返回修订号</td>
+</tr>
+</tbody></table>
+<h4 id="345-接触规则" data-alternate="345-contact-rules">3.4.5 接触规则</h4>
+<p><code>ap.ContactRule(entity_a, entity_b, lower_a, upper_a, lower_b, upper_b, max_penetration=0.0)</code> 限定一对实体的接触区域。</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>entity_a</code>、<code>entity_b</code></td>
+<td>有碰撞几何的连杆名与物体 ID，或两个不同的物体 ID。两个物体中至少一个须附着在连杆上</td>
+</tr>
+<tr>
+<td><code>lower_a</code>、<code>upper_a</code>、<code>lower_b</code>、<code>upper_b</code></td>
+<td>各自碰撞几何局部坐标系下的 XYZ 下界、上界（m），逐轴满足下界 ≤ 上界</td>
+</tr>
+<tr>
+<td><code>max_penetration</code></td>
+<td>允许的最大穿透深度（m），须为非负有限值</td>
+</tr>
+</tbody></table>
+<p><code>scene.contacts</code> 中每对实体限一条规则，交换顺序仍算同一对。设置规则后，该对免除最小净距要求。</p>
+<p>所有接触点均在双方允许区域内且穿透深度未超限时，<code>check</code> 将规则下标记入 <code>accepted_contacts</code>，<code>colliding_pairs</code> 省略该对。越界或超深时，<code>check</code> 返回 <code>CONTACT_VIOLATION</code>。</p>
+<h3 id="35-运动规划" data-alternate="35-motion-planning">3.5 运动规划</h3>
+<h4 id="351-单段轨迹与几何路径" data-alternate="351-single-stage-trajectories-and-geometric-paths">3.5.1 单段轨迹与几何路径</h4>
+<p><strong>规划方法与目标</strong></p>
+<table>
+<thead>
+<tr>
+<th>轨迹接口 · <code>ap.MotionResult</code></th>
+<th>几何路径接口 · <code>ap.PathResult</code></th>
+<th>目标与约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>group.plan_joint(start, goal)</code></td>
+<td><code>group.plan_joint_path(start, goal)</code></td>
+<td><code>goal</code> 按 <code>group.joint_names</code> 排列，保留指定的关节终值和旋转圈数</td>
+</tr>
+<tr>
+<td><code>group.plan_pose(start, target)</code></td>
+<td><code>group.plan_pose_path(start, target)</code></td>
+<td>指定 TCP 终点，允许绕障</td>
+</tr>
+<tr>
+<td><code>group.plan_line(start, target)</code></td>
+<td><code>group.plan_line_path(start, target)</code></td>
+<td>TCP 沿直线平移，姿态沿最短旋转路径插值</td>
+</tr>
+</tbody></table>
+<p><code>start</code> 为整机起点。<code>target</code> 为组基座下的 TCP 目标，接受 <code>ap.Pose</code> 或 4×4 齐次矩阵。</p>
+<p><strong>单次请求参数</strong></p>
+<table>
+<thead>
+<tr>
+<th>可选参数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>options=None</code></td>
+<td>第三个参数，默认取组配置。轨迹用 <code>ap.MotionOptions</code>，几何路径用 <code>ap.PlanOptions</code></td>
+</tr>
+<tr>
+<td><code>scene=None</code></td>
+<td>按名称传入 <code>ap.Scene</code>，仅用于本次请求</td>
+</tr>
+<tr>
+<td><code>tcp_offset=None</code></td>
+<td>位姿和直线方法按名称传入工具偏移</td>
+</tr>
+<tr>
+<td><code>cancel=None</code></td>
+<td>按名称传入 <code>ap.Cancellation</code> 取消令牌</td>
+</tr>
+</tbody></table>
+<h4 id="352-运动上限与规划选项" data-alternate="352-motion-limits-and-planning-options">3.5.2 运动上限与规划选项</h4>
+<p><code>group.motion_options(request=None)</code> 返回新的 <code>ap.MotionOptions</code>。传入同类型请求时，空向量用组默认值，指定上限与机械上限逐关节取较小值。</p>
+<table>
+<thead>
+<tr>
+<th><code>ap.MotionOptions</code> 字段</th>
+<th>类型</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>limits</code></td>
+<td><code>ap.DynamicLimits</code></td>
+<td>各关节的速度、加速度、加加速度上限</td>
+</tr>
+<tr>
+<td><code>planning</code></td>
+<td><code>ap.PlanOptions</code></td>
+<td>几何搜索、容差与碰撞检测</td>
+</tr>
+<tr>
+<td><code>timing</code></td>
+<td><code>ap.TimingOptions</code></td>
+<td>路径的时间分配与运动上限缩放</td>
+</tr>
+</tbody></table>
+<p><code>ap.DynamicLimits(velocity, acceleration, jerk)</code> 接受三个按组内关节顺序排列的正值向量。<code>ap.DynamicLimits.uniform(dof, *, velocity, acceleration, jerk)</code> 为所有关节统一设置三项上限。</p>
+<h4 id="353-路径搜索与碰撞参数" data-alternate="353-path-search-and-collision-parameters">3.5.3 路径搜索与碰撞参数</h4>
+<p><strong>规划时限与目标容差</strong></p>
+<table>
+<thead>
+<tr>
+<th><code>ap.PlanOptions</code> 字段</th>
+<th>默认值</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>timeout</code></td>
+<td>0.5 s</td>
+<td>单次规划时限，取正值</td>
+</tr>
+<tr>
+<td><code>max_samples</code></td>
+<td>100000</td>
+<td>采样数上限，至少为 2</td>
+</tr>
+<tr>
+<td><code>position_tolerance</code>、<code>rotation_tolerance</code></td>
+<td>0.001 m、0.01 rad</td>
+<td>TCP 位置与姿态容差</td>
+</tr>
+<tr>
+<td><code>ik_timeout</code>、<code>max_candidates</code></td>
+<td>0.01 s、8</td>
+<td>单次 IK 时限、候选数上限</td>
+</tr>
+</tbody></table>
+<p><strong>直线插值</strong></p>
+<table>
+<thead>
+<tr>
+<th><code>ap.PlanOptions</code> 字段</th>
+<th>默认值</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>translation_step</code>、<code>rotation_step</code></td>
+<td>0.01 m、0.05 rad</td>
+<td>直线插值的平移与旋转步长</td>
+</tr>
+<tr>
+<td><code>max_joint_step</code>、<code>max_subdivision_depth</code></td>
+<td>0.25、8</td>
+<td>直线采样点间的最大单关节变化量、细分深度上限（0～30）</td>
+</tr>
+</tbody></table>
+<p><strong>碰撞步长与净距</strong></p>
+<table>
+<thead>
+<tr>
+<th><code>ap.PlanOptions</code> 字段</th>
+<th>默认值</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>collision_step</code>、<code>prismatic_collision_step</code></td>
+<td>0.04 rad、0.001 m</td>
+<td>转动与移动关节的碰撞检测步长上限</td>
+</tr>
+<tr>
+<td><code>minimum_clearance</code></td>
+<td>0 m</td>
+<td>最小净距</td>
+</tr>
+</tbody></table>
+<p><strong>路径搜索与优化</strong></p>
+<table>
+<thead>
+<tr>
+<th><code>ap.PlanOptions</code> 字段</th>
+<th>默认值</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>rrt_step</code>、<code>goal_bias</code></td>
+<td>0.12、0.05</td>
+<td>搜索树扩展步长、目标采样概率（0～1）</td>
+</tr>
+<tr>
+<td><code>max_iterations</code>、<code>random_seed</code></td>
+<td>5000、42</td>
+<td>搜索迭代上限、随机种子</td>
+</tr>
+<tr>
+<td><code>optimize</code>、<code>shortcut_passes</code>、<code>smoothing_iterations</code></td>
+<td><code>True</code>、100、20</td>
+<td>路径优化开关、路径缩短轮数、平滑迭代数</td>
+</tr>
+<tr>
+<td><code>output_step</code></td>
+<td>0.08</td>
+<td>几何路径的关节空间输出步长</td>
+</tr>
+</tbody></table>
+<h4 id="354-结果字段" data-alternate="354-result-fields">3.5.4 结果字段</h4>
+<p><code>ap.MotionResult</code>、<code>ap.PathResult</code>、<code>ap.SequenceResult</code> 和 <code>ap.TimingResult</code> 均提供 <code>success</code>（<code>bool</code>）、<code>status</code>（<code>ap.Status</code>）、<code>message</code>（诊断信息）和 <code>elapsed</code>（计算耗时，s）。</p>
+<p><strong>带时间的轨迹 MotionResult</strong></p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>trajectory</code>、<code>joint_names</code></td>
+<td>组内轨迹 <code>ap.Trajectory</code> 及各列关节名</td>
+</tr>
+<tr>
+<td><code>final_state</code>、<code>scene_revision</code></td>
+<td>整机终态、规划使用的场景修订号</td>
+</tr>
+<tr>
+<td><code>planning</code></td>
+<td>几何规划结果 <code>ap.PathResult</code></td>
+</tr>
+</tbody></table>
+<p><strong>几何路径 PathResult</strong></p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>path</code>、<code>fraction</code></td>
+<td><code>(N, group.dof)</code> 关节路径矩阵、完成比例（0～1）</td>
+</tr>
+<tr>
+<td><code>parameters</code>、<code>goal_index</code></td>
+<td>直线路径的进度参数、选中目标的下标</td>
+</tr>
+<tr>
+<td><code>checked_states</code>、<code>iterations</code></td>
+<td>已检查状态数、迭代次数</td>
+</tr>
+</tbody></table>
+<h3 id="36-多阶段与接触规划" data-alternate="36-multi-stage-planning-and-contact">3.6 多阶段与接触规划</h3>
+<h4 id="361-序列请求与全局选项" data-alternate="361-sequence-requests-and-global-options">3.6.1 序列请求与全局选项</h4>
+<p><code>group.plan_sequence(start, stages, options=None, *, scene=None, tcp_offset=None, cancel=None)</code> 返回 <code>ap.SequenceResult</code>。<code>start</code> 为整机起点，<code>stages</code> 为非空 <code>ap.Stage</code> 序列。关键字参数作用于整个序列。</p>
+<table>
+<thead>
+<tr>
+<th><code>ap.SequenceOptions</code> 字段</th>
+<th>默认值</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>motion</code></td>
+<td><code>None</code></td>
+<td>序列的 <code>ap.MotionOptions</code>，默认取组配置</td>
+</tr>
+<tr>
+<td><code>timeout</code></td>
+<td>5.0 s</td>
+<td>搜索、时间参数化和复核的总时限，取正值</td>
+</tr>
+<tr>
+<td><code>beam_width</code></td>
+<td>4</td>
+<td>回溯时每层保留的候选数上限，1 关闭回溯</td>
+</tr>
+<tr>
+<td><code>blend_radius</code></td>
+<td>0.0 m</td>
+<td>TCP 默认过渡半径，阶段可覆盖</td>
+</tr>
+<tr>
+<td><code>workers</code></td>
+<td>1</td>
+<td>首轮接触搜索线程数。单线程按列表顺序尝试，多线程优先选已完成且下标较小的可行候选</td>
+</tr>
+</tbody></table>
+<h4 id="362-阶段与停止点" data-alternate="362-stages-and-stops">3.6.2 阶段与停止点</h4>
+<table>
+<thead>
+<tr>
+<th>阶段构造方法</th>
+<th>必填目标</th>
+<th>运动方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ap.Stage.joint(goal)</code></td>
+<td>组内关节向量</td>
+<td>到达指定关节状态</td>
+</tr>
+<tr>
+<td><code>ap.Stage.pose(target)</code></td>
+<td>组基座下的 TCP 位姿</td>
+<td>搜索可行路径到达目标</td>
+</tr>
+<tr>
+<td><code>ap.Stage.line(target)</code></td>
+<td>组基座下的 TCP 位姿</td>
+<td>沿直线到达目标</td>
+</tr>
+<tr>
+<td><code>ap.Stage.contact(poses)</code></td>
+<td>非空 TCP 位姿列表，单个目标传 <code>[target]</code></td>
+<td>选择候选位姿，规划接近、接触、撤离和返回</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>四类阶段共用的关键字参数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>options=None</code></td>
+<td>默认沿用序列设置。传入 <code>ap.MotionOptions</code> 时，<code>planning</code> 和 <code>timing</code> 整体替换，<code>limits</code> 中的空向量沿用序列值。阶段搜索受 <code>planning.timeout</code> 和序列剩余时间限制</td>
+</tr>
+<tr>
+<td><code>stop_name=None</code></td>
+<td>首尾无空白的非空字符串。在目标处停稳分段，速度和加速度归零。接触阶段在接触点分段，撤离和返回归入下一段</td>
+</tr>
+</tbody></table>
+<h4 id="363-过渡半径" data-alternate="363-blend-radius">3.6.3 过渡半径</h4>
+<p>关节、位姿和直线阶段用关键字 <code>blend_radius</code> 设置终点过渡半径（m）。接触阶段分别设置接近和撤离半径。</p>
+<table>
+<thead>
+<tr>
+<th>设置</th>
+<th>过点规则</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>None</code> 或省略</td>
+<td>沿用 <code>ap.SequenceOptions.blend_radius</code></td>
+</tr>
+<tr>
+<td><code>0.0</code></td>
+<td>关闭该处圆滑过渡，按原目标公差过点，仍允许带速通过</td>
+</tr>
+<tr>
+<td>正值</td>
+<td>可大于序列默认值。相邻阶段均用 <code>CONTINUOUS</code> 时，在以目标为球心的区域内搜索过渡，保留球外路径。显式正半径 <code>blend_radius</code> 与 <code>stop_name</code> 互斥</td>
+</tr>
+<tr>
+<td>停止点、接触点、返回点、序列终点</td>
+<td>保留原目标。启用返回时也保留接触阶段的入口关节位置</td>
+</tr>
+</tbody></table>
+<p>以每段 TCP 起终点的直线距离为准，单端过渡最多占 90%，两端过渡各最多占 45%。半径可缩小，未形成过渡时 <code>blended=False</code>。</p>
+<h4 id="364-接触阶段专用参数" data-alternate="364-contact-stage-parameters">3.6.4 接触阶段专用参数</h4>
+<p>参数按名称传入。偏移为接触点 TCP 局部坐标系下的 XYZ 向量（m）。</p>
+<p><strong>接近、撤离与返回</strong></p>
+<table>
+<thead>
+<tr>
+<th><code>ap.Stage.contact</code> 参数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>approach_offset=None</code></td>
+<td>先规划到接近点，再沿直线到达接触点。省略时直接规划到接触点</td>
+</tr>
+<tr>
+<td><code>approach_blend_radius=None</code></td>
+<td>接近点转入接触直线的半径上限</td>
+</tr>
+<tr>
+<td><code>retreat_offset=None</code></td>
+<td>从接触点沿直线撤离。省略或全零时跳过撤离</td>
+</tr>
+<tr>
+<td><code>retreat_blend_radius=None</code></td>
+<td>撤离点衔接返回或下一阶段的半径上限。撤离点为终点时忽略</td>
+</tr>
+<tr>
+<td><code>return_to_start=False</code></td>
+<td>设为 <code>True</code> 后按关节运动返回进入本阶段时的关节位置</td>
+</tr>
+</tbody></table>
+<p><strong>附着、释放与接触规则</strong></p>
+<table>
+<thead>
+<tr>
+<th><code>ap.Stage.contact</code> 参数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>action=None</code></td>
+<td>默认仅规划运动。<code>&quot;attach&quot;</code> 附着静态物体，<code>&quot;detach&quot;</code> 释放已附着物体，也接受 <code>ap.ContactAction</code></td>
+</tr>
+<tr>
+<td><code>object_id=None</code></td>
+<td>已有物体 ID。附着与释放均须指定物体和 <code>stop_name</code></td>
+</tr>
+<tr>
+<td><code>attachment_link=None</code></td>
+<td>附着时默认为 <code>group.tip_link</code>，释放时须与当前父连杆一致</td>
+</tr>
+<tr>
+<td><code>contacts=()</code></td>
+<td>临时 <code>ap.ContactRule</code> 序列。接近、接触和撤离期间覆盖同一对实体的规则，随后恢复原规则并复核当前位置</td>
+</tr>
+</tbody></table>
+<p>附着与释放在接触点更新后续规划的预测场景，<code>robot.scene</code> 保持不变。应用程序在停止点控制夹爪。</p>
+<h4 id="365-序列结果" data-alternate="365-sequence-results">3.6.5 序列结果</h4>
+<p><strong>完整序列与运动段</strong></p>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ap.SequenceResult</code></td>
+<td><code>trajectory</code>、<code>joint_names</code></td>
+<td>完整轨迹 <code>ap.Trajectory</code> 和关节顺序</td>
+</tr>
+<tr>
+<td></td>
+<td><code>final_state</code>、<code>final_scene</code>、<code>scene_revision</code></td>
+<td>整机终态、预测终态场景、请求使用的场景修订号</td>
+</tr>
+<tr>
+<td></td>
+<td><code>blocks</code>、<code>stages</code></td>
+<td>按停止点划分的运动段列表、按输入顺序排列的阶段结果</td>
+</tr>
+<tr>
+<td></td>
+<td><code>failed_stage</code>、<code>failed_phase</code>、<code>collision_pairs</code></td>
+<td>失败阶段下标（从 0 开始）、失败子阶段名、碰撞对列表</td>
+</tr>
+<tr>
+<td><code>ap.SequenceBlock</code></td>
+<td><code>trajectory</code>、<code>stop_name</code></td>
+<td>独立轨迹和段末停止点名称，末段名称可为 <code>None</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>final_state</code>、<code>final_scene</code></td>
+<td>段末整机状态与预测场景</td>
+</tr>
+</tbody></table>
+<p><strong>阶段与子阶段</strong></p>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ap.StageResult</code></td>
+<td><code>method</code>、<code>stop_name</code>、<code>stop_time</code></td>
+<td>阶段方法、停止点名称和时刻，未命名时后两项为 <code>None</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>candidate_index</code>、<code>action</code>、<code>object_id</code></td>
+<td>接触候选下标（从 0 开始）、接触动作、物体 ID</td>
+</tr>
+<tr>
+<td></td>
+<td><code>phases</code></td>
+<td>接触子阶段列表，各项为 <code>ap.PhaseResult</code></td>
+</tr>
+<tr>
+<td><code>ap.PhaseResult</code></td>
+<td><code>name</code></td>
+<td><code>approach</code>、<code>contact</code>、<code>retreat</code>、<code>return</code> 中启用的项</td>
+</tr>
+<tr>
+<td>阶段与子阶段</td>
+<td><code>blended</code>、<code>blend_radius</code>、<code>position_error</code></td>
+<td>是否过渡、采用的半径上限、TCP 过点偏差（m）。接触阶段的字段取最后一个子阶段的结果</td>
+</tr>
+</tbody></table>
+<p><code>start_time</code>、<code>end_time</code> 和 <code>stop_time</code> 均从整条轨迹起点计时（s）。各段独立轨迹从零计时。</p>
+<h3 id="37-轨迹与时间参数化" data-alternate="37-trajectories-and-time-parameterization">3.7 轨迹与时间参数化</h3>
+<h4 id="371-轨迹查询" data-alternate="371-trajectory-queries">3.7.1 轨迹查询</h4>
+<table>
+<thead>
+<tr>
+<th><code>ap.Trajectory</code> 接口</th>
+<th>返回值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>duration</code>、<code>dof</code>、<code>empty</code></td>
+<td>轨迹时长（s）、关节数、是否为空</td>
+</tr>
+<tr>
+<td><code>waypoints</code>、<code>waypoint_times</code></td>
+<td><code>(N, dof)</code> 关节路点矩阵和时刻列表</td>
+</tr>
+<tr>
+<td><code>evaluate(time)</code></td>
+<td><code>ap.TrajectoryState</code>，含 <code>time</code>、<code>position</code>、<code>velocity</code>、<code>acceleration</code>、<code>jerk</code>。有限时间值超出 <code>[0, duration]</code> 时取相应端点</td>
+</tr>
+<tr>
+<td><code>sample(period, max_samples=100000)</code></td>
+<td><code>ap.TrajectorySamples</code>。周期须为正（s），含精确终点，末次间隔可短于周期</td>
+</tr>
+<tr>
+<td><code>velocity_bounds()</code>、<code>acceleration_bounds()</code>、<code>jerk_bounds()</code></td>
+<td>逐关节返回整段轨迹的速度、加速度、加加速度上界</td>
+</tr>
+<tr>
+<td><code>reversed()</code></td>
+<td>反向的 <code>ap.Trajectory</code></td>
+</tr>
+</tbody></table>
+<p><code>ap.TrajectorySamples.time</code> 形状为 <code>(N,)</code>。<code>positions</code>、<code>velocities</code>、<code>accelerations</code>、<code>jerks</code> 均为 <code>(N, dof)</code>，行对应采样时刻，列按 <code>joint_names</code> 排列。</p>
+<h4 id="372-独立时间参数化" data-alternate="372-standalone-time-parameterization">3.7.2 独立时间参数化</h4>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>输入与用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ap.parameterize(path, positions, limits)</code></td>
+<td>为 <code>(N, dof)</code> 关节路径分配时间</td>
+</tr>
+<tr>
+<td><code>ap.transition(start, goal, positions, limits)</code></td>
+<td>在两个 <code>ap.BoundaryState(position, velocity, acceleration)</code> 之间生成衔接轨迹</td>
+</tr>
+</tbody></table>
+<p><code>positions</code> 为 <code>ap.PositionLimits</code>，<code>limits</code> 为 <code>ap.DynamicLimits</code>。两个函数均可追加 <code>options=ap.TimingOptions()</code>、<code>timeout=1.0</code>（s）、<code>cancel=None</code>，返回 <code>ap.TimingResult</code>。成功时读取 <code>trajectory</code>，另用 <code>robot.collision.check_motion</code> 检查整机路径。</p>
+<h4 id="373-时间参数化选项" data-alternate="373-time-parameterization-options">3.7.3 时间参数化选项</h4>
+<table>
+<thead>
+<tr>
+<th><code>ap.TimingOptions</code> 字段</th>
+<th>默认值</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>mode</code></td>
+<td><code>ap.TimingMode.CONTINUOUS</code></td>
+<td>连续过点。<code>STOPS</code> 逐点停稳。单段 <code>plan_line</code> 固定为连续模式</td>
+</tr>
+<tr>
+<td><code>max_deviation</code></td>
+<td>0.01</td>
+<td>连续过点时允许的关节空间路径偏差</td>
+</tr>
+<tr>
+<td><code>optimize</code>、<code>optimization_passes</code></td>
+<td><code>True</code>、4</td>
+<td>时间优化开关与优化轮数</td>
+</tr>
+<tr>
+<td><code>velocity_scale</code>、<code>acceleration_scale</code>、<code>jerk_scale</code></td>
+<td>均为 1.0</td>
+<td>三项动态上限的缩放系数，范围 <code>(0, 1]</code></td>
+</tr>
+</tbody></table>
+<h3 id="38-异步规划与取消" data-alternate="38-asynchronous-planning-and-cancellation">3.8 异步规划与取消</h3>
+<h4 id="381-任务队列" data-alternate="381-task-queue">3.8.1 任务队列</h4>
+<p><code>ap.SequenceQueue(planner, workers=1, max_pending=8, max_results=64)</code> 的 <code>planner</code> 取 <code>group.native</code>，使用组默认 TCP 和提交时的场景。<code>workers</code> 控制并发数（1～8），后两项限制排队数和保留结果数。</p>
+<table>
+<thead>
+<tr>
+<th>队列接口</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>submit(start, stages, options=ap.SequenceOptions(), stream=&quot;&quot;, supersede=False)</code></td>
+<td>传入整机向量和阶段序列，返回整数 ID。<code>supersede=True</code> 替换同一非空流名的旧请求</td>
+</tr>
+<tr>
+<td><code>poll(request_id)</code></td>
+<td>立即取结果，未完成时返回 <code>None</code></td>
+</tr>
+<tr>
+<td><code>wait(request_id, timeout)</code></td>
+<td>最多等待 <code>timeout</code> 秒，超时返回 <code>None</code>，任务继续</td>
+</tr>
+<tr>
+<td><code>cancel(request_id)</code></td>
+<td>请求取消排队或运行中的任务，返回是否受理（<code>bool</code>）</td>
+</tr>
+<tr>
+<td><code>close()</code></td>
+<td>取消未完成任务并关闭队列。退出 <code>with</code> 时自动调用</td>
+</tr>
+</tbody></table>
+<h4 id="382-任务状态与结果" data-alternate="382-task-status-and-results">3.8.2 任务状态与结果</h4>
+<p>任务时限包含排队时间。<code>poll</code> 或 <code>wait</code> 只能取出一次 <code>ap.SequenceCompletion</code>。结果超出容量时淘汰最早完成的记录。</p>
+<table>
+<thead>
+<tr>
+<th><code>ap.SequenceCompletion</code> 字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>request_id</code>、<code>queue_time</code>、<code>run_time</code></td>
+<td>请求 ID、排队耗时、运行耗时（s）</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>ap.CompletionStatus</code>，含 <code>COMPLETED</code>、<code>CANCELLED</code>、<code>SUPERSEDED</code>、<code>EXPIRED</code>、<code>STALE</code>（场景已变）、<code>ERROR</code>、<code>CLOSED</code></td>
+</tr>
+<tr>
+<td><code>result</code>、<code>error</code></td>
+<td>仅 <code>COMPLETED</code> 返回 <code>ap.SequenceResult</code>，其余状态下 <code>result=None</code>。<code>ERROR</code> 时读取 <code>error</code></td>
+</tr>
+<tr>
+<td><code>publishable</code></td>
+<td>任务正常完成且规划成功时为 <code>True</code></td>
+</tr>
+</tbody></table>
+<h4 id="383-取消同步请求" data-alternate="383-canceling-a-synchronous-request">3.8.3 取消同步请求</h4>
+<p>每次请求新建 <code>token = ap.Cancellation()</code>，传给规划、整机路径检查或时间参数化的 <code>cancel</code> 参数。另一线程调用 <code>token.cancel()</code> 请求取消，<code>token.cancelled</code> 返回取消状态。</p>
+<h3 id="39-命令行与配置迁移" data-alternate="39-command-line-and-configuration-migration">3.9 命令行与配置迁移</h3>
+<h4 id="391-常用命令" data-alternate="391-common-commands">3.9.1 常用命令</h4>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>armplan init MODEL --out CONFIG</code></td>
+<td>从只含一个 URDF 的目录或指定的 URDF 文件生成配置</td>
+</tr>
+<tr>
+<td><code>armplan init CONFIG/planning.yaml</code></td>
+<td>更新配置，保留规划组和已有的关节参数</td>
+</tr>
+<tr>
+<td><code>armplan viewer CONFIG</code></td>
+<td>打开配置与规划界面，也可传入 <code>planning.yaml</code></td>
+</tr>
+<tr>
+<td><code>armplan setup validate CONFIG/planning.yaml</code></td>
+<td>校验配置、模型资源和自碰撞采样数据</td>
+</tr>
+<tr>
+<td><code>armplan setup export CONFIG/planning.yaml --out DEST</code></td>
+<td>将配置、URDF 和资源导出到尚不存在的目录</td>
+</tr>
+</tbody></table>
+<h4 id="392-初始化选项" data-alternate="392-initialization-options">3.9.2 初始化选项</h4>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th align="right">默认值</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--package NAME=DIR</code></td>
+<td align="right">自动查找</td>
+<td>映射 URDF 中的资源包，可重复传入</td>
+</tr>
+<tr>
+<td><code>--samples</code></td>
+<td align="right">20000</td>
+<td>自碰撞采样数</td>
+</tr>
+<tr>
+<td><code>--validation-samples</code></td>
+<td align="right">2000</td>
+<td>独立复核样本数</td>
+</tr>
+<tr>
+<td><code>--seed</code></td>
+<td align="right">42</td>
+<td>随机种子</td>
+</tr>
+<tr>
+<td><code>--workers</code></td>
+<td align="right">1</td>
+<td>采样线程数</td>
+</tr>
+</tbody></table>
+<h4 id="393-viewer-启动选项" data-alternate="393-viewer-launch-options">3.9.3 Viewer 启动选项</h4>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>默认值</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--host</code></td>
+<td><code>0.0.0.0</code></td>
+<td>监听地址。本机访问可指定 <code>127.0.0.1</code></td>
+</tr>
+<tr>
+<td><code>--port</code></td>
+<td><code>8080</code></td>
+<td>端口占用时自动顺延，终端显示当前地址</td>
+</tr>
+<tr>
+<td><code>--group</code></td>
+<td>第一个组</td>
+<td>启动时选中的规划组</td>
+</tr>
+<tr>
+<td><code>--state GROUP/STATE</code></td>
+<td>应用各组 <code>home</code></td>
+<td>再按输入顺序应用指定姿态，可重复传入</td>
+</tr>
+</tbody></table>
+<pre><code class="language-bash">armplan viewer your_robot_config --group arm --state arm/home
+</code></pre>
+<p>本机默认访问 <code>http://localhost:8080</code>。局域网内用主机 IP 和终端显示的端口。按 <code>Ctrl+C</code> 停止。</p>
+<h4 id="394-模型目录与资源解析" data-alternate="394-model-directories-and-asset-resolution">3.9.4 模型目录与资源解析</h4>
+<p>初始化生成的 <code>planning.yaml</code> 用 <code>description</code> 指定 URDF 的绝对路径。改用相对路径时，以配置文件所在目录为起点。</p>
+<table>
+<thead>
+<tr>
+<th>URDF 资源写法</th>
+<th>解析方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>../meshes/link.stl</code></td>
+<td>相对 URDF 所在目录</td>
+</tr>
+<tr>
+<td><code>package://parts/meshes/link.stl</code></td>
+<td>优先查 <code>packages.parts</code>，再向上查找同名目录或在 <code>package.xml</code> 中声明该名称的包</td>
+</tr>
+<tr>
+<td>绝对路径或 <code>file:///</code></td>
+<td>读取指定文件</td>
+</tr>
+</tbody></table>
+<p><code>revolute</code> 用 rad，<code>prismatic</code> 用 m，<code>continuous</code> 固定在零位。<code>mimic</code> 随驱动关节联动，参与正运动学和碰撞检测。活动的 <code>mimic</code> 关节须在规划链外。</p>
+<h4 id="395-校验与导出" data-alternate="395-validation-and-export">3.9.5 校验与导出</h4>
+<table>
+<thead>
+<tr>
+<th>变更</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>编辑规划组、TCP、姿态、动态上限或排除规则</td>
+<td>Viewer 点击“重新加载”，Python 重新调用 <code>ap.load_robot</code></td>
+</tr>
+<tr>
+<td>更换 URDF、位置限位或模型资源</td>
+<td>运行 <code>armplan init your_robot_config/planning.yaml</code></td>
+</tr>
+<tr>
+<td>目标机器已有相同模型</td>
+<td>复制配置目录，更新 <code>description</code> 和 <code>packages</code>，执行 <code>validate</code></td>
+</tr>
+<tr>
+<td>目标机器需要模型和资源</td>
+<td>用 <code>export</code> 打包，复制导出目录</td>
+</tr>
+</tbody></table>
+<pre><code class="language-bash">armplan setup export your_robot_config/planning.yaml --out robot_release
+armplan setup validate robot_release/planning.yaml
+armplan viewer robot_release
+</code></pre>
+<p>用 <code>from armplan import setup</code> 导入。<code>setup.initialize(description, output)</code> 和 <code>setup.export_config(source, output)</code> 返回 <code>planning.yaml</code> 路径。<code>setup.read_config(path, verify=False)</code> 返回配置、URDF 根节点和碰撞缓存。<code>verify=True</code> 复核资源内容。</p>
+</article>
+</main>
+<footer class="wrap"><strong>ArmPlan</strong><div><a href="#top">回到顶部</a><a href="./">返回首页</a></div></footer>
+</body>
+</html>
