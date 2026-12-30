@@ -77,6 +77,7 @@ armplan setup validate robots/ur5e/planning.yaml
 armplan viewer robots/ur5e/planning.yaml --host 127.0.0.1
 ```
 
-1. Open the address printed in the terminal. The UR5e starts at `home`.
-2. Select the `arm` group and joint planning (**关节**). Under **目标关节**, enter the `target` values from the [UR5e configuration](robots/ur5e/planning.yaml).
-3. Click **规划** to compute the motion, then **播放** to play it. Drag the timeline to inspect individual states.
+1. Open the URL printed in the terminal. The UR5e starts in the `home` pose.
+2. Select the `arm` group and choose the first planning method (joint-space planning).
+3. Enter the six joint angles in radians from the `target` preset in the [UR5e configuration](robots/ur5e/planning.yaml).
+4. Plan the motion, then play back the trajectory. Drag the timeline to inspect the joint positions at any point.

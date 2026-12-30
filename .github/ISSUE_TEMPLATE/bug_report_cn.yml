@@ -1,0 +1,27 @@
+name: 问题反馈
+description: 反馈 ArmPlan 示例中可以复现的问题。
+body:
+  - type: markdown
+    attributes:
+      value: 提交前请移除私有模型、敏感路径和凭据。
+  - type: textarea
+    id: environment
+    attributes:
+      label: 运行环境
+      description: 请提供 Linux 发行版、CPU 架构、Python 和 ArmPlan 版本。涉及 Viewer 时请注明浏览器。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: python examples/quickstart.py
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期结果和实际结果
+      description: 如有报错，请附上错误信息。
+    validations:
+      required: true

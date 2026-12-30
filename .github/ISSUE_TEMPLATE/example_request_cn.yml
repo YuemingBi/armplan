@@ -1,0 +1,14 @@
+name: 示例建议
+description: 描述你希望 ArmPlan 演示的运动规划场景。
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: 任务与约束
+      description: 请说明机器人、使用环境和预期动作。
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: 期望结果
