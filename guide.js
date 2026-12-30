@@ -8,6 +8,19 @@ if (en && location.protocol === 'file:') language.href = 'index.html';
 const other = new URL(language.href);
 const url = new URL(location.href);
 const pref = url.searchParams.get('lang');
+// A direct index link can refresh a cached redirect from the former Pages domain.
+if (!en && url.pathname.endsWith('/index.html') && url.search === '?refresh=1') {
+  const home = new URL('./', url);
+  fetch(home, {cache:'reload', mode:'same-origin', redirect:'error'})
+    .then(async response => {
+      if (!response.ok) return;
+      await response.text();
+      home.hash = location.hash;
+      history.replaceState(history.state, '', home);
+    })
+    .catch(() => {}); // The direct link remains usable if the root is unavailable.
+  url.searchParams.delete('refresh');
+}
 url.searchParams.delete('lang');
 other.search = url.search;
 other.hash = url.hash;

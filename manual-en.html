@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ArmPlan User Guide and Python API Reference</title>
-<meta name="description" content="Install ArmPlan, import a URDF model and configure planning groups. Explore Python examples and API details for kinematics, collision checks, motion planning and trajectory sampling.">
+<meta name="description" content="Install ArmPlan, import a URDF model, and configure planning groups. Explore Python examples and API documentation for kinematics, collision detection, motion planning, and trajectory sampling.">
 <meta name="keywords" content="ArmPlan user guide, ArmPlan Python API, robot motion planning tutorial, URDF, planning groups, kinematics, collision detection, multi-stage motion planning, trajectory sampling">
 <link rel="canonical" href="https://yuemingbi.github.io/armplan/manual-en.html">
 <link rel="alternate" hreflang="zh-CN" href="https://yuemingbi.github.io/armplan/manual.html">
@@ -15,13 +15,13 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://yuemingbi.github.io/armplan/manual-en.html">
 <meta property="og:title" content="ArmPlan User Guide and Python API Reference">
-<meta property="og:description" content="Install ArmPlan, import a URDF model and configure planning groups. Explore Python examples and API details for kinematics, collision checks, motion planning and trajectory sampling.">
+<meta property="og:description" content="Install ArmPlan, import a URDF model, and configure planning groups. Explore Python examples and API documentation for kinematics, collision detection, motion planning, and trajectory sampling.">
 <meta property="og:image" content="https://yuemingbi.github.io/armplan/assets/kinematics.gif">
 <meta property="og:image:alt" content="ArmPlan forward and inverse kinematics">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","url":"https://yuemingbi.github.io/armplan/manual-en.html","name":"ArmPlan User Guide and Python API Reference","inLanguage":"en","description":"Install ArmPlan, import a URDF model and configure planning groups. Explore Python examples and API details for kinematics, collision checks, motion planning and trajectory sampling.","keywords":"ArmPlan user guide, ArmPlan Python API, robot motion planning tutorial, URDF, planning groups, kinematics, collision detection, multi-stage motion planning, trajectory sampling","isPartOf":{"@type":"WebSite","@id":"https://yuemingbi.github.io/armplan/#website","name":"ArmPlan","url":"https://yuemingbi.github.io/armplan/"},"headline":"ArmPlan User Guide and Python API Reference","about":{"@type":"SoftwareApplication","@id":"https://yuemingbi.github.io/armplan/#software","name":"ArmPlan","url":"https://yuemingbi.github.io/armplan/en.html","sameAs":"https://pypi.org/project/armplan/","applicationCategory":"DeveloperApplication","operatingSystem":"Linux","softwareRequirements":"Python"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","url":"https://yuemingbi.github.io/armplan/manual-en.html","name":"ArmPlan User Guide and Python API Reference","inLanguage":"en","description":"Install ArmPlan, import a URDF model, and configure planning groups. Explore Python examples and API documentation for kinematics, collision detection, motion planning, and trajectory sampling.","keywords":"ArmPlan user guide, ArmPlan Python API, robot motion planning tutorial, URDF, planning groups, kinematics, collision detection, multi-stage motion planning, trajectory sampling","isPartOf":{"@type":"WebSite","@id":"https://yuemingbi.github.io/armplan/#website","name":"ArmPlan","url":"https://yuemingbi.github.io/armplan/"},"headline":"ArmPlan User Guide and Python API Reference","about":{"@type":"SoftwareApplication","@id":"https://yuemingbi.github.io/armplan/#software","name":"ArmPlan","url":"https://yuemingbi.github.io/armplan/en.html","sameAs":"https://pypi.org/project/armplan/","applicationCategory":"DeveloperApplication","operatingSystem":"Linux","softwareRequirements":"Python"}}</script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="site.css?c=d854b7c3">
-<link rel="stylesheet" href="manual.css?c=82a84435">
+<link rel="stylesheet" href="manual.css?c=5154ccaf">
 <script defer src="manual.js?c=b3ae4828"></script>
 </head>
 <body id="top">
@@ -87,39 +87,39 @@
 <pre><code class="language-bash">python -m pip install armplan
 </code></pre>
 <h3 id="12-initialize-a-robot" data-alternate="12-%E5%88%9D%E5%A7%8B%E5%8C%96%E6%9C%BA%E5%99%A8%E4%BA%BA">1.2 Initialize a robot</h3>
-<p>This example generates a UR5e configuration from a robot description. If you already have a configuration, skip to <a href="#131-launch-the-viewer">Launch the Viewer</a>.</p>
+<p>This example generates a planning configuration from a UR5e robot description. If you already have a configuration, skip to <a href="#131-launch-the-viewer">Launch the Viewer</a>.</p>
 <pre><code class="language-text">your_robot_description/          your_robot_config/
 ├── urdf/                        ├── planning.yaml        Planning groups and poses
 │   └── ur5e.urdf                ├── joint_limits.yaml    Joint motion limits
 └── meshes/                      └── self_collision.yaml  Self-collision sampling results
 </code></pre>
-<p>Pass the model directory if it contains one expanded URDF. If it contains several, specify the path to the URDF file.</p>
+<p>If the model directory contains a single fully expanded URDF file, pass the directory path. If it contains several, specify the file to use.</p>
 <pre><code class="language-bash">armplan init your_robot_description --out your_robot_config
 </code></pre>
-<p><code>init</code> reads the model, meshes, and joint limits, then samples configurations to identify self-collision pairs. The new configuration starts with no planning groups.</p>
+<p><code>armplan init</code> reads the robot model, meshes, and joint limits, then samples joint configurations to classify link pairs for self-collision checking. The generated configuration initially contains no planning groups.</p>
 <h3 id="13-planning-in-the-viewer" data-alternate="13-viewer-%E9%85%8D%E7%BD%AE%E4%B8%8E%E8%A7%84%E5%88%92">1.3 Planning in the Viewer</h3>
 <h4 id="131-launch-the-viewer" data-alternate="131-%E5%90%AF%E5%8A%A8-viewer">1.3.1 Launch the Viewer</h4>
 <pre><code class="language-bash">armplan viewer your_robot_config
 </code></pre>
-<p>Open the URL printed in the terminal. The Viewer opens the configuration tab the first time you load a new configuration.</p>
+<p>Open the URL shown in the terminal. For a new configuration with no planning groups, the Viewer opens the configuration tab.</p>
 <h4 id="132-create-a-planning-group" data-alternate="132-%E5%88%9B%E5%BB%BA%E8%A7%84%E5%88%92%E7%BB%84">1.3.2 Create a planning group</h4>
 <ol>
-<li>In the group editor, select the <strong>+</strong> option to create a planning group. Name it <code>arm</code>.</li>
+<li>In the group editor, select the option marked <strong>+</strong> and name the new planning group <code>arm</code>.</li>
 <li>Set <strong>Base link</strong> to <code>base_link</code> and <strong>Tip link</strong> to <code>wrist_3_link</code>.</li>
-<li>Verify that the blue kinematic chain has <strong>6 degrees of freedom</strong>. Save and apply the configuration, then switch to the planning tab.</li>
+<li>Verify that the kinematic chain highlighted in blue has <strong>6 degrees of freedom</strong>. Save and apply the configuration, then switch to the planning tab.</li>
 </ol>
 <p>To create several groups, add each group to the list and save the configuration once at the end.</p>
-<p><img loading="lazy" width="1152" height="648" src="assets/create_group.gif" alt="The UR5e group editor with the group name, base link, tip link, and degree-of-freedom count"></p>
+<p><img loading="lazy" width="1152" height="648" src="assets/create_group.gif" alt="Creating the UR5e arm group, selecting the base and tip links, and verifying all six degrees of freedom before saving"></p>
 <h4 id="133-plan-and-play-a-trajectory" data-alternate="133-%E8%A7%84%E5%88%92%E4%B8%8E%E6%92%AD%E6%94%BE">1.3.3 Plan and play a trajectory</h4>
 <ol>
-<li>Select <code>arm</code> as the planning group and choose joint planning.</li>
-<li>Adjust the target joint sliders or enter joint angles. The cyan preview shows the target pose.</li>
-<li>Plan the trajectory to preview it, then start playback. Drag the timeline to inspect the joint state at any time.</li>
+<li>Select the <code>arm</code> planning group and choose joint-space planning.</li>
+<li>Set the target joint angles with the sliders or enter them directly. The translucent cyan model shows the target configuration.</li>
+<li>Run the planner to preview the trajectory, then start playback. Drag the playhead to inspect the joint positions at any point in time.</li>
 </ol>
 <p><img loading="lazy" width="1152" height="648" src="assets/quickstart.gif" alt="Adjusting target joints, previewing a joint trajectory, and playing it in the Viewer"></p>
-<p>Planning starts from the current pose of the solid robot model. If that pose is in collision, open the planning group’s named poses in the configuration tab. Adjust the joints, record a collision-free <code>home</code> pose, and save the configuration.</p>
+<p>Planning starts from the joint positions shown by the solid robot model. If the start state is in collision, open the planning group’s named poses in the configuration tab. Adjust the joints, record a collision-free <code>home</code> pose, and save the configuration.</p>
 <h3 id="14-joint-planning-in-python" data-alternate="14-python-%E5%85%B3%E8%8A%82%E8%A7%84%E5%88%92">1.4 Joint planning in Python</h3>
-<p>Run this example from the parent directory of <code>your_robot_config/</code>. Each joint starts at the midpoint of its range. The last joint of the first planning group moves by 1% of its full range.</p>
+<p>Run this example from the parent directory of <code>your_robot_config/</code>. Each joint starts at the midpoint of its range. The joint-space goal changes only the last joint of the first planning group, increasing its angle by 1% of its range.</p>
 <pre><code class="language-python">import armplan as ap
 
 robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
@@ -136,7 +136,7 @@ if result.success:
 else:
     print(result.status, result.message)
 </code></pre>
-<p><strong>Planning time</strong> measures how long the solver takes. <strong>Trajectory duration</strong> measures the time the robot takes to move from start to goal.</p>
+<p><strong>Planning time</strong> is the time the planner takes to compute the trajectory. <strong>Trajectory duration</strong> is the planned travel time from start to goal.</p>
 <h2 id="2-tutorials" data-alternate="2-%E4%BD%BF%E7%94%A8%E6%95%99%E7%A8%8B">2. Tutorials</h2><nav class="chapter-links" aria-label="2. Tutorials"><a class="lv3" href="#21-robot-configuration">2.1 Robot configuration</a>
 <a class="lv3" href="#22-whole-robot-state-and-planning-groups">2.2 Whole-robot state and planning groups</a>
 <a class="lv3" href="#23-poses-and-kinematics">2.3 Poses and kinematics</a>
@@ -146,7 +146,7 @@ else:
 <a class="lv3" href="#27-contact-picking-and-placing">2.7 Contact, picking, and placing</a>
 <a class="lv3" href="#28-trajectory-sampling-and-transitions">2.8 Trajectory sampling and transitions</a>
 <a class="lv3" href="#29-asynchronous-planning">2.9 Asynchronous planning</a></nav>
-<p>Each Python example runs independently with the UR5e <code>arm</code> group created in Chapter 1 and the default zero tool offset. For another robot, adapt the group name, start state, and targets to its kinematic chain.</p>
+<p>The Python examples use the UR5e <code>arm</code> group from Chapter 1 with the default zero tool offset. For a different robot, adjust the group name, start state, and targets to match its kinematic chain.</p>
 <table>
 <thead>
 <tr>
@@ -164,26 +164,30 @@ else:
 </tr>
 <tr>
 <td>Goal <code>goal</code> or <code>target</code></td>
-<td>Group joint positions or the tool center point (TCP) pose in the group’s base frame</td>
+<td>Target joint positions for the group or the desired tool center point (TCP) pose in the group’s base frame</td>
 </tr>
 <tr>
 <td>Scene <code>scene</code></td>
 <td>Obstacles, attached objects, and regions where contact is allowed</td>
 </tr>
 </tbody></table>
-<p>After a successful plan, use <code>result.trajectory</code> for sampling and playback. Pass <code>result.final_state</code> as the whole-robot start state for the next plan.</p>
+<p>When planning succeeds, use <code>result.trajectory</code> for sampling and playback. You can pass <code>result.final_state</code> as the whole-robot start state for the next plan.</p>
 <h3 id="21-robot-configuration" data-alternate="21-%E6%9C%BA%E5%99%A8%E4%BA%BA%E9%85%8D%E7%BD%AE">2.1 Robot configuration</h3>
-<p>A planning group spans the kinematic chain from its base link to its tip link. It must contain at least one independent movable joint. Target poses are relative to the group’s base frame.</p>
+<p>A planning group spans the kinematic chain from its base link to its tip link. The chain must contain at least one independent movable joint. Express target poses in the group’s base frame.</p>
 <h4 id="211-tool-center-point" data-alternate="211-%E5%B7%A5%E5%85%B7%E4%B8%AD%E5%BF%83%E7%82%B9">2.1.1 Tool center point</h4>
-<p><code>tcp_offset</code> defines the pose of the tool center point (TCP) relative to the tip link. Specify <code>[x, y, z, roll, pitch, yaw]</code> in meters and radians. By default, the TCP frame coincides with the tip frame.</p>
-<p><img loading="lazy" width="1200" height="600" src="assets/configuration.png" alt="Transforms from the group base through the tip link to the TCP"></p>
-<p>In the Viewer, set the Z component of the TCP offset to <code>0.10</code> and the other five components to zero. The TCP moves 100 mm along the tip’s blue axis while the tip stays fixed. Saving the offset applies it to forward and inverse kinematics, the Jacobian, and Cartesian planning.</p>
+<p><code>tcp_offset</code> specifies the pose of the TCP frame relative to the tip link. Enter <code>[x, y, z, roll, pitch, yaw]</code> with translations in meters and angles in radians. By default, the TCP frame coincides with the tip frame.</p>
+<figure class="robot-diagram">
+  <figcaption>From the base link to the tool center point</figcaption>
+  <div><img loading="lazy" width="1200" height="600" src="assets/configuration.png" alt="The TCP is 100 mm along the tip link’s local Z axis."></div>
+</figure>
+
+<p>In the Viewer, set the Z component of the TCP offset to <code>0.10</code> and the other five components to zero. The TCP shifts 100 mm along the tip frame’s positive Z axis, shown in blue. The tip link stays fixed. Once saved, the offset applies to forward and inverse kinematics, the TCP Jacobian, and Cartesian motion planning.</p>
 <p><img loading="lazy" width="1152" height="648" src="assets/tcp_offset.gif" alt="Setting a local Z offset in the Viewer, checking the TCP position relative to the tip, and saving"></p>
 <h4 id="212-named-poses-and-motion-limits" data-alternate="212-%E5%91%BD%E5%90%8D%E5%A7%BF%E6%80%81%E4%B8%8E%E8%BF%90%E5%8A%A8%E4%B8%8A%E9%99%90">2.1.2 Named poses and motion limits</h4>
 <ul>
-<li><strong>Named poses</strong> — Adjust the joints, enter a name, record the current pose, and save. The Viewer starts from the neutral state, applies each group’s <code>home</code> pose in configuration order, then applies the pose specified by <code>--state</code>.</li>
-<li><strong>Group limits</strong> — Set limits for the entire group. Leave a field blank to use each joint’s own limit.</li>
-<li><strong>Joint limits</strong> — Select a joint, set its limits, then save and apply the changes to write <code>joint_limits.yaml</code>.</li>
+<li><strong>Named poses</strong> — Adjust the joints, enter a name, record the current pose, and save. The Viewer starts from the neutral state and applies each configured <code>home</code> pose in the order the groups appear in <code>planning.yaml</code>. It then applies any poses specified with <code>--state</code>.</li>
+<li><strong>Group limits</strong> — Set a common limit for all joints in the group. Leave a field blank to use each joint’s individual limit for that quantity.</li>
+<li><strong>Joint limits</strong> — Select a joint and set its limits. Save and apply the changes to update <code>joint_limits.yaml</code>.</li>
 </ul>
 <h4 id="213-example-group-configuration" data-alternate="213-%E8%A7%84%E5%88%92%E7%BB%84%E9%85%8D%E7%BD%AE%E7%A4%BA%E4%BE%8B">2.1.3 Example group configuration</h4>
 <p>This <code>planning.yaml</code> example configures the <code>arm</code> group with a tool offset and a named pose. The remaining tutorials use the default configuration from Chapter 1.</p>
@@ -198,7 +202,7 @@ else:
     joint_limits: {velocity: 0.3, acceleration: 0.5, jerk: 10.0}
 </code></pre>
 <h4 id="214-joint-limits" data-alternate="214-%E5%85%B3%E8%8A%82%E9%99%90%E5%80%BC">2.1.4 Joint limits</h4>
-<p>Initialization reads motion limits from the URDF and uses the following defaults for missing values.</p>
+<p><code>armplan init</code> reads joint motion limits from the URDF and uses the following defaults for missing values.</p>
 <table>
 <thead>
 <tr>
@@ -231,7 +235,7 @@ else:
 <td align="right">10.0</td>
 </tr>
 </tbody></table>
-<p>For each field, the request takes precedence over the group setting, which takes precedence over the individual joint limit. The mechanical limits in the URDF still apply.</p>
+<p>For each quantity, a limit in the planning request overrides the group limit, which in turn overrides the individual joint limit. The effective limit cannot exceed the mechanical limit specified in the URDF.</p>
 <h4 id="215-collision-exclusions" data-alternate="215-%E7%A2%B0%E6%92%9E%E6%8E%92%E9%99%A4%E8%A7%84%E5%88%99">2.1.5 Collision exclusions</h4>
 <p>Enter link names in the Viewer’s exclusion settings or edit the top-level fields in <code>planning.yaml</code>.</p>
 <pre><code class="language-yaml">model:
@@ -265,7 +269,7 @@ collision:
 </tr>
 </tbody></table>
 <p><strong>Automatic sampling</strong></p>
-<p>Initialization excludes adjacent and rigidly connected link pairs before sampling. ArmPlan saves the results in <code>self_collision.yaml</code>.</p>
+<p>Before sampling, <code>armplan init</code> excludes pairs of links that are adjacent or rigidly connected. It saves the results in <code>self_collision.yaml</code>.</p>
 <table>
 <thead>
 <tr>
@@ -274,23 +278,27 @@ collision:
 </tr>
 </thead>
 <tbody><tr>
-<td>Always in collision · <code>always_colliding_pairs</code></td>
+<td>In collision in every sample · <code>always_colliding_pairs</code></td>
 <td>Skips the pair</td>
 </tr>
 <tr>
-<td>Always separated · <code>pairs</code></td>
+<td>Collision-free in every sample · <code>pairs</code></td>
 <td>Checks the pair at a lower priority</td>
 </tr>
 <tr>
-<td>In collision in some samples</td>
+<td>In collision in some samples only</td>
 <td>Checks the pair at normal priority</td>
 </tr>
 </tbody></table>
 <h3 id="22-whole-robot-state-and-planning-groups" data-alternate="22-%E6%95%B4%E6%9C%BA%E7%8A%B6%E6%80%81%E4%B8%8E%E8%A7%84%E5%88%92%E7%BB%84">2.2 Whole-robot state and planning groups</h3>
-<p>The planning group determines which joints move. When planning for the left arm, the right arm and waist stay at their starting positions and still participate in collision checks.</p>
-<p><img loading="lazy" width="1200" height="520" src="assets/groups.png" alt="Left-arm, right-arm, and coordinated waist-and-arm groups on the same robot"></p>
+<p>The planning group determines which joints can move. When planning for the left arm alone, the right arm and waist remain at their starting positions. Collision checks still include the entire robot.</p>
+<figure class="robot-diagram">
+  <figcaption><span>Left arm</span> <span>Right arm</span> <span>Waist rotation and left arm</span></figcaption>
+  <div><img loading="lazy" width="1200" height="520" src="assets/groups.png" alt="Each arm has seven degrees of freedom. Adding waist rotation to the left arm gives the left_upper group eight."></div>
+</figure>
+
 <h4 id="221-set-the-start-state" data-alternate="221-%E8%AE%BE%E7%BD%AE%E8%A7%84%E5%88%92%E8%B5%B7%E7%82%B9">2.2.1 Set the start state</h4>
-<p>Pass the whole-robot state explicitly as <code>start</code> in Python. The Viewer and the Python script maintain separate states.</p>
+<p>In Python, pass the whole-robot state explicitly as <code>start</code>. The Viewer and the Python script maintain separate robot states.</p>
 <table>
 <thead>
 <tr>
@@ -311,7 +319,7 @@ collision:
 <td><code>start = robot.state_from_joints(measured)</code> takes a dictionary of all independent joint positions keyed by name.</td>
 </tr>
 </tbody></table>
-<p>This example uses the neutral pose as simulated feedback. It rotates the group’s first joint by 0.15 rad and writes the updated positions back to the whole-robot state.</p>
+<p>This example uses the neutral state to simulate joint position feedback. It adds 0.15 rad to the first joint angle in the group and builds a new whole-robot state.</p>
 <pre><code class="language-python">import armplan as ap
 
 robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
@@ -325,11 +333,19 @@ full_goal = group.state_with_joints(start, goal)
 print(group.joint_names, goal)
 print(robot.joint_names, full_goal)
 </code></pre>
-<p><code>state_with_joints</code> matches joints by name. Here, <code>shoulder_pan_joint</code> corresponds to <code>goal[0]</code> in the group and <code>full_goal[2]</code> in the whole-robot state.</p>
+<p>The group and the robot can list joints in different orders. <code>state_with_joints</code> maps the group’s joints to the corresponding entries in the whole-robot state. In this example, <code>shoulder_pan_joint</code> is <code>goal[0]</code> in group order and <code>full_goal[2]</code> in robot order.</p>
 <p>Check the start state with <code>robot.collision.check(start).valid</code>. If a collision occurs, <code>robot.collision.colliding_pairs(start)</code> lists the entities involved.</p>
 <h4 id="222-use-multiple-groups-on-one-robot" data-alternate="222-%E5%9C%A8%E5%90%8C%E4%B8%80%E5%8F%B0%E6%9C%BA%E5%99%A8%E4%BA%BA%E4%B8%8A%E4%BD%BF%E7%94%A8%E5%A4%9A%E4%B8%AA%E7%BB%84">2.2.2 Use multiple groups on one robot</h4>
-<p>Forward kinematics, <code>group.fk(q)</code>, returns the TCP pose relative to the group’s base frame and includes the tool offset. Transform each pose to the robot’s root frame before comparing TCP positions across groups.</p>
-<p><img loading="lazy" width="936" height="214" src="assets/frames.svg" alt="Transforms between the robot root, group base, tip link, and TCP"></p>
+<p><code>group.fk(q)</code> computes the TCP pose in the group’s base frame, including the tool offset. Before comparing TCP positions across groups, express all poses in the robot’s root frame.</p>
+<figure class="frame-chain" aria-label="Transforms from the robot root to the TCP">
+  <div>
+    <strong>Robot root</strong> <code>root_T_base</code> <strong>Group base</strong>
+    <code>q</code> <strong>Tip link</strong> <code>tcp_offset</code> <strong>TCP</strong>
+  </div>
+  <figcaption><code>base_T_tcp = group.fk(q)</code><br>
+    <code>root_T_tcp = root_T_base @ base_T_tcp</code></figcaption>
+</figure>
+
 <pre><code class="language-python">import armplan as ap
 
 robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
@@ -342,12 +358,12 @@ for name in robot.group_names:
     root_T_tcp = root_T_base @ base_T_tcp
     print(name, root_T_tcp.as_xyz_rpy())
 </code></pre>
-<p><code>A_T_B</code> denotes the pose of B in frame A. To express a target pose <code>root_T_target</code> in the group’s base frame, compute <code>root_T_base.inverse() @ root_T_target</code>.</p>
+<p><code>A_T_B</code> denotes the pose of frame B relative to frame A. To express a target pose <code>root_T_target</code> in the group’s base frame, compute <code>root_T_base.inverse() @ root_T_target</code>.</p>
 <h3 id="23-poses-and-kinematics" data-alternate="23-%E4%BD%8D%E5%A7%BF%E4%B8%8E%E8%BF%90%E5%8A%A8%E5%AD%A6">2.3 Poses and kinematics</h3>
-<p><strong>Forward kinematics (FK)</strong> computes the TCP pose from joint positions. <strong>Inverse kinematics (IK)</strong> starts from an initial guess and finds joint positions that achieve a target pose.</p>
-<p><img loading="lazy" width="1080" height="540" src="assets/kinematics.gif" alt="On the left, joint positions drive the TCP. On the right, the TCP target drives the joint solution."></p>
+<p><strong>Forward kinematics (FK)</strong> computes the TCP pose from joint positions. <strong>Inverse kinematics (IK)</strong> starts from an initial guess and searches for joint positions that achieve a target TCP pose.</p>
+<p><img loading="lazy" width="1080" height="540" src="assets/kinematics.gif" alt="On the left, FK computes the TCP pose as the joints move. On the right, IK updates the joint angles as the target TCP pose changes."></p>
 <h4 id="231-forward-and-inverse-kinematics" data-alternate="231-%E6%AD%A3%E8%A7%A3%E4%B8%8E%E9%80%86%E8%A7%A3">2.3.1 Forward and inverse kinematics</h4>
-<p>Use FK to compute the initial TCP pose. Translate it 300 mm along the positive Y axis of the group’s base frame while maintaining orientation. IK starts from <code>seed</code>. Passing <code>state=start</code> enables collision checks at each candidate’s final pose.</p>
+<p>Use FK to compute the initial TCP pose. Translate the TCP 300 mm along the positive Y axis of the group’s base frame without changing its orientation. The IK solver uses <code>seed</code> as its initial guess. Passing <code>state=start</code> enables collision checks for each candidate joint configuration. These checks cover the endpoint only.</p>
 <pre><code class="language-python">import armplan as ap
 
 robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
@@ -367,13 +383,13 @@ if ik.success:
 else:
     print(ik.status)
 </code></pre>
-<p><code>ik.joints</code> holds the preferred solution. <code>ik.solutions</code> lists all returned candidates. Position and rotation errors are in meters and radians, respectively. For a purely kinematic solution, call <code>group.ik(seed, target)</code>.</p>
+<p>In <code>DISTANCE</code> mode, the solver favors solutions close to <code>seed</code>. <code>ik.joints</code> holds the preferred solution, and <code>ik.solutions</code> lists all returned candidates. Position and orientation errors are in meters and radians, respectively. To solve IK without collision checking, call <code>group.ik(seed, target)</code>.</p>
 <h4 id="232-continuous-dual-arm-ik" data-alternate="232-%E5%8F%8C%E8%87%82%E8%BF%9E%E7%BB%AD-ik">2.3.2 Continuous dual-arm IK</h4>
-<p>The two arms of RealBot 01 trace figure eights, with the right arm leading by a quarter cycle. Each arm calls <code>group.ik(seed, target)</code> independently and uses the returned <code>ik.joints</code> as the next frame’s <code>seed</code>.</p>
-<p>One frame consists of one IK solve per arm. The frame rate measures only IK computation. Whole-robot collision checks run after the two solutions are combined.</p>
-<p><img loading="lazy" width="1040" height="648" src="assets/dual_ik.gif" alt="RealBot 01 tracks moving targets with both arms. The plots show 14 joint angles and the position and rotation errors of both TCPs."></p>
+<p>The two arms of RealBot 01 follow figure-eight paths, with the right arm leading the left by a quarter cycle. The demo calls <code>group.ik(seed, target)</code> separately for each arm, using that arm’s <code>ik.joints</code> as the seed for the next frame.</p>
+<p>Each frame includes one IK solve for each arm. The reported frame rate uses the combined time for both solves and excludes the subsequent whole-robot collision check.</p>
+<p><img loading="lazy" width="1040" height="648" src="assets/dual_ik.gif" alt="RealBot 01 tracks moving targets with both arms. The plots show 14 joint angles and the position and orientation errors of both TCPs."></p>
 <h4 id="233-convert-pose-representations" data-alternate="233-%E4%BD%8D%E5%A7%BF%E6%A0%BC%E5%BC%8F%E8%BD%AC%E6%8D%A2">2.3.3 Convert pose representations</h4>
-<p>This example represents a 90° rotation about the Z axis with Euler angles, converts it to a quaternion and a homogeneous transformation matrix, then recovers the Euler angles.</p>
+<p>This example defines a pose with a 90° rotation about the Z axis. It converts the roll, pitch, and yaw angles to a quaternion, builds a homogeneous transformation matrix, then recovers the position and angles.</p>
 <pre><code class="language-python">import armplan as ap
 
 pose = ap.Pose.from_xyz_rpy([0.4, 0.1, 0.5], [0, 0, 90], degrees=True)
@@ -383,10 +399,10 @@ from_matrix = ap.Pose.from_matrix(from_quat.as_matrix())
 print(from_matrix.as_xyz_rpy(degrees=True))
 </code></pre>
 <h3 id="24-collision-detection-and-avoidance" data-alternate="24-%E7%A2%B0%E6%92%9E%E6%A3%80%E6%B5%8B%E4%B8%8E%E9%81%BF%E9%9A%9C">2.4 Collision detection and avoidance</h3>
-<p>The Viewer highlights colliding links in red and lists collision pairs in the sidebar. Add a box in the obstacles panel. Drag an axis to translate it or a ring to rotate it. Select <strong>None</strong> to finish editing or delete the selected object to remove it.</p>
+<p>The Viewer highlights colliding links in red and lists the colliding pairs in the sidebar. Add a box in the obstacles panel. Drag an axis to translate it or a ring to rotate it. Choose the first entry in the obstacle list to finish editing and keep the box in the scene. To remove it, delete the selected box.</p>
 <p><img loading="lazy" width="1080" height="540" src="assets/collision.gif" alt="Self-collision between links on the left and a collision between the wrist and a box on the right"></p>
 <h4 id="241-check-states-and-paths" data-alternate="241-%E6%A3%80%E6%9F%A5%E7%8A%B6%E6%80%81%E5%92%8C%E8%B7%AF%E5%BE%84">2.4.1 Check states and paths</h4>
-<p>The first joint rotates from −0.85 rad to 0.85 rad. A box blocks the direct path. Its pose is relative to the robot’s root frame.</p>
+<p>The first joint rotates from −0.85 rad to 0.85 rad. A box blocks the direct path in joint space. The box pose is expressed in the robot’s root frame.</p>
 <pre><code class="language-python">import armplan as ap
 
 robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
@@ -412,8 +428,8 @@ target = group.fk(goal)
 result = group.plan_pose(start, target, scene=scene)
 print(&quot;Pose planning&quot;, result.status, result.message)
 </code></pre>
-<p><code>[True, False, True]</code> means the start and goal are valid, but the midpoint is in collision. The direct path fails the check. Pose planning finds a route around the box.</p>
-<p><code>scene=scene</code> applies to a single call. To share a scene across planning groups, call <code>robot.set_scene(scene)</code>.</p>
+<p><code>[True, False, True]</code> means the start and goal states are valid, but the midpoint is in collision. The direct path fails the motion check. In this example, <code>plan_pose</code> finds a collision-free path around the box to the target TCP pose.</p>
+<p>Passing <code>scene=scene</code> sets the scene for that call only. Use <code>robot.set_scene(scene)</code> to set a shared default scene for all planning groups.</p>
 <h4 id="242-clearance-and-batch-checks" data-alternate="242-%E6%9C%80%E5%B0%8F%E5%87%80%E8%B7%9D%E4%B8%8E%E6%89%B9%E9%87%8F%E6%A3%80%E6%9F%A5">2.4.2 Clearance and batch checks</h4>
 <pre><code class="language-python">import armplan as ap
 
@@ -431,9 +447,9 @@ print(&quot;Minimum distance (m)&quot;, robot.collision.distance(start))
 print(&quot;Candidate goals&quot;, group.check_states(start, [q, goal]))
 print(&quot;Direct paths&quot;, group.check_motions(start, [q], [goal]))
 </code></pre>
-<p><code>clearance=0.005</code> sets a minimum clearance of 5 mm for this state check. <code>check_states</code> and <code>check_motions</code> check one candidate per row. Joints outside the group keep their positions from <code>start</code>.</p>
+<p><code>clearance=0.005</code> sets a minimum clearance of 5 mm for this state check. <code>check_states</code> checks one group configuration per row. <code>check_motions</code> checks the interpolated joint-space path between corresponding rows of the start and goal arrays. In both cases, joints outside the group retain their positions from <code>start</code>.</p>
 <h4 id="243-restrict-contact-to-specific-regions" data-alternate="243-%E9%99%90%E5%AE%9A%E5%85%81%E8%AE%B8%E6%8E%A5%E8%A7%A6%E7%9A%84%E5%8C%BA%E5%9F%9F">2.4.3 Restrict contact to specific regions</h4>
-<p>A probe attaches to the tip link and a workpiece stays fixed in the scene. <code>ap.ContactRule</code> allows contact only within the specified regions on the probe’s +Z side and the workpiece’s −Z side, with a maximum penetration depth of 1 mm.</p>
+<p>A probe is attached to the tip link, and a workpiece is fixed in the scene. <code>ap.ContactRule</code> allows contact only between the specified regions on the probe’s +Z side and the workpiece’s −Z side. Each region is defined in the corresponding object’s local frame. The maximum penetration depth is 1 mm.</p>
 <pre><code class="language-python">import armplan as ap
 
 robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
@@ -457,44 +473,44 @@ for contacts in ([], [rule]):
     check = robot.collision.check(state, scene=scene)
     print(check.status, check.accepted_contacts)
 </code></pre>
-<p>The spheres overlap by 0.5 mm. The check returns <code>COLLISION</code> by default and <code>VALID</code> with the rule enabled. The <code>0</code> in <code>accepted_contacts</code> refers to the first rule.</p>
+<p>The two spheres overlap by 0.5 mm. The check reports <code>COLLISION</code> by default and <code>VALID</code> with the rule enabled. The index <code>0</code> in <code>accepted_contacts</code> identifies the first rule in the scene’s contact list.</p>
 <h4 id="244-point-cloud-collision-detection" data-alternate="244-%E7%82%B9%E4%BA%91%E7%A2%B0%E6%92%9E%E6%A3%80%E6%B5%8B">2.4.4 Point cloud collision detection</h4>
-<p>Load an <code>(N, 3)</code> point cloud in the robot’s root frame with <code>scene = ap.Scene(points=points, resolution=0.02)</code>. Call <code>robot.collision.colliding_pairs(state, scene=scene)</code> to list every collision pair.</p>
-<p>A plane of 4,200 points sweeps back and forth along the X axis through Daxbot’s body and base. Red marks colliding links and orange marks occupied voxels in contact. Each frame includes a point cloud update and a whole-robot collision query.</p>
+<p>Express the point cloud as an <code>(N, 3)</code> array of XYZ coordinates in the robot’s root frame. Create the scene with <code>scene = ap.Scene(points=points, resolution=0.02)</code> to use 20 mm voxels. Call <code>robot.collision.colliding_pairs(state, scene=scene)</code> to list all colliding pairs.</p>
+<p>A planar cloud of 4,200 points sweeps back and forth along the X axis through Daxbot’s body and base. Red highlights colliding links and orange highlights the voxels they intersect. The reported frame rate includes both the point cloud update and the whole-robot collision query.</p>
 <p><img loading="lazy" width="1040" height="648" src="assets/point_cloud.gif" alt="A point cloud sweeps through the robot and back. The right panel shows a cross section of the collisions."></p>
 <h3 id="25-joint-pose-and-linear-planning" data-alternate="25-%E5%85%B3%E8%8A%82%E4%BD%8D%E5%A7%BF%E4%B8%8E%E7%9B%B4%E7%BA%BF%E8%A7%84%E5%88%92">2.5 Joint, pose, and linear planning</h3>
 <table>
 <thead>
 <tr>
 <th>Goal</th>
-<th>Planning method</th>
+<th>Python method</th>
 <th>In the Viewer</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Move each joint to a specified position</td>
+<td>Reach a specified joint configuration</td>
 <td><code>plan_joint</code></td>
-<td>Choose joint planning and adjust the target joint positions.</td>
+<td>Select joint-space planning and set the target joint positions.</td>
 </tr>
 <tr>
-<td>Move the TCP to a target pose, allowing detours around obstacles</td>
+<td>Reach a target TCP pose, allowing detours around obstacles</td>
 <td><code>plan_pose</code></td>
-<td>Choose pose planning and drag the target frame.</td>
+<td>Select pose planning and drag the target frame.</td>
 </tr>
 <tr>
-<td>Move the TCP to a target pose along a straight line</td>
+<td>Move the TCP along a straight Cartesian path to a target pose</td>
 <td><code>plan_line</code></td>
-<td>Choose linear planning and set the target position and orientation.</td>
+<td>Select linear motion and set the target position and orientation.</td>
 </tr>
 <tr>
-<td>Combine several motions</td>
+<td>Plan a sequence of motions</td>
 <td><code>plan_sequence</code></td>
-<td>Choose sequence planning and add stages in order.</td>
+<td>Select sequence planning and add the stages in order.</td>
 </tr>
 </tbody></table>
-<p><img loading="lazy" width="1200" height="600" src="assets/planning.gif" alt="TCP paths for joint, pose, and linear planning from the same start to the same target"></p>
+<p><img loading="lazy" width="1200" height="600" src="assets/planning.gif" alt="TCP paths for joint-space planning, pose planning, and Cartesian linear motion with the same start and target poses"></p>
 <h4 id="251-compare-the-three-paths" data-alternate="251-%E6%AF%94%E8%BE%83%E4%B8%89%E7%A7%8D%E8%B7%AF%E5%BE%84">2.5.1 Compare the three paths</h4>
-<p>Compare the paths in an empty scene using the start and goal from the box avoidance example. Set <code>tcp_offset</code> explicitly to zero so the TCP coincides with the tip frame.</p>
+<p>Reuse the start and goal from Section 2.4.1 without the box. Set <code>tcp_offset</code> to zero to align the TCP frame with the tip link frame. Forward kinematics gives the target TCP pose for <code>plan_pose</code> and <code>plan_line</code>.</p>
 <pre><code class="language-python">import armplan as ap
 
 robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
@@ -516,9 +532,9 @@ for name, result in [(&quot;Joint&quot;, joint), (&quot;Pose&quot;, pose), (&quo
     else:
         print(name, result.status, result.message)
 </code></pre>
-<p><code>tcp_offset</code> overrides the tool offset for this call only. The robot model or an attached object defines the tool’s collision geometry.</p>
+<p><code>tcp_offset</code> overrides the configured tool offset for a single call. The robot model or an attached object defines the tool’s collision geometry.</p>
 <h4 id="252-planning-timeout-and-motion-limits" data-alternate="252-%E8%A7%84%E5%88%92%E6%97%B6%E9%99%90%E4%B8%8E%E8%BF%90%E5%8A%A8%E4%B8%8A%E9%99%90">2.5.2 Planning timeout and motion limits</h4>
-<p><code>options.planning.timeout</code> sets the time available to the solver. <code>options.limits</code> sets the velocity, acceleration, and jerk limits, which affect trajectory duration.</p>
+<p><code>options.planning.timeout</code> sets the planning time budget in seconds. The joint velocity, acceleration, and jerk limits in <code>options.limits</code> affect the duration of the resulting trajectory.</p>
 <pre><code class="language-python">import armplan as ap
 
 robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
@@ -539,10 +555,10 @@ else:
     print(result.status, result.message)
 </code></pre>
 <h3 id="26-multi-stage-planning-and-blending" data-alternate="26-%E5%A4%9A%E9%98%B6%E6%AE%B5%E8%A7%84%E5%88%92%E4%B8%8E%E5%9C%86%E6%BB%91%E8%BF%87%E6%B8%A1">2.6 Multi-stage planning and blending</h3>
-<p>In the Viewer, choose sequence planning and add <strong>stages</strong> in order. Each stage specifies a planning method and a goal. The final state of one stage is the starting state of the next.</p>
-<p><img loading="lazy" width="1200" height="536" src="assets/panda.gif" alt="Panda stops at two corners or blends through them. The third panel shows the arm retracting after contact and returning to its starting position."></p>
+<p>In the Viewer, select sequence planning and add <strong>stages</strong> in the order of execution. Each stage specifies a planning method and a goal. The final state of each stage becomes the start state of the next.</p>
+<p><img loading="lazy" width="1200" height="536" src="assets/panda.gif" alt="The Panda arm stops at both corners in the first panel and blends through them in the second. In the third, it retracts after contact and returns to its starting configuration."></p>
 <h4 id="261-stop-at-a-specified-position" data-alternate="261-%E5%9C%A8%E6%8C%87%E5%AE%9A%E4%BD%8D%E7%BD%AE%E5%81%9C%E7%A8%B3">2.6.1 Stop at a specified position</h4>
-<p>Set <code>stop_name</code> at a position where the robot needs to take a photo or operate a tool. The planner brings velocity and acceleration to zero at each stop and divides the motion into <strong>blocks</strong> at these stops.</p>
+<p>Set <code>stop_name</code> on a stage to bring the arm to rest at its goal, for example to capture an image or operate a tool. Each named stop ends a <strong>motion block</strong> with zero joint velocity and acceleration.</p>
 <pre><code class="language-python">import armplan as ap
 
 robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
@@ -564,11 +580,11 @@ for block in result.blocks:
     if block.stop_name == &quot;inspect&quot;:
         print(&quot;Take a photo at the end of this block&quot;)
 </code></pre>
-<p>The first block ends at <code>inspect</code>. The second returns to the starting position. <code>result.trajectory</code> contains the complete trajectory. In the Viewer’s trajectory panel, set the playback range to the entire trajectory or a single block.</p>
+<p>The first block ends at <code>inspect</code>, and the second returns the arm to its starting joint configuration. <code>result.trajectory</code> contains the full trajectory. In the Viewer’s trajectory panel, you can play back the full trajectory or a single motion block.</p>
 <h4 id="262-blend-through-a-corner" data-alternate="262-%E8%BF%9E%E7%BB%AD%E9%80%9A%E8%BF%87%E8%BD%AC%E8%A7%92">2.6.2 Blend through a corner</h4>
-<p>For motion from A through B to C, set <code>blend_radius</code> on <strong>the stage that ends at B</strong>. The blend radius limits how far the TCP may deviate from B, in meters.</p>
+<p>To blend the corner at B on a path from A to C, set <code>blend_radius</code> on <strong>the stage whose target is B</strong>. A positive radius specifies the maximum TCP deviation from B in meters. A value of zero disables corner blending and preserves the original waypoint tolerance.</p>
 <p><img loading="lazy" width="1200" height="600" src="assets/blend.gif" alt="TCP paths and speeds for two linear stages with blend radii of 0, 50, and 90 mm"></p>
-<p>Move 100 mm along each of the +X and +Y axes in the planning group’s base frame, in that order. Compare blend radii of 0, 50, and 90 mm.</p>
+<p>Move the TCP 100 mm along +X, then 100 mm along +Y, both in the planning group’s base frame. Compare blend radii of 0, 50, and 90 mm.</p>
 <pre><code class="language-python">import armplan as ap
 
 robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
@@ -587,12 +603,12 @@ for radius_mm in (0, 50, 90):
     corner = result.stages[0]
     print(radius_mm, corner.blended, round(corner.position_error * 1000, 1))
 </code></pre>
-<p>With the default settings, the deviations from B are approximately <strong>0.1, 14.2, and 36.8 mm</strong>, respectively. <code>corner.blend_radius</code> gives the radius limit the planner used, and <code>corner.position_error</code> gives the actual deviation. Both values are in meters.</p>
+<p>With all other settings at their defaults, the TCP deviations from B are approximately <strong>0.1, 14.2, and 36.8 mm</strong>, respectively. <code>corner.blend_radius</code> reports the radius limit the planner used, and <code>corner.position_error</code> reports the actual deviation. Both values are in meters.</p>
 <h3 id="27-contact-picking-and-placing" data-alternate="27-%E6%8E%A5%E8%A7%A6%E6%8A%93%E5%8F%96%E4%B8%8E%E6%94%BE%E7%BD%AE">2.7 Contact, picking, and placing</h3>
 <h4 id="271-return-to-the-starting-position-after-contact" data-alternate="271-%E6%8E%A5%E8%A7%A6%E5%90%8E%E8%BF%94%E5%9B%9E%E8%B5%B7%E7%82%B9">2.7.1 Return to the starting position after contact</h4>
-<p>In the Viewer, choose sequence planning, add a contact stage, and enable the option to return to the starting position. After retracting, the arm returns to the joint positions it had at the start of the stage.</p>
-<p><img loading="lazy" width="1200" height="600" src="assets/ur5e_contact.gif" alt="The UR5e stops at grasp, retracts diagonally, and returns to the starting position of the stage."></p>
-<p>Express the target pose in the planning group’s base frame and the approach and retreat offsets in <strong>the TCP frame at contact</strong>. In this example, the arm approaches along the local +Z axis, stops at <code>grasp</code>, and retracts diagonally in the +X and −Z directions.</p>
+<p>In the Viewer, select sequence planning, add a contact stage, and enable the return option. After retracting, the arm returns to the joint configuration at the start of that stage.</p>
+<p><img loading="lazy" width="1200" height="600" src="assets/ur5e_contact.gif" alt="The UR5e stops at the grasp point, retracts diagonally, and returns to the joint configuration at the start of the stage."></p>
+<p>Express the target pose in the planning group’s base frame. Specify the approach and retreat offsets in <strong>the TCP frame at contact</strong>. Here, the approach point lies 120 mm along the local −Z axis from the contact point. The TCP moves along +Z to <code>grasp</code>, comes to rest, then retracts diagonally along +X and −Z.</p>
 <pre><code class="language-python">import armplan as ap
 
 robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
@@ -620,9 +636,9 @@ print(&quot;Joint positions at contact&quot;, result.trajectory.evaluate(stage.s
 for phase in stage.phases:
     print(phase.name, phase.start_time, phase.end_time, phase.blended)
 </code></pre>
-<p>The stop at <code>grasp</code> splits this contact stage into two blocks. In the first block, the arm approaches the target and makes contact. In the second, it retracts and returns to the starting position.</p>
+<p>The stop at <code>grasp</code> divides the contact stage into two motion blocks. The first covers the approach and contact. The second covers the retreat and return to the starting configuration.</p>
 <h4 id="272-pick-and-place-with-a-stationary-base" data-alternate="272-%E5%9B%BA%E5%AE%9A%E5%BA%95%E7%9B%98%E6%8A%93%E5%8F%96%E4%B8%8E%E6%94%BE%E7%BD%AE">2.7.2 Pick and place with a stationary base</h4>
-<p>Use <code>[pick, place]</code> to plan both operations in one call. This example inserts an intermediate pose, <code>via</code>, between them. The arm moves the block 300 mm along −Y in the planning group’s base frame, lifting it 150 mm along the way.</p>
+<p>Pass <code>[pick, place]</code> to <code>plan_sequence</code> to plan both operations in one call. This example adds an intermediate pose stage, <code>via</code>. The arm carries the part 300 mm along −Y in the planning group’s base frame, lifting it 150 mm at the intermediate waypoint.</p>
 <pre><code class="language-python">import armplan as ap
 
 robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
@@ -657,20 +673,37 @@ else:
     for block in result.blocks:
         print(block.stop_name, block.final_scene.objects[0].parent_link)
 </code></pre>
-<p><code>action</code> updates the object’s state in the scene. The application executes <code>result.blocks</code> in order, closing the gripper at <code>grasp</code> and opening it at <code>release</code>. The <code>via</code> stage lies within the second block and adds no stop.</p>
+<p>At each contact, <code>action</code> attaches or detaches the part in the predicted scene for subsequent motions. <code>robot.scene</code> remains unchanged. Your application executes <code>result.blocks</code> in order, closing the gripper at <code>grasp</code> and opening it at <code>release</code>. The <code>via</code> stage lies within the second motion block and adds no stop.</p>
 <h4 id="273-move-between-workstations-with-a-mobile-base" data-alternate="273-%E7%A7%BB%E5%8A%A8%E5%BA%95%E7%9B%98%E6%8D%A2%E5%B7%A5%E4%BD%8D">2.7.3 Move between workstations with a mobile base</h4>
-<p>Call <code>plan_sequence</code> separately at each workstation. The application coordinates the mobile base and the gripper.</p>
-<p><img loading="lazy" width="996" height="276" src="assets/sequence_timeline.svg" alt="The arm picks up the object at station A, folds into the transport pose, and holds it during navigation. Once the base stops at station B, the application updates the starting state and scene and plans placement."></p>
+<p>Call <code>plan_sequence</code> once at each workstation. Your application coordinates arm motion, base navigation, and gripper commands.</p>
+<figure class="transfer" aria-label="Pick and place across two workstations">
+  <div>
+    <strong>Station A · Pick</strong>
+    <p><code>blocks[0]</code> Approach the object and close the gripper at <code>grasp</code>.</p>
+    <p><code>blocks[1]</code> Retract the arm and verify that it has reached its transport configuration before moving the base.</p>
+  </div>
+  <div>
+    <strong>Base navigation</strong>
+    <p>Hold the arm in its transport configuration and keep the gripper closed.</p>
+    <p>Wait for the base to reach station B and come to a complete stop.</p>
+  </div>
+  <div>
+    <strong>Station B · Replan and place</strong>
+    <p><code>blocks[0]</code> Approach the placement pose and open the gripper at <code>release</code>.</p>
+    <p><code>blocks[1]</code> Retract the arm to finish the task.</p>
+  </div>
+</figure>
+
 <ol>
-<li><strong>Pick.</strong> If the arm starts in its transport pose, create <code>pick</code> with <code>return_to_start=True</code> and plan <code>[pick]</code>. If the transport pose differs from the starting pose, reuse <code>pick</code> from the previous example and plan <code>[pick, ap.Stage.joint(q_transport)]</code>.</li>
-<li><strong>Navigate.</strong> Start navigation once the arm reaches its transport pose. Keep the gripper closed. <strong>Plan placement only after navigation succeeds and the base comes to a complete stop.</strong></li>
-<li><strong>Place.</strong> Update the starting state with the measured joint positions. Keep the object attached as in <code>final_scene</code> and update the obstacles. Use the planning group’s base pose at the destination to compute <code>base_T_place = world_T_base.inverse() @ world_T_place</code>, then plan <code>[handling(base_T_place, &quot;release&quot;, &quot;detach&quot;)]</code>.</li>
+<li><strong>Pick.</strong> If the arm starts in its transport configuration, create <code>pick</code> with <code>return_to_start=True</code> and plan <code>[pick]</code>. Otherwise, reuse <code>pick</code> from the previous example and plan <code>[pick, ap.Stage.joint(q_transport)]</code>, where <code>q_transport</code> specifies the transport joint positions.</li>
+<li><strong>Navigate.</strong> Start navigation once the arm reaches its transport configuration. Keep the gripper closed. <strong>Plan placement only after navigation succeeds and the base comes to a complete stop.</strong></li>
+<li><strong>Place.</strong> Use the measured joint positions as the start state. Update the obstacles and preserve the attachment from the pick sequence’s <code>final_scene</code>. At station B, transform the placement pose into the planning group’s base frame using <code>base_T_place = world_T_base.inverse() @ world_T_place</code>. Then plan <code>[handling(base_T_place, &quot;release&quot;, &quot;detach&quot;)]</code> in the updated scene.</li>
 </ol>
 <h3 id="28-trajectory-sampling-and-transitions" data-alternate="28-%E8%BD%A8%E8%BF%B9%E9%87%87%E6%A0%B7%E4%B8%8E%E8%A1%94%E6%8E%A5">2.8 Trajectory sampling and transitions</h3>
 <h4 id="281-evaluate-a-single-instant-and-sample-at-a-fixed-rate" data-alternate="281-%E5%8D%95%E7%82%B9%E6%9F%A5%E8%AF%A2%E4%B8%8E%E5%AE%9A%E9%A2%91%E9%87%87%E6%A0%B7">2.8.1 Evaluate a single instant and sample at a fixed rate</h4>
-<p>Drag the timeline in the Viewer. A vertical line on each plot marks the joint position, velocity, acceleration, or jerk at the selected time.</p>
+<p>Drag the time slider in the Viewer. A vertical cursor marks the selected time on the joint position, velocity, acceleration, and jerk plots.</p>
 <p><img loading="lazy" width="1200" height="600" src="assets/trajectory.gif" alt="The joint position, velocity, acceleration, and jerk plots track trajectory playback."></p>
-<p>Reuse the linear motion from Section 2.5.1. Evaluate the trajectory halfway through its duration, then sample it at 100 Hz.</p>
+<p>Use the Cartesian linear motion from Section 2.5.1. Evaluate the trajectory at half its duration, then sample it at 100 Hz.</p>
 <pre><code class="language-python">import armplan as ap
 
 robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
@@ -693,9 +726,9 @@ samples = trajectory.sample(period=1 / 100)
 print(result.joint_names, samples.positions.shape)
 print(&quot;Endpoint&quot;, samples.time[-1], samples.positions[-1])
 </code></pre>
-<p>Each row of <code>samples.positions</code> corresponds to one sample time. Each column corresponds to a joint in <code>result.joint_names</code>, in the same order. <code>samples.time[-1]</code> equals <code>trajectory.duration</code>, in seconds.</p>
+<p>Each row of <code>samples.positions</code> corresponds to one sample time. The columns follow the joint order in <code>result.joint_names</code>. The samples include the exact endpoint, so <code>samples.time[-1]</code> equals <code>trajectory.duration</code> in seconds. The last interval may be shorter than the requested period.</p>
 <h4 id="282-time-parameterization-and-trajectory-transitions" data-alternate="282-%E6%97%B6%E9%97%B4%E5%8F%82%E6%95%B0%E5%8C%96%E4%B8%8E%E8%BD%A8%E8%BF%B9%E8%A1%94%E6%8E%A5">2.8.2 Time parameterization and trajectory transitions</h4>
-<p><code>ap.parameterize</code> assigns timing to the joint path returned by <code>plan_joint_path</code>. <code>ap.transition</code> generates a connecting trajectory from the joint positions, velocities, and accelerations at both ends.</p>
+<p><code>ap.parameterize</code> assigns timing to the joint-space path returned by <code>plan_joint_path</code>. <code>ap.transition</code> generates a trajectory that matches the specified joint positions, velocities, and accelerations at both endpoints.</p>
 <pre><code class="language-python">import armplan as ap
 import numpy as np
 
@@ -719,9 +752,9 @@ bridge = ap.transition(begin, end, group.limits, motion.limits)
 for result in (timed, bridge):
     print(result.trajectory.duration if result.success else result.message)
 </code></pre>
-<p>To validate the connecting trajectory, use <code>group.state_with_joints</code> to convert each sample for the planning group to a whole-robot state. Then call <code>robot.collision.check_motion</code> to check the path.</p>
+<p>To check the connecting trajectory for collisions, sample it and use <code>group.state_with_joints</code> to convert each row of joint positions to a whole-robot state. Pass the resulting sequence of states to <code>robot.collision.check_motion</code>.</p>
 <h3 id="29-asynchronous-planning" data-alternate="29-%E5%BC%82%E6%AD%A5%E8%A7%84%E5%88%92">2.9 Asynchronous planning</h3>
-<p><code>SequenceQueue</code> plans in the background. <code>submit</code> returns a job ID immediately, and <code>wait</code> waits for the result.</p>
+<p><code>ap.SequenceQueue</code> plans motion sequences in the background. <code>submit</code> returns a job ID immediately. Pass this ID to <code>wait</code> to retrieve the result.</p>
 <pre><code class="language-python">import armplan as ap
 
 robot = ap.load_robot(&quot;your_robot_config/planning.yaml&quot;)
@@ -742,7 +775,8 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
     else:
         print(done.status, done.error)
 </code></pre>
-<p>The 5-second planning timeout includes time in the queue. The example calls <code>wait</code> with a timeout of 6 seconds and cancels the job if the wait times out. If the scene changes and invalidates the result, the queue returns <code>STALE</code>. You can resubmit the job with the updated scene.</p>
+<p>The 5-second planning budget includes time in the queue. The separate 6-second timeout limits how long <code>wait</code> blocks. If <code>wait</code> times out, it returns <code>None</code> and the example explicitly requests cancellation.</p>
+<p>If the scene changes between submission and retrieval, the queue discards the outdated result and reports <code>ap.CompletionStatus.STALE</code>. Resubmit the request to plan with the updated scene.</p>
 <h2 id="3-python-api-reference" data-alternate="3-python-api-%E5%8F%82%E8%80%83">3. Python API reference</h2>
 <p>The examples use <code>import armplan as ap</code>. The variables <code>robot</code> and <code>group</code> are instances of <code>ap.Robot</code> and <code>ap.Group</code>, respectively. Parameters after <code>*</code> in a signature are keyword-only.</p>
 <table>
@@ -800,7 +834,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </tr>
 </tbody></table>
 <h3 id="31-robots-and-joint-states" data-alternate="31-%E6%9C%BA%E5%99%A8%E4%BA%BA%E4%B8%8E%E5%85%B3%E8%8A%82%E7%8A%B6%E6%80%81">3.1 Robots and joint states</h3>
-<p>Revolute joints use radians (rad) and prismatic joints use meters (m). Whole-robot state arguments <code>state</code> and <code>start</code> accept a vector or a dictionary containing all independent joints. State conversions return NumPy vectors.</p>
+<p>Joint positions are expressed in radians (rad) for revolute joints and meters (m) for prismatic joints. For <code>robot</code> and <code>group</code> methods, pass <code>state</code> or <code>start</code> as a vector in <code>robot.joint_names</code> order or a dictionary mapping every independent joint name to its position. State conversions return one-dimensional NumPy arrays.</p>
 <h4 id="311-model-loading-and-state-conversion" data-alternate="311-%E6%A8%A1%E5%9E%8B%E5%8A%A0%E8%BD%BD%E4%B8%8E%E7%8A%B6%E6%80%81%E8%BD%AC%E6%8D%A2">3.1.1 Model loading and state conversion</h4>
 <table>
 <thead>
@@ -811,23 +845,23 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </thead>
 <tbody><tr>
 <td><code>ap.load_robot(config, *, verify=False)</code></td>
-<td>Loads an <code>ap.Robot</code> from the path to <code>planning.yaml</code> (<code>str</code> or <code>Path</code>). Set <code>verify=True</code> to verify the contents of the URDF and resource files.</td>
+<td>Loads an <code>ap.Robot</code> from <code>planning.yaml</code>. Pass the file path as a <code>str</code> or <code>Path</code>. Set <code>verify=True</code> to check the contents of the URDF and model assets.</td>
 </tr>
 <tr>
 <td><code>robot.group(name)</code></td>
-<td>Returns the <code>ap.Group</code> for a name in <code>robot.group_names</code>. All groups share the model and scene.</td>
+<td>Returns the <code>ap.Group</code> identified by <code>name</code> in <code>robot.group_names</code>. All groups share the robot model and scene.</td>
 </tr>
 <tr>
 <td><code>robot.state_from_joints(joints)</code></td>
-<td>Converts a joint dictionary or whole-robot vector to a whole-robot state. Extra dictionary keys are ignored.</td>
+<td>Builds a whole-robot state from a joint position dictionary or a full position vector. Extra dictionary keys are ignored.</td>
 </tr>
 <tr>
 <td><code>group.joints_from_state(state)</code></td>
-<td>Extracts the group&#39;s joint vector <code>q</code> from a whole-robot state.</td>
+<td>Extracts the joint positions <code>q</code> in <code>group.joint_names</code> order from a whole-robot state.</td>
 </tr>
 <tr>
 <td><code>group.state_with_joints(state, q)</code></td>
-<td>Replaces the group&#39;s joint positions with <code>q</code> and returns a new whole-robot state.</td>
+<td>Returns a new whole-robot state with the planning group’s joint positions set to <code>q</code>.</td>
 </tr>
 <tr>
 <td><code>group.state_with_preset(state, name)</code></td>
@@ -894,7 +928,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 <tr>
 <td><code>ap.Pose.from_matrix(matrix)</code></td>
 <td><code>pose.as_matrix()</code></td>
-<td><code>(4, 4)</code> homogeneous matrix with last row <code>[0, 0, 0, 1]</code>.</td>
+<td><code>(4, 4)</code> homogeneous transformation matrix with last row <code>[0, 0, 0, 1]</code>.</td>
 </tr>
 </tbody></table>
 <h4 id="322-link-and-frame-transforms" data-alternate="322-%E8%BF%9E%E6%9D%86%E5%8F%98%E6%8D%A2%E4%B8%8E%E5%9D%90%E6%A0%87%E7%B3%BB%E8%BD%AC%E6%8D%A2">3.2.2 Link and frame transforms</h4>
@@ -908,15 +942,15 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </thead>
 <tbody><tr>
 <td><code>robot.get_adjacent_transform(parent, child, *, position=0.0)</code></td>
-<td>Pose of an adjacent child link relative to its parent. Set the joint position with <code>position</code>. Use zero for fixed joints.</td>
+<td>Pose of <code>child</code> relative to its immediate <code>parent</code> at the specified joint position. Use <code>position=0.0</code> for a fixed joint.</td>
 </tr>
 <tr>
 <td><code>robot.get_link_transform(state, link, *, reference=None)</code></td>
-<td>Pose of <code>link</code> relative to <code>reference</code> at the given <code>state</code>. The reference defaults to the model&#39;s root frame.</td>
+<td>Pose of <code>link</code> relative to <code>reference</code> at the given <code>state</code>. The default reference is the model’s root frame.</td>
 </tr>
 </tbody></table>
 <h4 id="323-tool-offset" data-alternate="323-%E5%B7%A5%E5%85%B7%E5%81%8F%E7%A7%BB">3.2.3 Tool offset</h4>
-<p><code>group.base_link</code> and <code>group.tip_link</code> identify the base and tip links. The six-element tuple <code>group.tcp_offset</code> specifies the TCP pose relative to the tip link as XYZ + RPY (m, rad). With <code>tcp_offset=None</code>, the group uses its configured offset. A six-element vector, an <code>ap.Pose</code>, or a 4×4 homogeneous matrix overrides the offset for that call only.</p>
+<p><code>group.base_link</code> and <code>group.tip_link</code> identify the base and tip links. <code>group.tcp_offset</code> gives the TCP pose relative to the tip link as a six-element tuple of XYZ coordinates (m) followed by roll, pitch, and yaw (rad). The default <code>tcp_offset=None</code> uses the configured offset. Pass a six-element vector, an <code>ap.Pose</code>, or a 4×4 homogeneous transformation matrix to override it for one call.</p>
 <h3 id="33-kinematics" data-alternate="33-%E8%BF%90%E5%8A%A8%E5%AD%A6">3.3 Kinematics</h3>
 <h4 id="331-fk-ik-and-the-jacobian" data-alternate="331-%E6%AD%A3%E8%A7%A3%E9%80%86%E8%A7%A3%E4%B8%8E%E9%9B%85%E5%8F%AF%E6%AF%94%E7%9F%A9%E9%98%B5">3.3.1 FK, IK, and the Jacobian</h4>
 <table>
@@ -928,11 +962,11 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </thead>
 <tbody><tr>
 <td><code>group.fk(q, *, tcp_offset=None)</code></td>
-<td>TCP pose relative to the group base as an <code>ap.Pose</code>.</td>
+<td>TCP pose in the planning group’s base frame, returned as an <code>ap.Pose</code>.</td>
 </tr>
 <tr>
 <td><code>group.jacobian(q, *, tcp_offset=None)</code></td>
-<td>Jacobian <code>J</code> of shape <code>(6, group.dof)</code>. In <code>J @ q_dot</code>, the first three components give the TCP&#39;s linear velocity and the last three give its angular velocity, both in the group base frame.</td>
+<td>Geometric Jacobian <code>J</code> of shape <code>(6, group.dof)</code>. The first three components of <code>J @ q_dot</code> give the TCP’s linear velocity and the last three give its angular velocity. Both are expressed in the planning group’s base frame.</td>
 </tr>
 <tr>
 <td><code>group.ik(seed, target, options=None, *, state=None, scene=None, tcp_offset=None)</code></td>
@@ -953,19 +987,19 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </tr>
 <tr>
 <td><code>target</code></td>
-<td>Target TCP pose in the group base frame, given as an <code>ap.Pose</code> or a homogeneous matrix.</td>
+<td>Target TCP pose in the planning group’s base frame, given as an <code>ap.Pose</code> or a 4×4 homogeneous transformation matrix.</td>
 </tr>
 <tr>
 <td><code>state</code></td>
-<td>A whole-robot state fixes joints outside the group and enables collision checks at candidate endpoints. Omit it to solve for kinematics alone.</td>
+<td>Supply a whole-robot state to hold joints outside the group fixed and check each candidate configuration for collisions. Omit <code>state</code> to solve IK without collision checking.</td>
 </tr>
 <tr>
 <td><code>scene</code></td>
-<td>The <code>ap.Scene</code> for this check. Requires <code>state</code>.</td>
+<td>An <code>ap.Scene</code> for collision checking during this call. Requires <code>state</code>.</td>
 </tr>
 <tr>
 <td><code>options</code></td>
-<td>An <code>ap.IKOptions()</code> instance. Pass constructor arguments by keyword.</td>
+<td>Create an <code>ap.IKOptions</code> instance using keyword arguments.</td>
 </tr>
 </tbody></table>
 <h4 id="333-solver-strategy-and-tolerances" data-alternate="333-%E6%B1%82%E8%A7%A3%E7%AD%96%E7%95%A5%E4%B8%8E%E8%AF%AF%E5%B7%AE%E5%AE%B9%E9%99%90">3.3.3 Solver strategy and tolerances</h4>
@@ -981,7 +1015,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 <tbody><tr>
 <td><code>mode</code></td>
 <td><code>ap.ik.Mode.SPEED</code></td>
-<td><code>SPEED</code> prioritizes speed, <code>DISTANCE</code> favors solutions close to the seed, and <code>PRECISION</code> prioritizes accuracy.</td>
+<td><code>SPEED</code> favors shorter solve times, <code>DISTANCE</code> favors solutions close to the seed, and <code>PRECISION</code> favors smaller pose errors.</td>
 </tr>
 <tr>
 <td><code>position_tolerance</code></td>
@@ -991,7 +1025,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 <tr>
 <td><code>rotation_tolerance</code></td>
 <td>0.01 rad</td>
-<td>Maximum TCP rotation error.</td>
+<td>Maximum TCP orientation error.</td>
 </tr>
 <tr>
 <td><code>timeout</code></td>
@@ -1016,22 +1050,22 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 <tbody><tr>
 <td><code>max_solutions</code></td>
 <td>1</td>
-<td>Maximum number of candidate solutions.</td>
+<td>Maximum number of solutions to retain.</td>
 </tr>
 <tr>
 <td><code>min_separation</code></td>
 <td>0.001</td>
-<td>If two solutions differ by at most this amount at every joint, the solver keeps the better one.</td>
+<td>If the difference at every joint is at most this value, the solver keeps the higher-ranked solution.</td>
 </tr>
 <tr>
 <td><code>max_seed_distance</code></td>
 <td>No limit</td>
-<td>Maximum change from the seed for each joint.</td>
+<td>Maximum absolute deviation of any joint from its seed position.</td>
 </tr>
 <tr>
 <td><code>joint_margin</code></td>
 <td>0</td>
-<td>Margin from the lower and upper joint limits.</td>
+<td>Minimum distance from each joint’s lower and upper position limits.</td>
 </tr>
 </tbody></table>
 <p><strong>Solver backends and execution</strong></p>
@@ -1074,7 +1108,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </tr>
 <tr>
 <td><code>joints</code>, <code>solutions</code></td>
-<td>Preferred joint vector and candidates in priority order. If no solution is found, these are <code>None</code> and <code>[]</code>, respectively.</td>
+<td>Preferred joint vector and ranked list of candidate solutions. If no solution is found, these are <code>None</code> and <code>[]</code>, respectively.</td>
 </tr>
 <tr>
 <td><code>elapsed</code>, <code>first_solution_time</code></td>
@@ -1099,16 +1133,16 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </tr>
 <tr>
 <td><code>position_error</code>, <code>rotation_error</code></td>
-<td>TCP position error (m) and rotation error (rad).</td>
+<td>TCP position error (m) and orientation error (rad).</td>
 </tr>
 <tr>
 <td><code>backend</code></td>
-<td>Solver backend. <code>SEED</code> indicates that the solver accepted the initial candidate directly.</td>
+<td>Solver backend. <code>SEED</code> indicates that the initial candidate satisfied the constraints without iteration.</td>
 </tr>
 </tbody></table>
 <h3 id="34-collision-detection-and-scenes" data-alternate="34-%E7%A2%B0%E6%92%9E%E6%A3%80%E6%B5%8B%E4%B8%8E%E5%9C%BA%E6%99%AF">3.4 Collision detection and scenes</h3>
 <h4 id="341-states-and-paths" data-alternate="341-%E7%8A%B6%E6%80%81%E4%B8%8E%E8%B7%AF%E5%BE%84">3.4.1 States and paths</h4>
-<p>Use <code>collision = robot.collision</code> to access whole-robot collision queries. The <code>clearance</code> argument sets the minimum separation in meters. With <code>scene=None</code>, queries use the current scene. Passing an <code>ap.Scene</code> overrides it for one query. Batch checks return a Boolean array of shape <code>(N,)</code>. A value of <code>True</code> means the corresponding row is valid.</p>
+<p>Use <code>collision = robot.collision</code> for whole-robot collision queries. The <code>clearance</code> argument sets the minimum required separation in meters. Queries use the current scene by default (<code>scene=None</code>). Pass an <code>ap.Scene</code> to override it for one query. Batch checks return a Boolean array of shape <code>(N,)</code>, where <code>True</code> indicates a valid state or motion.</p>
 <p><strong>Whole-robot collision queries</strong></p>
 <table>
 <thead>
@@ -1123,7 +1157,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </tr>
 <tr>
 <td><code>collision.colliding_pairs(state, *, scene=None)</code></td>
-<td>Returns the unique colliding pairs as a <code>list[tuple[str, str]]</code>.</td>
+<td>Returns all distinct pairs of colliding entities as a <code>list[tuple[str, str]]</code>.</td>
 </tr>
 <tr>
 <td><code>collision.distance(state, *, scene=None)</code></td>
@@ -1156,7 +1190,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </tr>
 <tr>
 <td><code>group.check_motions(start, starts, goals, options=None, *, scene=None)</code></td>
-<td>Pairs corresponding rows of the two <code>(N, group.dof)</code> matrices and checks the direct motion between each pair in joint space. Joints outside the group retain their values from <code>start</code>. The <code>options</code> argument takes an <code>ap.PlanOptions</code> instance.</td>
+<td>Checks the straight-line motion in joint space between corresponding rows of <code>starts</code> and <code>goals</code>, each of shape <code>(N, group.dof)</code>. Joints outside the group retain their values from <code>start</code>. Use <code>ap.PlanOptions</code> for <code>options</code>.</td>
 </tr>
 </tbody></table>
 <h4 id="342-path-checking-options" data-alternate="342-%E8%B7%AF%E5%BE%84%E6%A3%80%E6%9F%A5%E9%80%89%E9%A1%B9">3.4.2 Path checking options</h4>
@@ -1171,7 +1205,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 <tbody><tr>
 <td><code>max_joint_step</code>, <code>max_prismatic_step</code></td>
 <td>0.04 rad, 0.001 m</td>
-<td>Maximum sampling steps for revolute and prismatic joints, respectively.</td>
+<td>Maximum increments between samples for revolute and prismatic joints, respectively.</td>
 </tr>
 <tr>
 <td><code>minimum_clearance</code></td>
@@ -1206,12 +1240,12 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 <tr>
 <td></td>
 <td><code>entity_a</code>, <code>entity_b</code>, <code>distance</code></td>
-<td>Entity pair that violated a constraint and the distance (m). The distance is <code>NaN</code> if it was not computed.</td>
+<td>Pair of entities involved in the violation and the distance between them (m). The distance is <code>NaN</code> if it was not computed.</td>
 </tr>
 <tr>
 <td></td>
 <td><code>accepted_contacts</code></td>
-<td>Indices of accepted contact rules in <code>scene.contacts</code>, starting at 0.</td>
+<td>Zero-based indices of the rules in <code>scene.contacts</code> that permitted contact.</td>
 </tr>
 <tr>
 <td><code>ap.collision.MotionResult</code></td>
@@ -1226,7 +1260,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </tbody></table>
 <p>The values of <code>ap.collision.Status</code> are <code>VALID</code>, <code>JOINT_LIMITS</code>, <code>COLLISION</code>, <code>CLEARANCE_VIOLATION</code>, <code>CONTACT_VIOLATION</code>, <code>SAMPLE_LIMIT</code>, <code>TIMEOUT</code>, and <code>CANCELLED</code>.</p>
 <h4 id="344-scenes-and-objects" data-alternate="344-%E5%9C%BA%E6%99%AF%E4%B8%8E%E7%89%A9%E4%BD%93">3.4.4 Scenes and objects</h4>
-<p>Each object <code>id</code> must be a nonempty string unique within the scene and distinct from every link name. The constructors also accept <code>pose</code> (an <code>ap.Pose</code> or a 4×4 matrix, defaulting to the identity transform) and <code>parent_link=&quot;&quot;</code>. By default, an object is fixed in the root frame. If you specify a parent link, the object&#39;s pose is relative to that link and the object moves with it.</p>
+<p>Each object <code>id</code> must be a nonempty string unique within the scene and distinct from all link names. All four object constructors accept <code>pose</code> (an <code>ap.Pose</code> or a 4×4 homogeneous transformation matrix) and <code>parent_link</code>. The pose defaults to the identity transform. With <code>parent_link=&quot;&quot;</code>, the object is fixed in the root frame. Otherwise, its pose is relative to the parent link and it moves with that link.</p>
 <table>
 <thead>
 <tr>
@@ -1240,19 +1274,19 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </tr>
 <tr>
 <td><code>ap.Object.sphere(id, radius)</code></td>
-<td>Creates a sphere. The <code>radius</code> is in meters.</td>
+<td>Creates a sphere with the specified radius in meters.</td>
 </tr>
 <tr>
 <td><code>ap.Object.cylinder(id, radius, length)</code></td>
-<td>Creates a cylinder with the specified radius and height along the local Z axis, both in meters.</td>
+<td>Creates a cylinder aligned with the local Z axis. Both <code>radius</code> and <code>length</code> are in meters.</td>
 </tr>
 <tr>
 <td><code>ap.Object.mesh(id, path, scale=(1, 1, 1))</code></td>
-<td>Loads a mesh from a file path and applies a scale factor along each axis.</td>
+<td>Defines a mesh object by its file path and scale factors along X, Y, and Z.</td>
 </tr>
 <tr>
 <td><code>ap.Scene(objects=..., contacts=..., points=..., resolution=0.01)</code></td>
-<td>The object list, contact rule list, and <code>(N, 3)</code> point cloud are empty by default. The <code>resolution</code> argument sets the point cloud resolution (m).</td>
+<td>Creates a scene with optional objects, contact rules, and an <code>(N, 3)</code> point cloud. All three are empty by default. <code>resolution</code> sets the point cloud resolution (m).</td>
 </tr>
 <tr>
 <td><code>robot.set_scene(scene)</code></td>
@@ -1274,7 +1308,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </tr>
 <tr>
 <td><code>lower_a</code>, <code>upper_a</code>, <code>lower_b</code>, <code>upper_b</code></td>
-<td>Lower and upper XYZ bounds (m) in the local frame of each entity&#39;s collision geometry. The lower bound must be ≤ the upper bound on each axis.</td>
+<td>Lower and upper XYZ bounds (m) in the local frame of each entity’s collision geometry. On each axis, the lower bound must be less than or equal to the upper bound.</td>
 </tr>
 <tr>
 <td><code>max_penetration</code></td>
@@ -1282,7 +1316,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </tr>
 </tbody></table>
 <p>Each entity pair can have only one rule in <code>scene.contacts</code>, regardless of order. A rule exempts the pair from the minimum clearance requirement.</p>
-<p>If every contact point lies within both permitted regions and penetration stays within the limit, <code>check</code> adds the rule index to <code>accepted_contacts</code> and <code>colliding_pairs</code> omits the pair. If any point falls outside either region or penetration exceeds the limit, <code>check</code> returns <code>CONTACT_VIOLATION</code>.</p>
+<p>If every contact point lies within both permitted regions and the penetration depth stays within the limit, <code>check</code> includes the rule index in <code>accepted_contacts</code> and <code>colliding_pairs</code> omits the pair. If any point falls outside either region or exceeds the penetration limit, <code>check</code> reports <code>CONTACT_VIOLATION</code> in the result’s <code>status</code> field.</p>
 <h3 id="35-motion-planning" data-alternate="35-%E8%BF%90%E5%8A%A8%E8%A7%84%E5%88%92">3.5 Motion planning</h3>
 <h4 id="351-single-stage-trajectories-and-geometric-paths" data-alternate="351-%E5%8D%95%E6%AE%B5%E8%BD%A8%E8%BF%B9%E4%B8%8E%E5%87%A0%E4%BD%95%E8%B7%AF%E5%BE%84">3.5.1 Single-stage trajectories and geometric paths</h4>
 <p><strong>Planning methods and goals</strong></p>
@@ -1297,17 +1331,17 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 <tbody><tr>
 <td><code>group.plan_joint(start, goal)</code></td>
 <td><code>group.plan_joint_path(start, goal)</code></td>
-<td>Supply <code>goal</code> in <code>group.joint_names</code> order. The planner preserves the specified final joint positions and turn counts.</td>
+<td>Specify <code>goal</code> in <code>group.joint_names</code> order. Joint-space planning preserves the requested joint positions, including any full revolutions in the target angles.</td>
 </tr>
 <tr>
 <td><code>group.plan_pose(start, target)</code></td>
 <td><code>group.plan_pose_path(start, target)</code></td>
-<td>Specify the final TCP pose. The planner may route around obstacles.</td>
+<td>Specify the target TCP pose. The planner can find a path around obstacles.</td>
 </tr>
 <tr>
 <td><code>group.plan_line(start, target)</code></td>
 <td><code>group.plan_line_path(start, target)</code></td>
-<td>The TCP follows a straight line. Orientation follows the shortest rotation.</td>
+<td>The TCP follows a straight-line Cartesian path and takes the shortest rotation to the target orientation.</td>
 </tr>
 </tbody></table>
 <p><code>start</code> is the initial whole-robot state. <code>target</code> specifies the desired TCP pose in the planning group&#39;s base frame as an <code>ap.Pose</code> or a 4×4 homogeneous transformation matrix.</p>
@@ -1321,7 +1355,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </thead>
 <tbody><tr>
 <td><code>options=None</code></td>
-<td>Third argument. Defaults to the planning group settings. Use <code>ap.MotionOptions</code> for trajectories and <code>ap.PlanOptions</code> for geometric paths.</td>
+<td>Optional third argument. Defaults to the planning group’s settings. Use <code>ap.MotionOptions</code> for trajectories and <code>ap.PlanOptions</code> for geometric paths.</td>
 </tr>
 <tr>
 <td><code>scene=None</code></td>
@@ -1329,7 +1363,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </tr>
 <tr>
 <td><code>tcp_offset=None</code></td>
-<td>For pose and line planning, pass the tool offset by keyword.</td>
+<td>For pose planning and Cartesian linear motion, pass the TCP offset by keyword.</td>
 </tr>
 <tr>
 <td><code>cancel=None</code></td>
@@ -1337,7 +1371,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </tr>
 </tbody></table>
 <h4 id="352-motion-limits-and-planning-options" data-alternate="352-%E8%BF%90%E5%8A%A8%E4%B8%8A%E9%99%90%E4%B8%8E%E8%A7%84%E5%88%92%E9%80%89%E9%A1%B9">3.5.2 Motion limits and planning options</h4>
-<p><code>group.motion_options(request=None)</code> returns a new <code>ap.MotionOptions</code> object. If you pass a request of the same type, empty vectors inherit the planning group defaults. For each joint, the lower of the requested and mechanical limits applies.</p>
+<p><code>group.motion_options(request=None)</code> returns a new <code>ap.MotionOptions</code> object with the planning group’s defaults. If you supply an <code>ap.MotionOptions</code> request, empty limit vectors inherit the group defaults. Each requested limit is capped at the corresponding joint’s mechanical limit.</p>
 <table>
 <thead>
 <tr>
@@ -1362,7 +1396,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 <td>Path time parameterization and motion limit scaling</td>
 </tr>
 </tbody></table>
-<p><code>ap.DynamicLimits(velocity, acceleration, jerk)</code> takes three vectors of positive values in the planning group&#39;s joint order. <code>ap.DynamicLimits.uniform(dof, *, velocity, acceleration, jerk)</code> applies the same three limits to all joints.</p>
+<p><code>ap.DynamicLimits(velocity, acceleration, jerk)</code> takes three vectors of positive values in <code>group.joint_names</code> order. <code>ap.DynamicLimits.uniform(dof, *, velocity, acceleration, jerk)</code> applies the same three limits to all joints.</p>
 <h4 id="353-path-search-and-collision-parameters" data-alternate="353-%E8%B7%AF%E5%BE%84%E6%90%9C%E7%B4%A2%E4%B8%8E%E7%A2%B0%E6%92%9E%E5%8F%82%E6%95%B0">3.5.3 Path search and collision parameters</h4>
 <p><strong>Planning timeouts and goal tolerances</strong></p>
 <table>
@@ -1394,7 +1428,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 <td>Time limit per IK solve and maximum number of candidates</td>
 </tr>
 </tbody></table>
-<p><strong>Linear interpolation</strong></p>
+<p><strong>Straight-line Cartesian interpolation</strong></p>
 <table>
 <thead>
 <tr>
@@ -1406,12 +1440,12 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 <tbody><tr>
 <td><code>translation_step</code>, <code>rotation_step</code></td>
 <td>0.01 m, 0.05 rad</td>
-<td>Translation and rotation step sizes for linear interpolation</td>
+<td>Translation and rotation increments along a straight-line Cartesian path</td>
 </tr>
 <tr>
 <td><code>max_joint_step</code>, <code>max_subdivision_depth</code></td>
 <td>0.25, 8</td>
-<td>Maximum change in any joint between consecutive samples along a line and maximum subdivision depth (0–30)</td>
+<td>Maximum change in any joint between consecutive Cartesian path samples and maximum subdivision depth (0–30)</td>
 </tr>
 </tbody></table>
 <p><strong>Collision checking and clearance</strong></p>
@@ -1426,7 +1460,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 <tbody><tr>
 <td><code>collision_step</code>, <code>prismatic_collision_step</code></td>
 <td>0.04 rad, 0.001 m</td>
-<td>Maximum collision checking steps for revolute and prismatic joints</td>
+<td>Maximum increments between collision checks for revolute and prismatic joints</td>
 </tr>
 <tr>
 <td><code>minimum_clearance</code></td>
@@ -1446,7 +1480,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 <tbody><tr>
 <td><code>rrt_step</code>, <code>goal_bias</code></td>
 <td>0.12, 0.05</td>
-<td>Search tree extension step and probability of sampling the goal (0–1)</td>
+<td>RRT extension step size and probability of sampling the goal (0–1)</td>
 </tr>
 <tr>
 <td><code>max_iterations</code>, <code>random_seed</code></td>
@@ -1456,7 +1490,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 <tr>
 <td><code>optimize</code>, <code>shortcut_passes</code>, <code>smoothing_iterations</code></td>
 <td><code>True</code>, 100, 20</td>
-<td>Enable path optimization, set the number of shortcut passes, and set the number of smoothing iterations</td>
+<td>Path optimization flag, number of shortcut passes, and number of smoothing iterations</td>
 </tr>
 <tr>
 <td><code>output_step</code></td>
@@ -1476,7 +1510,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </thead>
 <tbody><tr>
 <td><code>trajectory</code>, <code>joint_names</code></td>
-<td>Planning group trajectory (<code>ap.Trajectory</code>) and joint names in column order</td>
+<td>Joint trajectory for the planning group (<code>ap.Trajectory</code>) and joint names in column order</td>
 </tr>
 <tr>
 <td><code>final_state</code>, <code>scene_revision</code></td>
@@ -1497,11 +1531,11 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </thead>
 <tbody><tr>
 <td><code>path</code>, <code>fraction</code></td>
-<td>Joint path matrix of shape <code>(N, group.dof)</code> and completion fraction (0–1)</td>
+<td>Joint-space path of shape <code>(N, group.dof)</code> and fraction of the path completed (0–1)</td>
 </tr>
 <tr>
 <td><code>parameters</code>, <code>goal_index</code></td>
-<td>Progress parameters along a linear path and index of the selected goal</td>
+<td>Path parameters for straight-line Cartesian motion and index of the selected goal</td>
 </tr>
 <tr>
 <td><code>checked_states</code>, <code>iterations</code></td>
@@ -1510,7 +1544,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </tbody></table>
 <h3 id="36-multi-stage-planning-and-contact" data-alternate="36-%E5%A4%9A%E9%98%B6%E6%AE%B5%E4%B8%8E%E6%8E%A5%E8%A7%A6%E8%A7%84%E5%88%92">3.6 Multi-stage planning and contact</h3>
 <h4 id="361-sequence-requests-and-global-options" data-alternate="361-%E5%BA%8F%E5%88%97%E8%AF%B7%E6%B1%82%E4%B8%8E%E5%85%A8%E5%B1%80%E9%80%89%E9%A1%B9">3.6.1 Sequence requests and global options</h4>
-<p><code>group.plan_sequence(start, stages, options=None, *, scene=None, tcp_offset=None, cancel=None)</code> returns an <code>ap.SequenceResult</code>. <code>start</code> is the initial whole-robot state. <code>stages</code> is a nonempty sequence of <code>ap.Stage</code> objects. Keyword arguments apply to the entire sequence.</p>
+<p><code>group.plan_sequence(start, stages, options=None, *, scene=None, tcp_offset=None, cancel=None)</code> returns an <code>ap.SequenceResult</code>. <code>start</code> is the initial whole-robot state and <code>stages</code> is a nonempty sequence of <code>ap.Stage</code> objects. The keyword-only arguments apply to the entire sequence.</p>
 <table>
 <thead>
 <tr>
@@ -1522,7 +1556,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 <tbody><tr>
 <td><code>motion</code></td>
 <td><code>None</code></td>
-<td>Sequence-wide <code>ap.MotionOptions</code>. Defaults to the planning group settings.</td>
+<td>Default <code>ap.MotionOptions</code> for the sequence. If omitted, the planning group’s settings apply.</td>
 </tr>
 <tr>
 <td><code>timeout</code></td>
@@ -1542,7 +1576,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 <tr>
 <td><code>workers</code></td>
 <td>1</td>
-<td>Thread count for the initial contact search. A single thread tries candidates in list order. Multiple threads favor feasible candidates with lower indices among completed searches.</td>
+<td>Number of threads for the initial search over contact poses. A single thread tries candidates in list order. Parallel search favors the lowest-index feasible candidate among the completed searches.</td>
 </tr>
 </tbody></table>
 <h4 id="362-stages-and-stops" data-alternate="362-%E9%98%B6%E6%AE%B5%E4%B8%8E%E5%81%9C%E6%AD%A2%E7%82%B9">3.6.2 Stages and stops</h4>
@@ -1556,43 +1590,43 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </thead>
 <tbody><tr>
 <td><code>ap.Stage.joint(goal)</code></td>
-<td>Joint vector for the planning group</td>
-<td>Move to the specified joint state.</td>
+<td>Joint positions in <code>group.joint_names</code> order</td>
+<td>Plan a joint-space path to the specified configuration.</td>
 </tr>
 <tr>
 <td><code>ap.Stage.pose(target)</code></td>
-<td>TCP pose in the planning group&#39;s base frame</td>
-<td>Find a feasible path to the target.</td>
+<td>TCP pose in the planning group’s base frame</td>
+<td>Find a feasible path to the target pose.</td>
 </tr>
 <tr>
 <td><code>ap.Stage.line(target)</code></td>
-<td>TCP pose in the planning group&#39;s base frame</td>
-<td>Follow a straight line to the target.</td>
+<td>TCP pose in the planning group’s base frame</td>
+<td>Move the TCP along a straight-line Cartesian path to the target.</td>
 </tr>
 <tr>
 <td><code>ap.Stage.contact(poses)</code></td>
-<td>Nonempty list of TCP poses. Use <code>[target]</code> for a single pose.</td>
-<td>Select a candidate pose and plan the approach, contact, retreat, and return.</td>
+<td>Nonempty list of TCP poses in the planning group’s base frame. Use <code>[target]</code> for a single pose.</td>
+<td>Select a candidate pose and plan the motion to contact, with optional approach, retreat, and return phases.</td>
 </tr>
 </tbody></table>
 <table>
 <thead>
 <tr>
-<th>Keyword common to all four stage types</th>
+<th>Keyword argument for all stage types</th>
 <th>Description</th>
 </tr>
 </thead>
 <tbody><tr>
 <td><code>options=None</code></td>
-<td>Inherits the sequence settings by default. Passing <code>ap.MotionOptions</code> replaces <code>planning</code> and <code>timing</code> in full. Empty vectors in <code>limits</code> inherit the sequence values. The stage search ends when either <code>planning.timeout</code> or the remaining sequence time expires.</td>
+<td>Inherits the sequence settings. An <code>ap.MotionOptions</code> override replaces <code>planning</code> and <code>timing</code> in full. Empty vectors in <code>limits</code> inherit the sequence values. The search time for this stage is limited to the smaller of <code>planning.timeout</code> and the remaining sequence time.</td>
 </tr>
 <tr>
 <td><code>stop_name=None</code></td>
-<td>A nonempty string with no leading or trailing whitespace. The stage ends a motion block at the target with zero velocity and acceleration. For a contact stage, the block ends at contact. Retreat and return belong to the next block.</td>
+<td>Specify a nonempty name with no leading or trailing whitespace to end a motion block at the target with zero velocity and acceleration. In a contact stage, the named stop occurs at contact. Any retreat and return motions belong to the next block.</td>
 </tr>
 </tbody></table>
 <h4 id="363-blend-radius" data-alternate="363-%E8%BF%87%E6%B8%A1%E5%8D%8A%E5%BE%84">3.6.3 Blend radius</h4>
-<p>For joint, pose, and line stages, the <code>blend_radius</code> keyword sets the blend radius at the endpoint in meters. Contact stages have separate radii for approach and retreat.</p>
+<p>For joint-space, pose, and linear stages, <code>blend_radius</code> sets the TCP blend radius (m) at the end of the stage. Contact stages have separate radii for approach and retreat.</p>
 <table>
 <thead>
 <tr>
@@ -1606,20 +1640,20 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </tr>
 <tr>
 <td><code>0.0</code></td>
-<td>Disables blending at this waypoint. The original goal tolerance applies, and the robot can still pass through at nonzero speed.</td>
+<td>Disables corner blending at this waypoint. The robot can still pass through at nonzero speed within the original goal tolerance.</td>
 </tr>
 <tr>
 <td>Positive value</td>
-<td>May exceed the sequence default. If both adjacent stages use <code>CONTINUOUS</code>, the planner searches for a blend inside a sphere centered on the target and preserves the path outside it. An explicit positive <code>blend_radius</code> and <code>stop_name</code> are mutually exclusive.</td>
+<td>The radius may exceed the sequence default. If both adjacent stages use <code>CONTINUOUS</code>, the planner searches for a blend within a sphere centered on the target. The path outside the sphere stays unchanged. An explicit positive <code>blend_radius</code> and <code>stop_name</code> are mutually exclusive.</td>
 </tr>
 <tr>
 <td>Stops, contact points, return points, and the end of the sequence</td>
-<td>The original targets remain fixed. With return enabled, the planner also preserves the joint positions at entry to the contact stage.</td>
+<td>The planner preserves these targets. With <code>return_to_start=True</code>, it also preserves the joint positions at the start of the contact stage.</td>
 </tr>
 </tbody></table>
-<p>The limits depend on the straight-line distance between the TCP endpoints of each segment. A blend at one end can use up to 90% of that distance. With blends at both ends, each can use up to 45%. The planner may reduce the radius. If no blend forms, <code>blended=False</code>.</p>
+<p>The radius limit depends on the straight-line distance between the start and end TCP positions of each segment. With a blend at one end, the limit is 90% of that distance. With blends at both ends, it is 45% at each end. The planner may reduce the radius further. If no blend is applied, <code>blended=False</code>.</p>
 <h4 id="364-contact-stage-parameters" data-alternate="364-%E6%8E%A5%E8%A7%A6%E9%98%B6%E6%AE%B5%E4%B8%93%E7%94%A8%E5%8F%82%E6%95%B0">3.6.4 Contact stage parameters</h4>
-<p>Pass these parameters by keyword. Offsets are XYZ vectors in meters in the local TCP frame at contact.</p>
+<p>Pass these parameters by keyword. Each offset is an XYZ vector (m) expressed in the TCP frame at the contact pose.</p>
 <p><strong>Approach, retreat, and return</strong></p>
 <table>
 <thead>
@@ -1634,7 +1668,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </tr>
 <tr>
 <td><code>approach_blend_radius=None</code></td>
-<td>Maximum blend radius at the transition from approach to the straight line into contact.</td>
+<td>Maximum blend radius at the approach point, where the TCP begins its straight-line motion to contact.</td>
 </tr>
 <tr>
 <td><code>retreat_offset=None</code></td>
@@ -1642,11 +1676,11 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </tr>
 <tr>
 <td><code>retreat_blend_radius=None</code></td>
-<td>Maximum blend radius from the retreat point into the return motion or next stage. Ignored if the retreat point ends the sequence.</td>
+<td>Maximum blend radius at the transition from retreat to the return motion or the next stage. Ignored if the sequence ends at the retreat point.</td>
 </tr>
 <tr>
 <td><code>return_to_start=False</code></td>
-<td>Set to <code>True</code> to return in joint space to the joint positions at stage entry.</td>
+<td>Set to <code>True</code> to plan a joint-space motion back to the configuration at the start of this stage.</td>
 </tr>
 </tbody></table>
 <p><strong>Attachment, release, and contact rules</strong></p>
@@ -1659,7 +1693,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </thead>
 <tbody><tr>
 <td><code>action=None</code></td>
-<td>Defaults to motion only. <code>&quot;attach&quot;</code> attaches a static object. <code>&quot;detach&quot;</code> releases an attached object. Also accepts <code>ap.ContactAction</code>.</td>
+<td>The default leaves the scene unchanged. Use <code>&quot;attach&quot;</code> to attach a stationary object to a link or <code>&quot;detach&quot;</code> to release it. Also accepts an <code>ap.ContactAction</code> value.</td>
 </tr>
 <tr>
 <td><code>object_id=None</code></td>
@@ -1667,14 +1701,14 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </tr>
 <tr>
 <td><code>attachment_link=None</code></td>
-<td>Defaults to <code>group.tip_link</code> for attachment. For release, it must match the current parent link.</td>
+<td>For attachment, the default is <code>group.tip_link</code>. For release, omit this argument or specify the object’s current parent link.</td>
 </tr>
 <tr>
 <td><code>contacts=()</code></td>
-<td>Temporary sequence of <code>ap.ContactRule</code> objects. These rules override existing rules for the same entity pairs during approach, contact, and retreat. The planner then restores the original rules and rechecks the current position.</td>
+<td>Temporary <code>ap.ContactRule</code> objects that override rules for the same entity pairs during approach, contact, and retreat. The planner then restores the original rules and rechecks the current configuration.</td>
 </tr>
 </tbody></table>
-<p>At contact, attachment and release update the predicted scene for subsequent planning. <code>robot.scene</code> remains unchanged. The application controls the gripper at the stop.</p>
+<p>At the contact point, the planner updates the predicted scene to reflect attachment or release. Subsequent planning uses this updated scene. <code>robot.scene</code> remains unchanged. The application controls the gripper at the named stop.</p>
 <h4 id="365-sequence-results" data-alternate="365-%E5%BA%8F%E5%88%97%E7%BB%93%E6%9E%9C">3.6.5 Sequence results</h4>
 <p><strong>Full sequence and motion blocks</strong></p>
 <table>
@@ -1698,17 +1732,17 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 <tr>
 <td></td>
 <td><code>blocks</code>, <code>stages</code></td>
-<td>Motion blocks separated by stops and stage results in input order</td>
+<td>Motion blocks separated by named stops, and stage results in input order</td>
 </tr>
 <tr>
 <td></td>
 <td><code>failed_stage</code>, <code>failed_phase</code>, <code>collision_pairs</code></td>
-<td>Index of the failed stage (starting at 0), name of the failed phase, and list of collision pairs</td>
+<td>Zero-based index of the failed stage, name of the failed phase, and list of colliding entity pairs</td>
 </tr>
 <tr>
 <td><code>ap.SequenceBlock</code></td>
 <td><code>trajectory</code>, <code>stop_name</code></td>
-<td>Standalone block trajectory and name of the stop at its end. The final block&#39;s stop name may be <code>None</code>.</td>
+<td>Standalone trajectory for the block and the name of its final stop. The last block may have <code>stop_name=None</code>.</td>
 </tr>
 <tr>
 <td></td>
@@ -1728,12 +1762,12 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 <tbody><tr>
 <td><code>ap.StageResult</code></td>
 <td><code>method</code>, <code>stop_name</code>, <code>stop_time</code></td>
-<td>Planning method, stop name, and stop time. Both stop fields are <code>None</code> for an unnamed stop.</td>
+<td>Planning method, stop name, and stop time. Both stop fields are <code>None</code> if the stage has no named stop.</td>
 </tr>
 <tr>
 <td></td>
 <td><code>candidate_index</code>, <code>action</code>, <code>object_id</code></td>
-<td>Contact candidate index (starting at 0), contact action, and object ID</td>
+<td>Zero-based index of the selected contact pose, contact action, and object ID</td>
 </tr>
 <tr>
 <td></td>
@@ -1748,10 +1782,10 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 <tr>
 <td>Stages and phases</td>
 <td><code>blended</code>, <code>blend_radius</code>, <code>position_error</code></td>
-<td>Whether a blend formed, the radius limit used, and the TCP deviation at the waypoint (m). A contact stage reports the values from its final phase.</td>
+<td>Whether blending occurred, the radius limit used (m), and the TCP position error at the waypoint (m). A contact stage reports values from its final phase.</td>
 </tr>
 </tbody></table>
-<p><code>start_time</code>, <code>end_time</code>, and <code>stop_time</code> are in seconds from the start of the full trajectory. Each standalone block trajectory starts at time zero.</p>
+<p><code>start_time</code>, <code>end_time</code>, and <code>stop_time</code> are measured in seconds from the start of the full trajectory. Each block’s standalone trajectory starts at time zero.</p>
 <h3 id="37-trajectories-and-time-parameterization" data-alternate="37-%E8%BD%A8%E8%BF%B9%E4%B8%8E%E6%97%B6%E9%97%B4%E5%8F%82%E6%95%B0%E5%8C%96">3.7 Trajectories and time parameterization</h3>
 <h4 id="371-trajectory-queries" data-alternate="371-%E8%BD%A8%E8%BF%B9%E6%9F%A5%E8%AF%A2">3.7.1 Trajectory queries</h4>
 <table>
@@ -1767,26 +1801,26 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </tr>
 <tr>
 <td><code>waypoints</code>, <code>waypoint_times</code></td>
-<td>Joint waypoint matrix of shape <code>(N, dof)</code> and list of waypoint times</td>
+<td>Joint-space waypoints of shape <code>(N, dof)</code> and corresponding times (s)</td>
 </tr>
 <tr>
 <td><code>evaluate(time)</code></td>
-<td>An <code>ap.TrajectoryState</code> with <code>time</code>, <code>position</code>, <code>velocity</code>, <code>acceleration</code>, and <code>jerk</code>. Finite times outside <code>[0, duration]</code> clamp to the nearest endpoint.</td>
+<td>An <code>ap.TrajectoryState</code> with <code>time</code>, <code>position</code>, <code>velocity</code>, <code>acceleration</code>, and <code>jerk</code>. Finite query times outside <code>[0, duration]</code> are clamped to the nearest endpoint.</td>
 </tr>
 <tr>
 <td><code>sample(period, max_samples=100000)</code></td>
-<td>An <code>ap.TrajectorySamples</code> object. The period must be positive (s). Samples include the exact endpoint, so the last interval may be shorter than the period.</td>
+<td>An <code>ap.TrajectorySamples</code> object. Specify a positive sampling period in seconds. The samples include the exact endpoint, so the final interval may be shorter than <code>period</code>.</td>
 </tr>
 <tr>
 <td><code>velocity_bounds()</code>, <code>acceleration_bounds()</code>, <code>jerk_bounds()</code></td>
-<td>Per-joint upper bounds on velocity, acceleration, and jerk over the entire trajectory</td>
+<td>Upper bounds on the absolute velocity, acceleration, and jerk of each joint over the entire trajectory</td>
 </tr>
 <tr>
 <td><code>reversed()</code></td>
-<td>A reversed <code>ap.Trajectory</code></td>
+<td>A time-reversed <code>ap.Trajectory</code></td>
 </tr>
 </tbody></table>
-<p><code>ap.TrajectorySamples.time</code> has shape <code>(N,)</code>. The arrays <code>positions</code>, <code>velocities</code>, <code>accelerations</code>, and <code>jerks</code> each have shape <code>(N, dof)</code>. Rows correspond to sample times and columns follow <code>joint_names</code> order.</p>
+<p><code>ap.TrajectorySamples.time</code> has shape <code>(N,)</code>. The arrays <code>positions</code>, <code>velocities</code>, <code>accelerations</code>, and <code>jerks</code> each have shape <code>(N, dof)</code>. Rows correspond to sample times. For planned trajectories, columns follow the order in the result’s <code>joint_names</code>.</p>
 <h4 id="372-standalone-time-parameterization" data-alternate="372-%E7%8B%AC%E7%AB%8B%E6%97%B6%E9%97%B4%E5%8F%82%E6%95%B0%E5%8C%96">3.7.2 Standalone time parameterization</h4>
 <table>
 <thead>
@@ -1797,14 +1831,14 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </thead>
 <tbody><tr>
 <td><code>ap.parameterize(path, positions, limits)</code></td>
-<td>Assign times to a joint path of shape <code>(N, dof)</code>.</td>
+<td>Assigns times to the waypoints of a joint-space path of shape <code>(N, dof)</code>.</td>
 </tr>
 <tr>
 <td><code>ap.transition(start, goal, positions, limits)</code></td>
-<td>Generate a transition trajectory between two <code>ap.BoundaryState(position, velocity, acceleration)</code> objects.</td>
+<td>Generates a trajectory connecting two <code>ap.BoundaryState(position, velocity, acceleration)</code> objects.</td>
 </tr>
 </tbody></table>
-<p>Pass <code>ap.PositionLimits</code> as <code>positions</code> and <code>ap.DynamicLimits</code> as <code>limits</code>. Both functions also accept <code>options=ap.TimingOptions()</code>, <code>timeout=1.0</code> (s), and <code>cancel=None</code> and return an <code>ap.TimingResult</code>. On success, read <code>trajectory</code> and check the whole-robot path separately with <code>robot.collision.check_motion</code>.</p>
+<p>Pass joint position limits (<code>ap.PositionLimits</code>) as <code>positions</code> and dynamic limits (<code>ap.DynamicLimits</code>) as <code>limits</code>. Both functions also accept <code>options=ap.TimingOptions()</code>, <code>timeout=1.0</code> (s), and <code>cancel=None</code>. Each returns an <code>ap.TimingResult</code>. On success, read <code>trajectory</code> and check the corresponding whole-robot path separately with <code>robot.collision.check_motion</code>.</p>
 <h4 id="373-time-parameterization-options" data-alternate="373-%E6%97%B6%E9%97%B4%E5%8F%82%E6%95%B0%E5%8C%96%E9%80%89%E9%A1%B9">3.7.3 Time parameterization options</h4>
 <table>
 <thead>
@@ -1817,12 +1851,12 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 <tbody><tr>
 <td><code>mode</code></td>
 <td><code>ap.TimingMode.CONTINUOUS</code></td>
-<td>Pass through waypoints continuously. <code>STOPS</code> brings the robot to rest at each waypoint. Single-stage <code>plan_line</code> always uses continuous mode.</td>
+<td><code>CONTINUOUS</code> allows motion through intermediate waypoints. <code>STOPS</code> brings the robot to rest at each waypoint. Single-stage <code>plan_line</code> always uses <code>CONTINUOUS</code>.</td>
 </tr>
 <tr>
 <td><code>max_deviation</code></td>
 <td>0.01</td>
-<td>Allowed joint-space deviation from the path during continuous motion</td>
+<td>Maximum deviation from the joint-space path in <code>CONTINUOUS</code> mode</td>
 </tr>
 <tr>
 <td><code>optimize</code>, <code>optimization_passes</code></td>
@@ -1837,7 +1871,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </tbody></table>
 <h3 id="38-asynchronous-planning-and-cancellation" data-alternate="38-%E5%BC%82%E6%AD%A5%E8%A7%84%E5%88%92%E4%B8%8E%E5%8F%96%E6%B6%88">3.8 Asynchronous planning and cancellation</h3>
 <h4 id="381-task-queue" data-alternate="381-%E4%BB%BB%E5%8A%A1%E9%98%9F%E5%88%97">3.8.1 Task queue</h4>
-<p>For <code>ap.SequenceQueue(planner, workers=1, max_pending=8, max_results=64)</code>, set <code>planner</code> to <code>group.native</code>. The queue uses the planning group&#39;s default TCP and the scene at submission time. <code>workers</code> sets concurrency (1–8). The last two arguments limit pending tasks and retained results, respectively.</p>
+<p>Pass <code>group.native</code> as <code>planner</code> to <code>ap.SequenceQueue(planner, workers=1, max_pending=8, max_results=64)</code>. Each request uses the planning group’s default TCP and a snapshot of the scene at submission time. <code>workers</code> sets the number of worker threads (1–8). <code>max_pending</code> limits the number of queued tasks and <code>max_results</code> limits the number of retained results.</p>
 <table>
 <thead>
 <tr>
@@ -1847,27 +1881,27 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </thead>
 <tbody><tr>
 <td><code>submit(start, stages, options=ap.SequenceOptions(), stream=&quot;&quot;, supersede=False)</code></td>
-<td>Submit a whole-robot state vector and a sequence of stages. Returns an integer ID. <code>supersede=True</code> replaces older requests with the same nonempty stream name.</td>
+<td>Submits a whole-robot state vector and a sequence of stages. Returns an integer request ID. Set <code>supersede=True</code> to replace earlier requests with the same nonempty stream name.</td>
 </tr>
 <tr>
 <td><code>poll(request_id)</code></td>
-<td>Return the result immediately, or <code>None</code> if the task is unfinished.</td>
+<td>Returns the completion record immediately, or <code>None</code> if the task is unfinished.</td>
 </tr>
 <tr>
 <td><code>wait(request_id, timeout)</code></td>
-<td>Wait up to <code>timeout</code> seconds. On timeout, return <code>None</code> and let the task continue.</td>
+<td>Waits up to <code>timeout</code> seconds for the completion record. If the wait times out, it returns <code>None</code> and the task continues.</td>
 </tr>
 <tr>
 <td><code>cancel(request_id)</code></td>
-<td>Request cancellation of a queued or running task. Returns whether the request was accepted (<code>bool</code>).</td>
+<td>Requests cancellation of a queued or running task. Returns <code>True</code> if the queue accepted the cancellation request.</td>
 </tr>
 <tr>
 <td><code>close()</code></td>
-<td>Cancel unfinished tasks and close the queue. Called automatically on exiting a <code>with</code> block.</td>
+<td>Cancels unfinished tasks and closes the queue. Exiting a <code>with</code> block calls <code>close()</code> automatically.</td>
 </tr>
 </tbody></table>
 <h4 id="382-task-status-and-results" data-alternate="382-%E4%BB%BB%E5%8A%A1%E7%8A%B6%E6%80%81%E4%B8%8E%E7%BB%93%E6%9E%9C">3.8.2 Task status and results</h4>
-<p>The task timeout includes time in the queue. A call to <code>poll</code> or <code>wait</code> can retrieve each <code>ap.SequenceCompletion</code> only once. When the result buffer exceeds capacity, the queue discards the earliest completed record.</p>
+<p>The planning timeout includes time spent in the queue. Each <code>ap.SequenceCompletion</code> can be retrieved only once, using either <code>poll</code> or <code>wait</code>. When the result buffer is full, the queue discards the oldest record to make room for the next one.</p>
 <table>
 <thead>
 <tr>
@@ -1881,11 +1915,11 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </tr>
 <tr>
 <td><code>status</code></td>
-<td>An <code>ap.CompletionStatus</code> value of <code>COMPLETED</code>, <code>CANCELLED</code>, <code>SUPERSEDED</code>, <code>EXPIRED</code>, <code>STALE</code> (the scene changed), <code>ERROR</code>, or <code>CLOSED</code></td>
+<td>One of the <code>ap.CompletionStatus</code> values <code>COMPLETED</code>, <code>CANCELLED</code>, <code>SUPERSEDED</code>, <code>EXPIRED</code>, <code>STALE</code> (the scene changed), <code>ERROR</code>, or <code>CLOSED</code></td>
 </tr>
 <tr>
 <td><code>result</code>, <code>error</code></td>
-<td>Only <code>COMPLETED</code> provides an <code>ap.SequenceResult</code>. All other statuses have <code>result=None</code>. For <code>ERROR</code>, read <code>error</code>.</td>
+<td>For <code>COMPLETED</code>, <code>result</code> contains an <code>ap.SequenceResult</code>, even if planning failed. For all other statuses, <code>result</code> is <code>None</code>. For <code>ERROR</code>, <code>error</code> contains the diagnostic message.</td>
 </tr>
 <tr>
 <td><code>publishable</code></td>
@@ -1893,7 +1927,7 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </tr>
 </tbody></table>
 <h4 id="383-canceling-a-synchronous-request" data-alternate="383-%E5%8F%96%E6%B6%88%E5%90%8C%E6%AD%A5%E8%AF%B7%E6%B1%82">3.8.3 Canceling a synchronous request</h4>
-<p>Create a new <code>token = ap.Cancellation()</code> for each request and pass it as <code>cancel</code> to planning, whole-robot path checking, or time parameterization. Call <code>token.cancel()</code> from another thread to request cancellation. <code>token.cancelled</code> reports the cancellation state.</p>
+<p>Create a token with <code>token = ap.Cancellation()</code> for each request. Pass <code>cancel=token</code> when planning, checking a whole-robot path, or parameterizing a trajectory. Call <code>token.cancel()</code> from another thread to request cancellation. <code>token.cancelled</code> indicates whether cancellation has been requested.</p>
 <h3 id="39-command-line-and-configuration-migration" data-alternate="39-%E5%91%BD%E4%BB%A4%E8%A1%8C%E4%B8%8E%E9%85%8D%E7%BD%AE%E8%BF%81%E7%A7%BB">3.9 Command line and configuration migration</h3>
 <h4 id="391-common-commands" data-alternate="391-%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4">3.9.1 Common commands</h4>
 <table>
@@ -1941,12 +1975,12 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 <tr>
 <td><code>--samples</code></td>
 <td align="right">20000</td>
-<td>Sample count for self-collision checks</td>
+<td>Number of configurations sampled for self-collision checks</td>
 </tr>
 <tr>
 <td><code>--validation-samples</code></td>
 <td align="right">2000</td>
-<td>Independent validation sample count</td>
+<td>Number of independent samples used for validation</td>
 </tr>
 <tr>
 <td><code>--seed</code></td>
@@ -1971,12 +2005,12 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 <tbody><tr>
 <td><code>--host</code></td>
 <td><code>0.0.0.0</code></td>
-<td>Listening address. Use <code>127.0.0.1</code> for local access.</td>
+<td>Listening address. Use <code>127.0.0.1</code> to restrict access to the local machine.</td>
 </tr>
 <tr>
 <td><code>--port</code></td>
 <td><code>8080</code></td>
-<td>If the port is busy, the Viewer tries subsequent ports and prints the actual address in the terminal.</td>
+<td>If the port is in use, the Viewer tries successive ports and prints the resulting URL in the terminal.</td>
 </tr>
 <tr>
 <td><code>--group</code></td>
@@ -1985,15 +2019,15 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </tr>
 <tr>
 <td><code>--state GROUP/STATE</code></td>
-<td>Apply each group&#39;s <code>home</code> state</td>
-<td>Apply named states afterward in the order supplied. You can repeat this option.</td>
+<td>Each group’s <code>home</code> state, if defined</td>
+<td>The Viewer applies the <code>home</code> states first, then any <code>--state</code> arguments in the order given.</td>
 </tr>
 </tbody></table>
 <pre><code class="language-bash">armplan viewer your_robot_config --group arm --state arm/home
 </code></pre>
-<p>The default local address is <code>http://localhost:8080</code>. On the local network, use the host&#39;s IP address and the port shown in the terminal. Press <code>Ctrl+C</code> to stop the Viewer.</p>
+<p>The default local URL is <code>http://localhost:8080</code>. On the local network, use the host’s IP address and the port shown in the terminal. Press <code>Ctrl+C</code> to stop the Viewer.</p>
 <h4 id="394-model-directories-and-asset-resolution" data-alternate="394-%E6%A8%A1%E5%9E%8B%E7%9B%AE%E5%BD%95%E4%B8%8E%E8%B5%84%E6%BA%90%E8%A7%A3%E6%9E%90">3.9.4 Model directories and asset resolution</h4>
-<p>The <code>planning.yaml</code> file generated during initialization stores the absolute URDF path in <code>description</code>. Relative paths resolve from the directory containing the configuration file.</p>
+<p>Initialization stores the absolute path to the URDF in the <code>description</code> field of <code>planning.yaml</code>. If you specify a relative path in <code>description</code>, ArmPlan resolves it relative to the directory containing <code>planning.yaml</code>.</p>
 <table>
 <thead>
 <tr>
@@ -2007,14 +2041,14 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </tr>
 <tr>
 <td><code>package://parts/meshes/link.stl</code></td>
-<td>Check <code>packages.parts</code> first, then search parent directories for a matching directory name or a package that declares that name in <code>package.xml</code>.</td>
+<td>ArmPlan checks <code>packages.parts</code> first, then searches parent directories for a directory named <code>parts</code> or a package declaring that name in <code>package.xml</code>.</td>
 </tr>
 <tr>
 <td>Absolute path or <code>file:///</code></td>
 <td>Read the specified file directly.</td>
 </tr>
 </tbody></table>
-<p><code>revolute</code> joints use rad, <code>prismatic</code> joints use m, and <code>continuous</code> joints stay at zero. A <code>mimic</code> joint follows its driving joint and participates in forward kinematics and collision detection. Movable <code>mimic</code> joints must be outside the planning chain.</p>
+<p>ArmPlan expresses <code>revolute</code> joint positions in radians and <code>prismatic</code> joint positions in meters. It treats URDF <code>continuous</code> joints as fixed at zero. A <code>mimic</code> joint follows its driving joint and participates in forward kinematics and collision detection. Movable <code>mimic</code> joints must lie outside the planning group’s kinematic chain.</p>
 <h4 id="395-validation-and-export" data-alternate="395-%E6%A0%A1%E9%AA%8C%E4%B8%8E%E5%AF%BC%E5%87%BA">3.9.5 Validation and export</h4>
 <table>
 <thead>
@@ -2024,8 +2058,8 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </tr>
 </thead>
 <tbody><tr>
-<td>Edit planning groups, TCPs, poses, dynamic limits, or exclusion rules</td>
-<td>Click Reload in the Viewer or call <code>ap.load_robot</code> again in Python.</td>
+<td>Edit planning groups, TCP offsets, named poses, dynamic limits, or collision exclusions</td>
+<td>Reload the configuration in the Viewer or call <code>ap.load_robot</code> again in Python.</td>
 </tr>
 <tr>
 <td>Change the URDF, position limits, or model assets</td>
@@ -2033,18 +2067,18 @@ with ap.SequenceQueue(group.native, workers=1) as queue:
 </tr>
 <tr>
 <td>The destination machine already has the same model</td>
-<td>Copy the configuration directory, update <code>description</code> and <code>packages</code>, then run <code>validate</code>.</td>
+<td>Copy the configuration directory, update <code>description</code> and <code>packages</code>, then run <code>armplan setup validate</code>.</td>
 </tr>
 <tr>
 <td>The destination machine needs the model and assets</td>
-<td>Package them with <code>export</code> and copy the exported directory.</td>
+<td>Run <code>armplan setup export</code> and copy the exported directory.</td>
 </tr>
 </tbody></table>
 <pre><code class="language-bash">armplan setup export your_robot_config/planning.yaml --out robot_release
 armplan setup validate robot_release/planning.yaml
 armplan viewer robot_release
 </code></pre>
-<p>Import the module with <code>from armplan import setup</code>. Both <code>setup.initialize(description, output)</code> and <code>setup.export_config(source, output)</code> return the path to <code>planning.yaml</code>. <code>setup.read_config(path, verify=False)</code> returns the configuration, URDF root node, and collision cache. Use <code>verify=True</code> to verify asset contents.</p>
+<p>Import the setup module with <code>from armplan import setup</code>. Both <code>setup.initialize(description, output)</code> and <code>setup.export_config(source, output)</code> return the path to <code>planning.yaml</code>. <code>setup.read_config(path, *, verify=False)</code> returns the configuration, the root XML element of the URDF, and the collision cache. Set <code>verify=True</code> to check the contents of the model assets.</p>
 </article>
 </main>
 <footer class="wrap"><strong>ArmPlan</strong><div><a href="#top">Back to top</a><a href="en.html">Home</a></div></footer>

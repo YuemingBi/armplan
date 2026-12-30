@@ -43,6 +43,29 @@ article h3{font-size:1.43rem;margin-top:38px}
 article h4{font-size:1.15rem;margin:27px 0 12px}
 article p{margin:13px 0;overflow-wrap:anywhere}
 article img{max-width:100%;height:auto;display:block;margin:20px auto;border-radius:8px}
+article figure{margin:20px 0;text-align:center;font-size:.94rem;line-height:1.5}
+/* Both 1200px-wide illustrations have a 66px title strip. Use a responsive caption in its place. */
+.robot-diagram{overflow:hidden;border-radius:8px;background:var(--dark);color:white}
+.robot-diagram figcaption{display:flex;align-items:center;justify-content:center;padding:1.6% 0 1%;font-size:clamp(.8rem,2.2cqi,1.15rem);font-weight:600;text-wrap:balance}
+.robot-diagram span{flex:1;padding-inline:4px}
+.robot-diagram div{overflow:hidden}
+.robot-diagram img{margin:-5.5% 0 0;border-radius:0}
+.frame-chain div{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.frame-chain strong,.transfer strong{display:block;background:#203f54;color:white;padding:9px 6px;border-radius:6px}
+.frame-chain strong{flex:1}
+.frame-chain strong:nth-of-type(even),.transfer div:nth-child(2) strong{background:var(--accent)}
+.frame-chain div code::after{content:" →"}
+.transfer{display:grid;grid-template-columns:1fr .85fr 1fr;gap:10px}
+.transfer div{background:var(--fog);border-radius:6px}
+.transfer div:nth-child(2){background:#dff4ed;color:#076a61}
+.transfer p{margin:12px}
+.transfer code:first-child{display:block;font-weight:600;margin-bottom:4px}
+@container (max-width:670px){
+ .frame-chain div{flex-direction:column;gap:4px}
+ .frame-chain strong{width:100%}
+ .frame-chain div code::after{content:" ↓"}
+ .transfer{grid-template-columns:1fr}
+}
 article pre{padding:17px 18px;background:#f1f6f6;overflow:auto;font:.91rem/1.75 var(--mono);border-radius:7px;tab-size:4}
 article :not(pre)>code{font:.92em var(--mono);background:#edf5f4;color:#095d55;border-radius:3px;padding:1px 4px;overflow-wrap:anywhere}
 article table{display:block;border-collapse:collapse;width:100%;overflow:auto;margin:18px 0;text-align:left;white-space:normal;line-height:1.68;font-size:.95rem}
