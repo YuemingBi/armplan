@@ -20,11 +20,11 @@
 <meta property="og:image:alt" content="ArmPlan 正运动学与逆运动学演示">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","url":"https://yuemingbi.github.io/armplan/manual.html","name":"ArmPlan 使用手册与 Python API 参考","inLanguage":"zh-CN","description":"从安装 ArmPlan、导入 URDF 和配置规划组开始，通过 Python 示例学习机械臂正逆运动学、碰撞检测、单段与多段运动规划和轨迹采样，查阅 API 参数与返回值。","keywords":"ArmPlan 使用手册, ArmPlan Python API, 机械臂运动规划教程, URDF, 规划组, 正逆运动学, 碰撞检测, 多段运动规划, 轨迹采样","isPartOf":{"@type":"WebSite","@id":"https://yuemingbi.github.io/armplan/#website","name":"ArmPlan","url":"https://yuemingbi.github.io/armplan/"},"headline":"ArmPlan 使用手册与 Python API 参考","about":{"@type":"SoftwareApplication","@id":"https://yuemingbi.github.io/armplan/#software","name":"ArmPlan","url":"https://yuemingbi.github.io/armplan/","sameAs":"https://pypi.org/project/armplan/","applicationCategory":"DeveloperApplication","operatingSystem":"Linux","softwareRequirements":"Python"}}</script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="site.css?c=b124448d">
-<link rel="stylesheet" href="manual.css?c=bb13de95">
+<link rel="stylesheet" href="site.css?c=566de7a3">
+<link rel="stylesheet" href="manual.css?c=8fb34925">
 <noscript><style>canvas[data-src]{display:none}</style></noscript>
-<script defer src="media.js?c=c01bd61f"></script>
-<script defer src="manual.js?c=b3ae4828"></script>
+<script defer src="media.js?c=4c753393"></script>
+<script defer src="manual.js?c=d7440208"></script>
 </head>
 <body id="top">
 <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0"><defs>
@@ -111,14 +111,14 @@
 <li>确认蓝色运动链有 <strong>6 个自由度</strong>，点击“保存并应用配置”，切换到“规划”页。</li>
 </ol>
 <p>连续创建多个组时，用“添加规划组”暂存当前组，最后一次性保存。</p>
-<p><canvas data-src="assets/create_group.mp4" data-cover="assets/create_group.webp" width="1152" height="648" role="img" aria-label="在 UR5e 空配置中填写组名、选择基座和末端、核对自由度并保存"></canvas><noscript><img loading="lazy" width="1152" height="648" src="assets/create_group.gif" alt="在 UR5e 空配置中填写组名、选择基座和末端、核对自由度并保存"></noscript></p>
+<p><canvas data-src="assets/create_group.mp4" data-cover="assets/create_group.webp" data-lite="assets/create_group-lite.mp4" width="1152" height="648" role="img" aria-label="在 UR5e 空配置中填写组名、选择基座和末端、核对自由度并保存"></canvas><noscript><img loading="lazy" width="1152" height="648" src="assets/create_group.gif" alt="在 UR5e 空配置中填写组名、选择基座和末端、核对自由度并保存"></noscript></p>
 <h4 id="133-规划与播放" data-alternate="133-plan-and-play-a-trajectory">1.3.3 规划与播放</h4>
 <ol>
 <li>将“规划组”设为 <code>arm</code>，“规划方法”设为“关节”。</li>
 <li>拖动目标关节滑块或输入关节角，观察青色虚影显示的目标姿态。</li>
 <li>点击“规划”预览轨迹，再点击“播放”。拖动时间轴查看各时刻的关节状态。</li>
 </ol>
-<p><canvas data-src="assets/quickstart.mp4" data-cover="assets/quickstart.webp" width="1152" height="648" role="img" aria-label="选择关节规划，调整目标关节，预览轨迹并播放"></canvas><noscript><img loading="lazy" width="1152" height="648" src="assets/quickstart.gif" alt="选择关节规划，调整目标关节，预览轨迹并播放"></noscript></p>
+<p><canvas data-src="assets/quickstart.mp4" data-cover="assets/quickstart.webp" data-lite="assets/quickstart-lite.mp4" width="1152" height="648" role="img" aria-label="选择关节规划，调整目标关节，预览轨迹并播放"></canvas><noscript><img loading="lazy" width="1152" height="648" src="assets/quickstart.gif" alt="选择关节规划，调整目标关节，预览轨迹并播放"></noscript></p>
 <p>Viewer 从实体模型的当前姿态开始规划。起点碰撞时，在“配置 → 规划组 → 命名姿态”中调整关节，记录无碰撞的 <code>home</code> 并保存配置。</p>
 <h3 id="14-python-关节规划" data-alternate="14-joint-planning-in-python">1.4 Python 关节规划</h3>
 <p>在 <code>your_robot_config/</code> 的上一级目录运行。从各关节的限位中点出发，让第一个规划组的末关节移动全行程的 1%。</p>
@@ -180,7 +180,7 @@ else:
 <p><code>tcp_offset</code> 定义工具中心点（TCP）相对 Tip 的位姿，顺序为 <code>[x, y, z, roll, pitch, yaw]</code>，单位为 m 和 rad。默认 TCP 与 Tip 重合。</p>
 <p><img loading="lazy" width="1200" height="600" src="assets/configuration.png" alt="从基座经末端连杆到 TCP 的变换"></p>
 <p>在 Viewer 的“TCP 偏移”中将 Z 设为 <code>0.10</code>，其余五项设为零。TCP 沿 Tip 的蓝色轴移动 100 mm，Tip 保持原位。保存后，正逆运动学、雅可比矩阵和笛卡尔规划共用该偏移。</p>
-<p><canvas data-src="assets/tcp_offset.mp4" data-cover="assets/tcp_offset.webp" width="1152" height="648" role="img" aria-label="在 Viewer 中输入局部 Z 偏移，观察 TCP 与 Tip 分离并保存"></canvas><noscript><img loading="lazy" width="1152" height="648" src="assets/tcp_offset.gif" alt="在 Viewer 中输入局部 Z 偏移，观察 TCP 与 Tip 分离并保存"></noscript></p>
+<p><canvas data-src="assets/tcp_offset.mp4" data-cover="assets/tcp_offset.webp" data-lite="assets/tcp_offset-lite.mp4" width="1152" height="648" role="img" aria-label="在 Viewer 中输入局部 Z 偏移，观察 TCP 与 Tip 分离并保存"></canvas><noscript><img loading="lazy" width="1152" height="648" src="assets/tcp_offset.gif" alt="在 Viewer 中输入局部 Z 偏移，观察 TCP 与 Tip 分离并保存"></noscript></p>
 <h4 id="212-命名姿态与运动上限" data-alternate="212-named-poses-and-motion-limits">2.1.2 命名姿态与运动上限</h4>
 <ul>
 <li><strong>命名姿态</strong>　调整关节并填写名称，点击“记录当前姿态”并保存。Viewer 启动时从中性姿态出发，按配置顺序应用各组的 <code>home</code>，最后应用 <code>--state</code> 指定的姿态。</li>
@@ -569,7 +569,7 @@ for block in result.blocks:
 <p>第一段停在 <code>inspect</code>，第二段回到起点。<code>result.trajectory</code> 保存完整轨迹。Viewer 的“轨迹 → 播放范围”可切换整条轨迹和单个运动段。</p>
 <h4 id="262-连续通过转角" data-alternate="262-blend-through-a-corner">2.6.2 连续通过转角</h4>
 <p>从 A 经 B 到 C 时，在<strong>到达 B 的阶段</strong>设置 <code>blend_radius</code>。半径限定 TCP 可以偏离 B 点的范围，单位为 m。</p>
-<p><canvas data-src="assets/blend.mp4" data-cover="assets/blend.webp" width="1200" height="600" role="img" aria-label="两个直线阶段在 0、50、90 mm 过渡半径下的 TCP 路径和速度"></canvas><noscript><img loading="lazy" width="1200" height="600" src="assets/blend.gif" alt="两个直线阶段在 0、50、90 mm 过渡半径下的 TCP 路径和速度"></noscript></p>
+<p><canvas data-src="assets/blend.mp4" data-cover="assets/blend.webp" data-lite="assets/blend-lite.mp4" width="1200" height="600" role="img" aria-label="两个直线阶段在 0、50、90 mm 过渡半径下的 TCP 路径和速度"></canvas><noscript><img loading="lazy" width="1200" height="600" src="assets/blend.gif" alt="两个直线阶段在 0、50、90 mm 过渡半径下的 TCP 路径和速度"></noscript></p>
 <p>沿组基座的 +X、+Y 方向各移动 100 mm，比较 0、50、90 mm 三档过渡半径。</p>
 <pre><code class="language-python">import armplan as ap
 
@@ -671,7 +671,7 @@ else:
 <h3 id="28-轨迹采样与衔接" data-alternate="28-trajectory-sampling-and-transitions">2.8 轨迹采样与衔接</h3>
 <h4 id="281-单点查询与定频采样" data-alternate="281-evaluate-a-single-instant-and-sample-at-a-fixed-rate">2.8.1 单点查询与定频采样</h4>
 <p>拖动 Viewer 时间轴，曲线上的竖线标出对应时刻的关节位置、速度、加速度和加加速度。</p>
-<p><canvas data-src="assets/trajectory.mp4" data-cover="assets/trajectory.webp" width="1200" height="600" role="img" aria-label="轨迹回放同步显示关节位置、速度、加速度和加加速度"></canvas><noscript><img loading="lazy" width="1200" height="600" src="assets/trajectory.gif" alt="轨迹回放同步显示关节位置、速度、加速度和加加速度"></noscript></p>
+<p><canvas data-src="assets/trajectory.mp4" data-cover="assets/trajectory.webp" data-lite="assets/trajectory-lite.mp4" width="1200" height="600" role="img" aria-label="轨迹回放同步显示关节位置、速度、加速度和加加速度"></canvas><noscript><img loading="lazy" width="1200" height="600" src="assets/trajectory.gif" alt="轨迹回放同步显示关节位置、速度、加速度和加加速度"></noscript></p>
 <p>沿用第 2.5.1 节的直线运动，先读取轨迹中点，再按 100 Hz 采样。</p>
 <pre><code class="language-python">import armplan as ap
 

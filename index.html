@@ -31,7 +31,8 @@ button:hover,a:hover{color:var(--accent)}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #3a8dd0;outline-offset:4px}
 button,.brand,footer,footer>div{display:flex;align-items:center}
 [hidden]{display:none!important}
-canvas[data-src],img[src$=".gif"]{pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+canvas[data-src],img[src$=".gif"],img[src$=".webp"]{pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+canvas[data-lite],img[src$=".webp"]{aspect-ratio:var(--source-ratio,auto)}
 .icon{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
 .wrap{width:min(90%,1110px);margin-inline:auto}
@@ -433,14 +434,14 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
 </div>
 <div class="demos">
   <figure id="blend">
-    <canvas data-src="assets/blend.mp4" data-cover="assets/blend.webp" width="1200" height="600" role="img" aria-label="过渡半径为 0、50 和 90 mm 时，轨迹与目标点 B 的偏差分别为 0.1、14.2 和 36.8 mm。蓝色曲线表示 TCP 速度。"></canvas><noscript><img src="assets/blend.gif" width="1200" height="600" loading="lazy" decoding="async" alt="过渡半径为 0、50 和 90 mm 时，轨迹与目标点 B 的偏差分别为 0.1、14.2 和 36.8 mm。蓝色曲线表示 TCP 速度。"></noscript>
+    <canvas data-src="assets/blend.mp4" data-cover="assets/blend.webp" data-lite="assets/blend-lite.mp4" width="1200" height="600" role="img" aria-label="过渡半径为 0、50 和 90 mm 时，轨迹与目标点 B 的偏差分别为 0.1、14.2 和 36.8 mm。蓝色曲线表示 TCP 速度。"></canvas><noscript><img src="assets/blend.gif" width="1200" height="600" loading="lazy" decoding="async" alt="过渡半径为 0、50 和 90 mm 时，轨迹与目标点 B 的偏差分别为 0.1、14.2 和 36.8 mm。蓝色曲线表示 TCP 速度。"></noscript>
     <figcaption>
       <h3>过渡半径对轨迹的影响</h3>
       <p>过渡半径为 0、50、90&nbsp;mm 时，B&nbsp;点偏差分别约为 0.1、14.2、36.8&nbsp;mm，蓝线表示 TCP&nbsp;速度。</p>
     </figcaption>
   </figure>
   <figure id="trajectory-sampling">
-    <canvas data-src="assets/trajectory.mp4" data-cover="assets/trajectory.webp" width="1200" height="600" role="img" aria-label="曲线与机械臂的直线运动同步，依次表示第 1 个关节的位置、速度、加速度和加加速度。"></canvas><noscript><img src="assets/trajectory.gif" width="1200" height="600" loading="lazy" decoding="async" alt="曲线与机械臂的直线运动同步，依次表示第 1 个关节的位置、速度、加速度和加加速度。"></noscript>
+    <canvas data-src="assets/trajectory.mp4" data-cover="assets/trajectory.webp" data-lite="assets/trajectory-lite.mp4" width="1200" height="600" role="img" aria-label="曲线与机械臂的直线运动同步，依次表示第 1 个关节的位置、速度、加速度和加加速度。"></canvas><noscript><img src="assets/trajectory.gif" width="1200" height="600" loading="lazy" decoding="async" alt="曲线与机械臂的直线运动同步，依次表示第 1 个关节的位置、速度、加速度和加加速度。"></noscript>
     <figcaption>
       <h3>关节轨迹采样</h3>
       <p>曲线自上而下依次为关节&nbsp;1&nbsp;的位置、速度、加速度和加加速度。</p>
@@ -472,21 +473,21 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
       <h3 data-stage="02">规划组配置</h3>
       <p>UR5e 规划组包含从 base_link 到 wrist_3_link 的六个活动关节。</p>
     </figcaption>
-    <canvas data-src="assets/create_group.mp4" data-cover="assets/create_group.webp" width="1152" height="648" role="img" aria-label="在 Viewer 中填写规划组名称、选择基座和末端连杆并保存配置。"></canvas><noscript><img src="assets/create_group.gif" width="1152" height="648" loading="lazy" decoding="async" alt="在 Viewer 中填写规划组名称、选择基座和末端连杆并保存配置。"></noscript>
+    <canvas data-src="assets/create_group.mp4" data-cover="assets/create_group.webp" data-lite="assets/create_group-lite.mp4" width="1152" height="648" role="img" aria-label="在 Viewer 中填写规划组名称、选择基座和末端连杆并保存配置。"></canvas><noscript><img src="assets/create_group.gif" width="1152" height="648" loading="lazy" decoding="async" alt="在 Viewer 中填写规划组名称、选择基座和末端连杆并保存配置。"></noscript>
   </figure>
   <figure id="tcp_offset">
     <figcaption class="stage">
       <h3 data-stage="03">工具中心点偏移</h3>
       <p>TCP 沿末端连杆局部 Z&nbsp;轴偏移 100&nbsp;mm，连杆位置不变。</p>
     </figcaption>
-    <canvas data-src="assets/tcp_offset.mp4" data-cover="assets/tcp_offset.webp" width="1152" height="648" role="img" aria-label="在 Viewer 中设置 Z 轴偏移，TCP 坐标系与末端连杆坐标系分离。"></canvas><noscript><img src="assets/tcp_offset.gif" width="1152" height="648" loading="lazy" decoding="async" alt="在 Viewer 中设置 Z 轴偏移，TCP 坐标系与末端连杆坐标系分离。"></noscript>
+    <canvas data-src="assets/tcp_offset.mp4" data-cover="assets/tcp_offset.webp" data-lite="assets/tcp_offset-lite.mp4" width="1152" height="648" role="img" aria-label="在 Viewer 中设置 Z 轴偏移，TCP 坐标系与末端连杆坐标系分离。"></canvas><noscript><img src="assets/tcp_offset.gif" width="1152" height="648" loading="lazy" decoding="async" alt="在 Viewer 中设置 Z 轴偏移，TCP 坐标系与末端连杆坐标系分离。"></noscript>
   </figure>
   <figure id="quickstart">
     <figcaption class="stage">
       <h3 data-stage="04">轨迹规划与回放</h3>
       <p>Viewer 根据目标关节角规划轨迹<wbr>并回放运动。</p>
     </figcaption>
-    <canvas data-src="assets/quickstart.mp4" data-cover="assets/quickstart.webp" width="1152" height="648" role="img" aria-label="在 Viewer 中调整目标关节角、预览轨迹并播放规划结果。"></canvas><noscript><img src="assets/quickstart.gif" width="1152" height="648" loading="lazy" decoding="async" alt="在 Viewer 中调整目标关节角、预览轨迹并播放规划结果。"></noscript>
+    <canvas data-src="assets/quickstart.mp4" data-cover="assets/quickstart.webp" data-lite="assets/quickstart-lite.mp4" width="1152" height="648" role="img" aria-label="在 Viewer 中调整目标关节角、预览轨迹并播放规划结果。"></canvas><noscript><img src="assets/quickstart.gif" width="1152" height="648" loading="lazy" decoding="async" alt="在 Viewer 中调整目标关节角、预览轨迹并播放规划结果。"></noscript>
   </figure>
 </div>
 </aside>
@@ -501,10 +502,12 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
   const ua = navigator.userAgent;
   const mobile = /Android|iPhone|iPad|iPod/i.test(ua) ||
     (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
-  const wechat = mobile && /MicroMessenger/i.test(ua);
   const visible = new Set();
   const players = new Map();
   const blocked = new Set();
+  const pending = new Map();
+  let initial = true;
+  let spare;
   const observer = 'IntersectionObserver' in window
     ? new IntersectionObserver(update, {rootMargin: `-${document.querySelector('header').offsetHeight}px 0px 0px`})
     : null;
@@ -517,7 +520,8 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
     image.alt = canvas.getAttribute('aria-label');
     image.loading = 'lazy';
     image.decoding = 'async';
-    image.src = wechat ? canvas.dataset.cover : canvas.dataset.src.replace(/\.mp4$/, '.gif');
+    image.src = mobile ? canvas.dataset.cover : canvas.dataset.src.replace(/\.mp4$/, '.gif');
+    image.style.cssText = canvas.style.cssText;
     canvas.replaceWith(image);
   }
 
@@ -534,54 +538,64 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
 
     const player = {video};
     players.set(canvas, player);
-    function draw() {
-      if (video.paused || video.readyState < 2 || !visible.has(canvas) || document.hidden) return;
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    }
     function frame() {
-      if (video.paused) return;
-      draw();
-      player.frame = video.requestVideoFrameCallback(frame);
+      if (video.paused || !visible.has(canvas) || document.hidden) return;
+      if (video.readyState >= 2) ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      // Older WebViews deliver timeupdate much less often than the 15 fps clips.
+      player.frame = video.requestVideoFrameCallback
+        ? video.requestVideoFrameCallback(frame)
+        : setTimeout(frame, 1000 / 15);
     }
     video.onplaying = () => {
-      draw();
-      if (video.requestVideoFrameCallback) {
-        if (player.frame != null) video.cancelVideoFrameCallback(player.frame);
-        player.frame = video.requestVideoFrameCallback(frame);
-      } else {
-        video.ontimeupdate = draw;
-      }
+      cancelFrame(player);
+      frame();
     };
     video.onerror = () => fallback(canvas);
-    video.src = (wechat && canvas.dataset.lite) || canvas.dataset.src;
+    video.src = (mobile && canvas.dataset.lite) || canvas.dataset.src;
     return player;
+  }
+
+  function cancelFrame(player) {
+    if (player.frame == null) return;
+    if (player.video.requestVideoFrameCallback) player.video.cancelVideoFrameCallback(player.frame);
+    else clearTimeout(player.frame);
+    player.frame = null;
   }
 
   function release(canvas) {
     const player = players.get(canvas);
     if (!player) return;
-    const {video, frame, timer} = player;
+    if (spare === canvas) spare = null;
+    const {video, timer} = player;
     clearTimeout(timer);
     blocked.delete(canvas);
     players.delete(canvas);
     video.pause();
-    if (frame != null) video.cancelVideoFrameCallback(frame);
-    video.onerror = video.onplaying = video.ontimeupdate = null;
+    cancelFrame(player);
+    video.onerror = video.onplaying = null;
     video.removeAttribute('src');
     video.load();
   }
 
   function pause(canvas) {
+    clearTimeout(pending.get(canvas));
+    pending.delete(canvas);
     const player = players.get(canvas);
     if (!player) return;
     player.video.pause();
-    // Reuse the decoder on short scrolls without keeping every video in memory.
+    cancelFrame(player);
+    // Keep at most one offscreen decoder on phones for short reverse scrolls.
+    if (mobile) {
+      if (spare && spare !== canvas) release(spare);
+      spare = canvas;
+    }
     clearTimeout(player.timer);
-    player.timer = setTimeout(() => release(canvas), 5000);
+    player.timer = setTimeout(() => release(canvas), mobile ? 800 : 5000);
   }
 
   function resume(canvas) {
-    if (document.hidden) return;
+    if (document.hidden || !visible.has(canvas)) return;
+    if (spare === canvas) spare = null;
     const player = players.get(canvas) || create(canvas);
     if (!player) return;
     clearTimeout(player.timer);
@@ -589,8 +603,8 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
     if (blocked.has(canvas) || !video.paused) return;
     video.play().catch(error => {
       if (players.get(canvas) !== player || error.name === 'AbortError') return;
-      if (!wechat || error.name !== 'NotAllowedError') return fallback(canvas);
-      // Load a small still only if WeChat actually denies autoplay.
+      if (!mobile || error.name !== 'NotAllowedError') return fallback(canvas);
+      // Only load a still after an actual autoplay denial.
       blocked.add(canvas);
       const image = new Image();
       image.onload = () => {
@@ -602,21 +616,41 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
     });
   }
 
+  // Avoid opening decoders and competing for bandwidth during a fast fling.
+  // Start every visible demo immediately on initial load, including deep links.
+  function schedule(canvas) {
+    const y = scrollY;
+    pending.set(canvas, setTimeout(() => {
+      pending.delete(canvas);
+      if (Math.abs(scrollY - y) > innerHeight / 3) schedule(canvas);
+      else resume(canvas);
+    }, 80));
+  }
+
   function update(entries) {
     for (const {target, isIntersecting} of entries) {
       if (!target.isConnected) continue;
       if (isIntersecting) {
         visible.add(target);
-        resume(target);
+        if (initial || !mobile || players.has(target)) resume(target);
+        else schedule(target);
       } else {
         visible.delete(target);
         pause(target);
       }
     }
+    initial = false;
   }
 
   function start() {
     for (const canvas of document.querySelectorAll('canvas[data-src]')) {
+      if (mobile && canvas.dataset.lite) {
+        // Match the 640px H.264 frame, keeping the original CSS geometry.
+        const {width, height} = canvas;
+        canvas.style.setProperty('--source-ratio', width + '/' + height);
+        canvas.width = 640;
+        canvas.height = 2 * Math.round(320 * height / width);
+      }
       if (observer) observer.observe(canvas);
       else fallback(canvas);
     }
@@ -627,7 +661,7 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
   if (location.hash) window.addEventListener('pageshow', () => requestAnimationFrame(start), {once:true});
   else start();
 
-  if (wechat) document.addEventListener('touchend', () => {
+  if (mobile) document.addEventListener('touchend', () => {
     for (const canvas of blocked) {
       if (visible.has(canvas)) {
         blocked.delete(canvas);
@@ -636,7 +670,11 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
     }
   }, {passive:true});
   document.addEventListener('visibilitychange', () => visible.forEach(document.hidden ? pause : resume));
-  window.addEventListener('pagehide', () => visible.forEach(release));
+  window.addEventListener('pagehide', () => {
+    pending.forEach(clearTimeout);
+    pending.clear();
+    for (const canvas of players.keys()) release(canvas);
+  });
   window.addEventListener('pageshow', () => visible.forEach(resume));
 })();
 </script>

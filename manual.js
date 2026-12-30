@@ -124,16 +124,26 @@ const topics = all('article [data-alternate]');
 const offsets = sections.map(h => h.id.split('-')[0][0]);
 let current = -1;
 let currentTopic;
+// Headings follow document order. Avoid a full layout scan on each scroll.
+function lastAbove(headings, edge) {
+  let low = 0, high = headings.length;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (headings[middle].getBoundingClientRect().top <= edge) low = middle + 1;
+    else high = middle;
+  }
+  return low - 1;
+}
 function highlight() {
   const edge = (toc.clientHeight ? one('.doc-nav') : one('aside')).getBoundingClientRect().bottom + 32;
   // The browser can reach the end of the page before the last target reaches the header.
   const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
-  const topic = atEnd ? topics.at(-1) : topics.findLast(h => h.getBoundingClientRect().top <= edge);
+  const topic = atEnd ? topics.at(-1) : topics[lastAbove(topics, edge)];
   if (topic !== currentTopic) {
     language.setAttribute('href', topic ? alternate + '#' + topic.dataset.alternate : alternate);
     currentTopic = topic;
   }
-  const i = sections.findLastIndex(h => h.getBoundingClientRect().top <= edge);
+  const i = lastAbove(sections, edge);
   if (i === current) return;
   current = i;
   items.forEach((a, j) => a.classList.toggle('active', i === j));
