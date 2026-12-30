@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" as="image" href="assets/kinematics-loop.avif" type="image/avif" fetchpriority="high">
 <title>ArmPlan — 基于 CPU 的 Python 机械臂运动规划库</title>
 <meta name="description" content="ArmPlan 是一款轻量、通用且高效的 Python 机械臂运动规划库，支持在 CPU 上求解正逆运动学、检测碰撞、规划避障路径并分析轨迹，无需依赖 ROS 或 GPU。">
 <meta name="keywords" content="ArmPlan, 机械臂运动规划, 机器人运动规划, Python 机械臂, 轻量级运动规划库, 正运动学, 逆运动学, 碰撞检测, 机械臂避障, 轨迹规划, 轨迹分析, CPU">
@@ -249,7 +250,19 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
   // iOS 16.0 can accept AVIF without animating the sequence.
   const stillOnly = /\bOS 16_0(?:_|\b)/.test(navigator.userAgent);
   function preferWebP(root) {
-    if (stillOnly) root.querySelector('source[type="image/avif"]')?.remove();
+    if (!stillOnly) return;
+    const avif = root.querySelector('source[type="image/avif"]');
+    if (avif) avif.remove();
+  }
+
+  function limitDownloads() {
+    const network = navigator.connection;
+    if (network && (network.saveData || network.effectiveType === 'slow-2g' ||
+        network.effectiveType === '2g')) return true;
+    for (const img of document.querySelectorAll('picture.demo img')) {
+      if (/\.gif(?:[?#]|$)/i.test(img.currentSrc)) return true;
+    }
+    return false;
   }
 
   // Browsers may skip a format altogether. Drop the candidate that actually
@@ -260,7 +273,7 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
     const sources = [...img.parentElement.querySelectorAll('source')];
     const failed = sources.find(s => new URL(s.srcset, document.baseURI).href === img.currentSrc);
     if (failed) failed.remove();
-    else if (!img.currentSrc) sources[0]?.remove();
+    else if (!img.currentSrc && sources.length) sources[0].remove();
   }, true);
 
   function show(slot, ahead = false) {
@@ -283,26 +296,49 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
     function activate(target, ahead = false) {
       observer.unobserve(target);
       remaining.delete(target);
-      if (!remaining.size) window.removeEventListener('scroll', onScroll);
+      if (!remaining.size) {
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('hashchange', focusSection);
+      }
       return show(target, ahead);
     }
     function schedule(target) {
       const y = scrollY;
       pending.set(target, setTimeout(() => {
         pending.delete(target);
+        // A prior download may have fallen back to GIF since this was queued.
+        if (!focused && limitDownloads()) return focusSection();
         // During a fling one screenful can pass before an observer update.
         if (Math.abs(scrollY - y) > innerHeight / 4) return schedule(target);
         activate(target);
       }, 70));
     }
-    const observer = new IntersectionObserver(entries => {
+    let observer, focused;
+    function update(entries, sender) {
+      if (sender !== observer) return;
       for (const {target, isIntersecting} of entries) {
         clearTimeout(pending.get(target));
         pending.delete(target);
         if (isIntersecting && remaining.has(target)) schedule(target);
       }
-    }, {rootMargin:margin + 'px 0px'});
-    slots.forEach(slot => observer.observe(slot));
+    }
+    // A section link should not compete with the preceding and following rows.
+    function watch(visibleOnly) {
+      if (focused === visibleOnly) return;
+      focused = visibleOnly;
+      if (observer) observer.disconnect();
+      pending.forEach(id => clearTimeout(id));
+      pending.clear();
+      observer = new IntersectionObserver(update, {
+        rootMargin: visibleOnly ? '0px' : margin + 'px 0px'
+      });
+      remaining.forEach(slot => observer.observe(slot));
+    }
+    function focusSection() {
+      watch(true);
+    }
+    watch(Boolean(location.hash || limitDownloads()));
+    window.addEventListener('hashchange', focusSection);
 
     // Only speculate during ordinary scrolling. Visible demos always go first.
     let lastY = scrollY, lastTime = -Infinity, nextCheck = 0, ahead;
@@ -310,19 +346,22 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
       const now = performance.now(), elapsed = now - lastTime, delta = scrollY - lastY;
       lastY = scrollY;
       lastTime = now;
+      if (Math.abs(delta) > innerHeight / 2) return focusSection();
       // Ignore isolated jumps, flings and the first sample after a pause.
       if (!delta || elapsed > 250 || Math.abs(delta) > 2 * elapsed ||
-          now < nextCheck || pending.size || document.hidden || navigator.connection?.saveData) return;
+          now < nextCheck || pending.size || document.hidden) return;
       nextCheck = now + 50;
+      if (limitDownloads()) return focusSection();
+      for (const img of document.querySelectorAll('picture.demo img')) {
+        if (!img.complete) return;
+      }
+      watch(false);
       function distance(el) {
         const rect = el.getBoundingClientRect();
         return delta > 0 ? rect.top - innerHeight : -rect.bottom;
       }
       const gap = ahead && distance(ahead);
       if (gap > margin && gap <= lookahead) return;
-      for (const img of document.querySelectorAll('picture.demo img')) {
-        if (!img.complete) return;
-      }
       let next, nearest = lookahead;
       for (const slot of remaining) {
         const gap = distance(slot);
@@ -344,13 +383,24 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
     preferWebP(document);
     const first = document.querySelector('#fk-ik img');
     let timer;
+    function positioned() {
+      clearTimeout(timer);
+      window.removeEventListener('scroll', positioned);
+      observe(document.querySelectorAll('.demo-slot'));
+    }
     function start() {
       clearTimeout(timer);
-      first?.removeEventListener('load', start);
+      if (first) first.removeEventListener('load', start);
       window.removeEventListener('scroll', start);
+      // Wait for the browser to position an incoming fragment before observing.
+      if (location.hash && !scrollY) {
+        window.addEventListener('scroll', positioned, {passive:true});
+        timer = setTimeout(positioned, 350);
+        return;
+      }
       const second = document.querySelector('#dual_ik .demo-slot');
-      if (second && !location.hash && !scrollY) show(second);
-      observe(document.querySelectorAll('.demo-slot'));
+      if (second && !location.hash && !scrollY && !limitDownloads()) show(second);
+      positioned();
     }
     // Don't let a stalled first request block the rest of the page.
     if (!first || location.hash || scrollY || first.complete) return start();
