@@ -20,8 +20,10 @@
 <meta property="og:image:alt" content="ArmPlan forward and inverse kinematics">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","url":"https://yuemingbi.github.io/armplan/manual-en.html","name":"ArmPlan User Guide and Python API Reference","inLanguage":"en","description":"Install ArmPlan, import a URDF model, and configure planning groups. Explore Python examples and API documentation for kinematics, collision detection, motion planning, and trajectory sampling.","keywords":"ArmPlan user guide, ArmPlan Python API, robot motion planning tutorial, URDF, planning groups, kinematics, collision detection, multi-stage motion planning, trajectory sampling","isPartOf":{"@type":"WebSite","@id":"https://yuemingbi.github.io/armplan/#website","name":"ArmPlan","url":"https://yuemingbi.github.io/armplan/"},"headline":"ArmPlan User Guide and Python API Reference","about":{"@type":"SoftwareApplication","@id":"https://yuemingbi.github.io/armplan/#software","name":"ArmPlan","url":"https://yuemingbi.github.io/armplan/en.html","sameAs":"https://pypi.org/project/armplan/","applicationCategory":"DeveloperApplication","operatingSystem":"Linux","softwareRequirements":"Python"}}</script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="site.css?c=d854b7c3">
-<link rel="stylesheet" href="manual.css?c=5154ccaf">
+<link rel="stylesheet" href="site.css?c=60e991d6">
+<link rel="stylesheet" href="manual.css?c=254b9ec4">
+<noscript><style>video[data-src]{display:none}</style></noscript>
+<script defer src="media.js?c=2ead7105"></script>
 <script defer src="manual.js?c=b3ae4828"></script>
 </head>
 <body id="top">
@@ -109,14 +111,14 @@
 <li>Verify that the kinematic chain highlighted in blue has <strong>6 degrees of freedom</strong>. Save and apply the configuration, then switch to the planning tab.</li>
 </ol>
 <p>To create several groups, add each group to the list and save the configuration once at the end.</p>
-<p><img loading="lazy" width="1152" height="648" src="assets/create_group.gif" alt="Creating the UR5e arm group, selecting the base and tip links, and verifying all six degrees of freedom before saving"></p>
+<p><video data-src="assets/create_group.mp4" width="1152" height="648" style="--ratio:1152/648" preload="none" muted loop playsinline aria-label="Creating the UR5e arm group, selecting the base and tip links, and verifying all six degrees of freedom before saving"></video><noscript><img loading="lazy" width="1152" height="648" src="assets/create_group.gif" alt="Creating the UR5e arm group, selecting the base and tip links, and verifying all six degrees of freedom before saving"></noscript></p>
 <h4 id="133-plan-and-play-a-trajectory" data-alternate="133-%E8%A7%84%E5%88%92%E4%B8%8E%E6%92%AD%E6%94%BE">1.3.3 Plan and play a trajectory</h4>
 <ol>
 <li>Select the <code>arm</code> planning group and choose joint-space planning.</li>
 <li>Set the target joint angles with the sliders or enter them directly. The translucent cyan model shows the target configuration.</li>
 <li>Run the planner to preview the trajectory, then start playback. Drag the playhead to inspect the joint positions at any point in time.</li>
 </ol>
-<p><img loading="lazy" width="1152" height="648" src="assets/quickstart.gif" alt="Adjusting target joints, previewing a joint trajectory, and playing it in the Viewer"></p>
+<p><video data-src="assets/quickstart.mp4" width="1152" height="648" style="--ratio:1152/648" preload="none" muted loop playsinline aria-label="Adjusting target joints, previewing a joint trajectory, and playing it in the Viewer"></video><noscript><img loading="lazy" width="1152" height="648" src="assets/quickstart.gif" alt="Adjusting target joints, previewing a joint trajectory, and playing it in the Viewer"></noscript></p>
 <p>Planning starts from the joint positions shown by the solid robot model. If the start state is in collision, open the planning group’s named poses in the configuration tab. Adjust the joints, record a collision-free <code>home</code> pose, and save the configuration.</p>
 <h3 id="14-joint-planning-in-python" data-alternate="14-python-%E5%85%B3%E8%8A%82%E8%A7%84%E5%88%92">1.4 Joint planning in Python</h3>
 <p>Run this example from the parent directory of <code>your_robot_config/</code>. Each joint starts at the midpoint of its range. The joint-space goal changes only the last joint of the first planning group, increasing its angle by 1% of its range.</p>
@@ -182,7 +184,7 @@ else:
 </figure>
 
 <p>In the Viewer, set the Z component of the TCP offset to <code>0.10</code> and the other five components to zero. The TCP shifts 100 mm along the tip frame’s positive Z axis, shown in blue. The tip link stays fixed. Once saved, the offset applies to forward and inverse kinematics, the TCP Jacobian, and Cartesian motion planning.</p>
-<p><img loading="lazy" width="1152" height="648" src="assets/tcp_offset.gif" alt="Setting a local Z offset in the Viewer, checking the TCP position relative to the tip, and saving"></p>
+<p><video data-src="assets/tcp_offset.mp4" width="1152" height="648" style="--ratio:1152/648" preload="none" muted loop playsinline aria-label="Setting a local Z offset in the Viewer, checking the TCP position relative to the tip, and saving"></video><noscript><img loading="lazy" width="1152" height="648" src="assets/tcp_offset.gif" alt="Setting a local Z offset in the Viewer, checking the TCP position relative to the tip, and saving"></noscript></p>
 <h4 id="212-named-poses-and-motion-limits" data-alternate="212-%E5%91%BD%E5%90%8D%E5%A7%BF%E6%80%81%E4%B8%8E%E8%BF%90%E5%8A%A8%E4%B8%8A%E9%99%90">2.1.2 Named poses and motion limits</h4>
 <ul>
 <li><strong>Named poses</strong> — Adjust the joints, enter a name, record the current pose, and save. The Viewer starts from the neutral state and applies each configured <code>home</code> pose in the order the groups appear in <code>planning.yaml</code>. It then applies any poses specified with <code>--state</code>.</li>
@@ -361,7 +363,7 @@ for name in robot.group_names:
 <p><code>A_T_B</code> denotes the pose of frame B relative to frame A. To express a target pose <code>root_T_target</code> in the group’s base frame, compute <code>root_T_base.inverse() @ root_T_target</code>.</p>
 <h3 id="23-poses-and-kinematics" data-alternate="23-%E4%BD%8D%E5%A7%BF%E4%B8%8E%E8%BF%90%E5%8A%A8%E5%AD%A6">2.3 Poses and kinematics</h3>
 <p><strong>Forward kinematics (FK)</strong> computes the TCP pose from joint positions. <strong>Inverse kinematics (IK)</strong> starts from an initial guess and searches for joint positions that achieve a target TCP pose.</p>
-<p><img loading="lazy" width="1080" height="540" src="assets/kinematics.gif" alt="On the left, FK computes the TCP pose as the joints move. On the right, IK updates the joint angles as the target TCP pose changes."></p>
+<p><video data-src="assets/kinematics.mp4" width="1080" height="540" style="--ratio:1080/540" preload="none" muted loop playsinline aria-label="On the left, FK computes the TCP pose as the joints move. On the right, IK updates the joint angles as the target TCP pose changes."></video><noscript><img loading="lazy" width="1080" height="540" src="assets/kinematics.gif" alt="On the left, FK computes the TCP pose as the joints move. On the right, IK updates the joint angles as the target TCP pose changes."></noscript></p>
 <h4 id="231-forward-and-inverse-kinematics" data-alternate="231-%E6%AD%A3%E8%A7%A3%E4%B8%8E%E9%80%86%E8%A7%A3">2.3.1 Forward and inverse kinematics</h4>
 <p>Use FK to compute the initial TCP pose. Translate the TCP 300 mm along the positive Y axis of the group’s base frame without changing its orientation. The IK solver uses <code>seed</code> as its initial guess. Passing <code>state=start</code> enables collision checks for each candidate joint configuration. These checks cover the endpoint only.</p>
 <pre><code class="language-python">import armplan as ap
@@ -387,7 +389,7 @@ else:
 <h4 id="232-continuous-dual-arm-ik" data-alternate="232-%E5%8F%8C%E8%87%82%E8%BF%9E%E7%BB%AD-ik">2.3.2 Continuous dual-arm IK</h4>
 <p>The two arms of RealBot 01 follow figure-eight paths, with the right arm leading the left by a quarter cycle. The demo calls <code>group.ik(seed, target)</code> separately for each arm, using that arm’s <code>ik.joints</code> as the seed for the next frame.</p>
 <p>Each frame includes one IK solve for each arm. The reported frame rate uses the combined time for both solves and excludes the subsequent whole-robot collision check.</p>
-<p><img loading="lazy" width="1040" height="648" src="assets/dual_ik.gif" alt="RealBot 01 tracks moving targets with both arms. The plots show 14 joint angles and the position and orientation errors of both TCPs."></p>
+<p><video data-src="assets/dual_ik.mp4" width="1040" height="648" style="--ratio:1040/648" preload="none" muted loop playsinline aria-label="RealBot 01 tracks moving targets with both arms. The plots show 14 joint angles and the position and orientation errors of both TCPs."></video><noscript><img loading="lazy" width="1040" height="648" src="assets/dual_ik.gif" alt="RealBot 01 tracks moving targets with both arms. The plots show 14 joint angles and the position and orientation errors of both TCPs."></noscript></p>
 <h4 id="233-convert-pose-representations" data-alternate="233-%E4%BD%8D%E5%A7%BF%E6%A0%BC%E5%BC%8F%E8%BD%AC%E6%8D%A2">2.3.3 Convert pose representations</h4>
 <p>This example defines a pose with a 90° rotation about the Z axis. It converts the roll, pitch, and yaw angles to a quaternion, builds a homogeneous transformation matrix, then recovers the position and angles.</p>
 <pre><code class="language-python">import armplan as ap
@@ -400,7 +402,7 @@ print(from_matrix.as_xyz_rpy(degrees=True))
 </code></pre>
 <h3 id="24-collision-detection-and-avoidance" data-alternate="24-%E7%A2%B0%E6%92%9E%E6%A3%80%E6%B5%8B%E4%B8%8E%E9%81%BF%E9%9A%9C">2.4 Collision detection and avoidance</h3>
 <p>The Viewer highlights colliding links in red and lists the colliding pairs in the sidebar. Add a box in the obstacles panel. Drag an axis to translate it or a ring to rotate it. Choose the first entry in the obstacle list to finish editing and keep the box in the scene. To remove it, delete the selected box.</p>
-<p><img loading="lazy" width="1080" height="540" src="assets/collision.gif" alt="Self-collision between links on the left and a collision between the wrist and a box on the right"></p>
+<p><video data-src="assets/collision.mp4" width="1080" height="540" style="--ratio:1080/540" preload="none" muted loop playsinline aria-label="Self-collision between links on the left and a collision between the wrist and a box on the right"></video><noscript><img loading="lazy" width="1080" height="540" src="assets/collision.gif" alt="Self-collision between links on the left and a collision between the wrist and a box on the right"></noscript></p>
 <h4 id="241-check-states-and-paths" data-alternate="241-%E6%A3%80%E6%9F%A5%E7%8A%B6%E6%80%81%E5%92%8C%E8%B7%AF%E5%BE%84">2.4.1 Check states and paths</h4>
 <p>The first joint rotates from −0.85 rad to 0.85 rad. A box blocks the direct path in joint space. The box pose is expressed in the robot’s root frame.</p>
 <pre><code class="language-python">import armplan as ap
@@ -477,7 +479,7 @@ for contacts in ([], [rule]):
 <h4 id="244-point-cloud-collision-detection" data-alternate="244-%E7%82%B9%E4%BA%91%E7%A2%B0%E6%92%9E%E6%A3%80%E6%B5%8B">2.4.4 Point cloud collision detection</h4>
 <p>Express the point cloud as an <code>(N, 3)</code> array of XYZ coordinates in the robot’s root frame. Create the scene with <code>scene = ap.Scene(points=points, resolution=0.02)</code> to use 20 mm voxels. Call <code>robot.collision.colliding_pairs(state, scene=scene)</code> to list all colliding pairs.</p>
 <p>A planar cloud of 4,200 points sweeps back and forth along the X axis through Daxbot’s body and base. Red highlights colliding links and orange highlights the voxels they intersect. The reported frame rate includes both the point cloud update and the whole-robot collision query.</p>
-<p><img loading="lazy" width="1040" height="648" src="assets/point_cloud.gif" alt="A point cloud sweeps through the robot and back. The right panel shows a cross section of the collisions."></p>
+<p><video data-src="assets/point_cloud.mp4" width="1040" height="648" style="--ratio:1040/648" preload="none" muted loop playsinline aria-label="A point cloud sweeps through the robot and back. The right panel shows a cross section of the collisions."></video><noscript><img loading="lazy" width="1040" height="648" src="assets/point_cloud.gif" alt="A point cloud sweeps through the robot and back. The right panel shows a cross section of the collisions."></noscript></p>
 <h3 id="25-joint-pose-and-linear-planning" data-alternate="25-%E5%85%B3%E8%8A%82%E4%BD%8D%E5%A7%BF%E4%B8%8E%E7%9B%B4%E7%BA%BF%E8%A7%84%E5%88%92">2.5 Joint, pose, and linear planning</h3>
 <table>
 <thead>
@@ -508,7 +510,7 @@ for contacts in ([], [rule]):
 <td>Select sequence planning and add the stages in order.</td>
 </tr>
 </tbody></table>
-<p><img loading="lazy" width="1200" height="600" src="assets/planning.gif" alt="TCP paths for joint-space planning, pose planning, and Cartesian linear motion with the same start and target poses"></p>
+<p><video data-src="assets/planning.mp4" width="1200" height="600" style="--ratio:1200/600" preload="none" muted loop playsinline aria-label="TCP paths for joint-space planning, pose planning, and Cartesian linear motion with the same start and target poses"></video><noscript><img loading="lazy" width="1200" height="600" src="assets/planning.gif" alt="TCP paths for joint-space planning, pose planning, and Cartesian linear motion with the same start and target poses"></noscript></p>
 <h4 id="251-compare-the-three-paths" data-alternate="251-%E6%AF%94%E8%BE%83%E4%B8%89%E7%A7%8D%E8%B7%AF%E5%BE%84">2.5.1 Compare the three paths</h4>
 <p>Reuse the start and goal from Section 2.4.1 without the box. Set <code>tcp_offset</code> to zero to align the TCP frame with the tip link frame. Forward kinematics gives the target TCP pose for <code>plan_pose</code> and <code>plan_line</code>.</p>
 <pre><code class="language-python">import armplan as ap
@@ -556,7 +558,7 @@ else:
 </code></pre>
 <h3 id="26-multi-stage-planning-and-blending" data-alternate="26-%E5%A4%9A%E9%98%B6%E6%AE%B5%E8%A7%84%E5%88%92%E4%B8%8E%E5%9C%86%E6%BB%91%E8%BF%87%E6%B8%A1">2.6 Multi-stage planning and blending</h3>
 <p>In the Viewer, select sequence planning and add <strong>stages</strong> in the order of execution. Each stage specifies a planning method and a goal. The final state of each stage becomes the start state of the next.</p>
-<p><img loading="lazy" width="1200" height="536" src="assets/panda.gif" alt="The Panda arm stops at both corners in the first panel and blends through them in the second. In the third, it retracts after contact and returns to its starting configuration."></p>
+<p><video data-src="assets/panda.mp4" width="1200" height="536" style="--ratio:1200/536" preload="none" muted loop playsinline aria-label="The Panda arm stops at both corners in the first panel and blends through them in the second. In the third, it retracts after contact and returns to its starting configuration."></video><noscript><img loading="lazy" width="1200" height="536" src="assets/panda.gif" alt="The Panda arm stops at both corners in the first panel and blends through them in the second. In the third, it retracts after contact and returns to its starting configuration."></noscript></p>
 <h4 id="261-stop-at-a-specified-position" data-alternate="261-%E5%9C%A8%E6%8C%87%E5%AE%9A%E4%BD%8D%E7%BD%AE%E5%81%9C%E7%A8%B3">2.6.1 Stop at a specified position</h4>
 <p>Set <code>stop_name</code> on a stage to bring the arm to rest at its goal, for example to capture an image or operate a tool. Each named stop ends a <strong>motion block</strong> with zero joint velocity and acceleration.</p>
 <pre><code class="language-python">import armplan as ap
@@ -583,7 +585,7 @@ for block in result.blocks:
 <p>The first block ends at <code>inspect</code>, and the second returns the arm to its starting joint configuration. <code>result.trajectory</code> contains the full trajectory. In the Viewer’s trajectory panel, you can play back the full trajectory or a single motion block.</p>
 <h4 id="262-blend-through-a-corner" data-alternate="262-%E8%BF%9E%E7%BB%AD%E9%80%9A%E8%BF%87%E8%BD%AC%E8%A7%92">2.6.2 Blend through a corner</h4>
 <p>To blend the corner at B on a path from A to C, set <code>blend_radius</code> on <strong>the stage whose target is B</strong>. A positive radius specifies the maximum TCP deviation from B in meters. A value of zero disables corner blending and preserves the original waypoint tolerance.</p>
-<p><img loading="lazy" width="1200" height="600" src="assets/blend.gif" alt="TCP paths and speeds for two linear stages with blend radii of 0, 50, and 90 mm"></p>
+<p><video data-src="assets/blend.mp4" width="1200" height="600" style="--ratio:1200/600" preload="none" muted loop playsinline aria-label="TCP paths and speeds for two linear stages with blend radii of 0, 50, and 90 mm"></video><noscript><img loading="lazy" width="1200" height="600" src="assets/blend.gif" alt="TCP paths and speeds for two linear stages with blend radii of 0, 50, and 90 mm"></noscript></p>
 <p>Move the TCP 100 mm along +X, then 100 mm along +Y, both in the planning group’s base frame. Compare blend radii of 0, 50, and 90 mm.</p>
 <pre><code class="language-python">import armplan as ap
 
@@ -607,7 +609,7 @@ for radius_mm in (0, 50, 90):
 <h3 id="27-contact-picking-and-placing" data-alternate="27-%E6%8E%A5%E8%A7%A6%E6%8A%93%E5%8F%96%E4%B8%8E%E6%94%BE%E7%BD%AE">2.7 Contact, picking, and placing</h3>
 <h4 id="271-return-to-the-starting-position-after-contact" data-alternate="271-%E6%8E%A5%E8%A7%A6%E5%90%8E%E8%BF%94%E5%9B%9E%E8%B5%B7%E7%82%B9">2.7.1 Return to the starting position after contact</h4>
 <p>In the Viewer, select sequence planning, add a contact stage, and enable the return option. After retracting, the arm returns to the joint configuration at the start of that stage.</p>
-<p><img loading="lazy" width="1200" height="600" src="assets/ur5e_contact.gif" alt="The UR5e stops at the grasp point, retracts diagonally, and returns to the joint configuration at the start of the stage."></p>
+<p><video data-src="assets/ur5e_contact.mp4" width="1200" height="600" style="--ratio:1200/600" preload="none" muted loop playsinline aria-label="The UR5e stops at the grasp point, retracts diagonally, and returns to the joint configuration at the start of the stage."></video><noscript><img loading="lazy" width="1200" height="600" src="assets/ur5e_contact.gif" alt="The UR5e stops at the grasp point, retracts diagonally, and returns to the joint configuration at the start of the stage."></noscript></p>
 <p>Express the target pose in the planning group’s base frame. Specify the approach and retreat offsets in <strong>the TCP frame at contact</strong>. Here, the approach point lies 120 mm along the local −Z axis from the contact point. The TCP moves along +Z to <code>grasp</code>, comes to rest, then retracts diagonally along +X and −Z.</p>
 <pre><code class="language-python">import armplan as ap
 
@@ -702,7 +704,7 @@ else:
 <h3 id="28-trajectory-sampling-and-transitions" data-alternate="28-%E8%BD%A8%E8%BF%B9%E9%87%87%E6%A0%B7%E4%B8%8E%E8%A1%94%E6%8E%A5">2.8 Trajectory sampling and transitions</h3>
 <h4 id="281-evaluate-a-single-instant-and-sample-at-a-fixed-rate" data-alternate="281-%E5%8D%95%E7%82%B9%E6%9F%A5%E8%AF%A2%E4%B8%8E%E5%AE%9A%E9%A2%91%E9%87%87%E6%A0%B7">2.8.1 Evaluate a single instant and sample at a fixed rate</h4>
 <p>Drag the time slider in the Viewer. A vertical cursor marks the selected time on the joint position, velocity, acceleration, and jerk plots.</p>
-<p><img loading="lazy" width="1200" height="600" src="assets/trajectory.gif" alt="The joint position, velocity, acceleration, and jerk plots track trajectory playback."></p>
+<p><video data-src="assets/trajectory.mp4" width="1200" height="600" style="--ratio:1200/600" preload="none" muted loop playsinline aria-label="The joint position, velocity, acceleration, and jerk plots track trajectory playback."></video><noscript><img loading="lazy" width="1200" height="600" src="assets/trajectory.gif" alt="The joint position, velocity, acceleration, and jerk plots track trajectory playback."></noscript></p>
 <p>Use the Cartesian linear motion from Section 2.5.1. Evaluate the trajectory at half its duration, then sample it at 100 Hz.</p>
 <pre><code class="language-python">import armplan as ap
 

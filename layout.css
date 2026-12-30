@@ -79,9 +79,9 @@ h2{font-size:clamp(1.375rem,2.05vw,1.625rem)}
 .section-title p{color:var(--muted);margin-top:4px}
 .section-title p,figcaption p{text-wrap:pretty}
 figure{min-width:0}
-figure img{display:block;width:100%;height:auto;border-radius:10px;background:var(--dark);object-fit:contain}
+figure :is(img,video){display:block;width:100%;height:auto;border-radius:10px;background:var(--dark);object-fit:contain}
 .demos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--demo-gap) 24px}
-.demos img{background:#101c23}
+.demos :is(img,video){background:#101c23}
 .demos figcaption{padding-top:8px}
 .home .demos h3{font-size:1rem;line-height:1.38;letter-spacing:-.014em}
 .demos figcaption p{margin-top:3px;line-height:1.45;color:var(--muted);font-size:.875rem;text-wrap:wrap;overflow-wrap:anywhere}
@@ -104,7 +104,7 @@ figure img{display:block;width:100%;height:auto;border-radius:10px;background:va
 .robots{column-gap:18px}
 .robots.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .robots.four{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:16px;margin-top:var(--demo-gap)}
-#panda img{aspect-ratio:2}
+#panda :is(img,video){aspect-ratio:2}
 footer.wrap{padding-block:16px 22px;font-size:.875rem}
 @media(max-width:1110px){
  .home .robots.four{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -153,7 +153,7 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
 /* Installation and setup */
 .walkthrough{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--demo-gap) 24px}
 .walkthrough>*{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:12px;min-width:0}
-.walkthrough img{align-self:start;border:1px solid var(--rule)}
+.walkthrough :is(img,video){align-self:start;border:1px solid var(--rule)}
 .stage h3{display:flex;align-items:baseline;gap:9px;line-height:1.4}
 .stage h3::before{content:attr(data-stage);color:var(--accent);font:600 .875rem var(--mono)}
 .stage p{font-size:.90625rem;color:var(--muted);margin-top:4px;text-wrap:pretty;overflow-wrap:anywhere}

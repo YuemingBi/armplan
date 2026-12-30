@@ -17,8 +17,10 @@
 <meta property="og:image" content="https://yuemingbi.github.io/armplan/assets/kinematics.gif">
 <meta property="og:image:alt" content="ArmPlan forward and inverse kinematics">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://yuemingbi.github.io/armplan/en.html","name":"ArmPlan — Python Library for Robotic Arm Motion Planning","inLanguage":"en","description":"ArmPlan is a lightweight Python library for CPU-based robotic arm motion planning, kinematics, collision detection, and trajectory analysis. No ROS or GPU required.","keywords":"ArmPlan, Python robotics, robotic arm motion planning, robot manipulator, forward kinematics, inverse kinematics, collision detection, obstacle avoidance, path planning, trajectory planning, trajectory analysis, CPU","isPartOf":{"@type":"WebSite","@id":"https://yuemingbi.github.io/armplan/#website","name":"ArmPlan","url":"https://yuemingbi.github.io/armplan/"},"mainEntity":{"@type":"SoftwareApplication","@id":"https://yuemingbi.github.io/armplan/#software","name":"ArmPlan","url":"https://yuemingbi.github.io/armplan/en.html","sameAs":"https://pypi.org/project/armplan/","applicationCategory":"DeveloperApplication","operatingSystem":"Linux","softwareRequirements":"Python","description":"ArmPlan is a lightweight Python library for CPU-based robotic arm motion planning, kinematics, collision detection, and trajectory analysis. No ROS or GPU required."}}</script>
-<link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="stylesheet" href="site.css?c=d854b7c3">
-<link rel="stylesheet" href="layout.css?c=df6ff925">
+<link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="stylesheet" href="site.css?c=60e991d6">
+<link rel="stylesheet" href="layout.css?c=3ed9b039">
+<noscript><style>video[data-src]{display:none}</style></noscript>
+<script src="media.js?c=2ead7105" defer></script>
 <script src="guide.js?c=0e24aa5b" defer></script>
 </head><body class="home" id="top"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" style="width:0;height:0;position:absolute"><defs>
 <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C8 3 5 4 2 4v15c3 0 6-1 10 2 4-3 7-2 10-2V4c-3 0-6-1-10 2v15"/></symbol>
@@ -57,14 +59,14 @@
 </div>
 <div class="demos">
   <figure id="fk-ik">
-    <img src="assets/kinematics.gif" width="1080" height="540" fetchpriority="high" alt="Forward kinematics maps joint positions to the tool center point (TCP) pose. Inverse kinematics solves for joint positions that achieve a target pose.">
+    <video data-src="assets/kinematics.mp4" width="1080" height="540" style="--ratio:1080/540" preload="none" muted loop playsinline aria-label="Forward kinematics maps joint positions to the tool center point (TCP) pose. Inverse kinematics solves for joint positions that achieve a target pose."></video><noscript><img src="assets/kinematics.gif" width="1080" height="540" fetchpriority="high" alt="Forward kinematics maps joint positions to the tool center point (TCP) pose. Inverse kinematics solves for joint positions that achieve a target pose."></noscript>
     <figcaption>
       <h3>Mapping between joint space and task space</h3>
       <p>On the left, FK computes the tool center point (TCP) pose from joint positions. On the right, IK finds joint positions that achieve a target TCP pose.</p>
     </figcaption>
   </figure>
   <figure id="dual_ik">
-    <img src="assets/dual_ik.gif" width="1040" height="648" fetchpriority="high" alt="The arms of RealBot 01 independently track figure-eight paths a quarter cycle apart. The reported frame rate measures IK computation only.">
+    <video data-src="assets/dual_ik.mp4" width="1040" height="648" style="--ratio:1040/648" preload="none" muted loop playsinline aria-label="The arms of RealBot 01 independently track figure-eight paths a quarter cycle apart. The reported frame rate measures IK computation only."></video><noscript><img src="assets/dual_ik.gif" width="1040" height="648" fetchpriority="high" alt="The arms of RealBot 01 independently track figure-eight paths a quarter cycle apart. The reported frame rate measures IK computation only."></noscript>
     <figcaption>
       <h3>Continuous dual-arm IK</h3>
       <p>Each arm tracks a figure-eight path independently. The frame rate is calculated from the combined time for two IK solves, one per arm.</p>
@@ -79,14 +81,14 @@
 </div>
 <div class="demos">
   <figure id="collision-check">
-    <img src="assets/collision.gif" width="1080" height="540" loading="lazy" decoding="async" alt="The left panel shows a collision between robot links. The right panel shows the wrist colliding with a box. Red highlights the links involved.">
+    <video data-src="assets/collision.mp4" width="1080" height="540" style="--ratio:1080/540" preload="none" muted loop playsinline aria-label="The left panel shows a collision between robot links. The right panel shows the wrist colliding with a box. Red highlights the links involved."></video><noscript><img src="assets/collision.gif" width="1080" height="540" loading="lazy" decoding="async" alt="The left panel shows a collision between robot links. The right panel shows the wrist colliding with a box. Red highlights the links involved."></noscript>
     <figcaption>
       <h3>Self-collisions and collisions with obstacles</h3>
       <p>Red highlights the colliding links. On the left, two links collide. On the right, the wrist collides with a box.</p>
     </figcaption>
   </figure>
   <figure id="point_cloud">
-    <img src="assets/point_cloud.gif" width="1040" height="648" loading="lazy" decoding="async" alt="A plane of 4,200 points sweeps through Daxbot along the X axis. Colliding links appear in red and the corresponding voxels in orange. The timing includes point cloud updates and whole-body collision checks.">
+    <video data-src="assets/point_cloud.mp4" width="1040" height="648" style="--ratio:1040/648" preload="none" muted loop playsinline aria-label="A plane of 4,200 points sweeps through Daxbot along the X axis. Colliding links appear in red and the corresponding voxels in orange. The timing includes point cloud updates and whole-body collision checks."></video><noscript><img src="assets/point_cloud.gif" width="1040" height="648" loading="lazy" decoding="async" alt="A plane of 4,200 points sweeps through Daxbot along the X axis. Colliding links appear in red and the corresponding voxels in orange. The timing includes point cloud updates and whole-body collision checks."></noscript>
     <figcaption>
       <h3>Whole-body collision checks against a point cloud</h3>
       <p>A planar point cloud sweeps through Daxbot along the X axis. Red marks colliding links and orange marks the corresponding voxels. The frame rate accounts for both point cloud updates and whole-body collision checks.</p>
@@ -104,21 +106,21 @@
 
 <div class="demos robots three">
   <figure id="model-aubo_c5">
-    <img src="assets/robots/aubo_c5.gif" width="640" height="672" loading="lazy" decoding="async" alt="The AUBO C5 moves all six joints together. A dashed line traces the tool path. The upper right corner shows the angle of the first joint.">
+    <video data-src="assets/robots/aubo_c5.mp4" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline aria-label="The AUBO C5 moves all six joints together. A dashed line traces the tool path. The upper right corner shows the angle of the first joint."></video><noscript><img src="assets/robots/aubo_c5.gif" width="640" height="672" loading="lazy" decoding="async" alt="The AUBO C5 moves all six joints together. A dashed line traces the tool path. The upper right corner shows the angle of the first joint."></noscript>
     <figcaption>
       <h3>Coordinated six-axis motion</h3>
       <p>All six joints move together to their target angles.</p>
     </figcaption>
   </figure>
   <figure id="model-ur5e">
-    <img src="assets/robots/ur5e.gif" width="640" height="672" loading="lazy" decoding="async" alt="The UR5e moves around a box that blocks the direct path to the target pose.">
+    <video data-src="assets/robots/ur5e.mp4" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline aria-label="The UR5e moves around a box that blocks the direct path to the target pose."></video><noscript><img src="assets/robots/ur5e.gif" width="640" height="672" loading="lazy" decoding="async" alt="The UR5e moves around a box that blocks the direct path to the target pose."></noscript>
     <figcaption>
       <h3>Avoiding a box</h3>
       <p>The arm moves around the box to reach the target pose.</p>
     </figcaption>
   </figure>
   <figure id="model-rm_realbot01">
-    <img src="assets/robots/rm_realbot01.gif" width="640" height="672" loading="lazy" decoding="async" alt="RealBot 01 uses its left arm, which has seven degrees of freedom, to lift and reorient the tool while avoiding a sphere.">
+    <video data-src="assets/robots/rm_realbot01.mp4" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline aria-label="RealBot 01 uses its left arm, which has seven degrees of freedom, to lift and reorient the tool while avoiding a sphere."></video><noscript><img src="assets/robots/rm_realbot01.gif" width="640" height="672" loading="lazy" decoding="async" alt="RealBot 01 uses its left arm, which has seven degrees of freedom, to lift and reorient the tool while avoiding a sphere."></noscript>
     <figcaption>
       <h3>Avoiding a sphere</h3>
       <p>The 7-DOF left arm reorients the tool as it moves around the sphere.</p>
@@ -129,21 +131,21 @@
 
 <div class="demos robots three">
   <figure id="model-rm_65b">
-    <img src="assets/robots/rm_65b.gif" width="640" height="672" loading="lazy" decoding="async" alt="The RM 65B moves its TCP 700 mm along a straight line with a fixed tool orientation.">
+    <video data-src="assets/robots/rm_65b.mp4" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline aria-label="The RM 65B moves its TCP 700 mm along a straight line with a fixed tool orientation."></video><noscript><img src="assets/robots/rm_65b.gif" width="640" height="672" loading="lazy" decoding="async" alt="The RM 65B moves its TCP 700 mm along a straight line with a fixed tool orientation."></noscript>
     <figcaption>
       <h3>Translation at a fixed orientation</h3>
       <p>The TCP moves 700&nbsp;mm in a straight line while the tool maintains its orientation.</p>
     </figcaption>
   </figure>
   <figure id="model-ur10e">
-    <img src="assets/robots/ur10e.gif" width="640" height="672" loading="lazy" decoding="async" alt="The UR10e moves its TCP along a straight line while rotating the tool 90° about its local Y axis.">
+    <video data-src="assets/robots/ur10e.mp4" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline aria-label="The UR10e moves its TCP along a straight line while rotating the tool 90° about its local Y axis."></video><noscript><img src="assets/robots/ur10e.gif" width="640" height="672" loading="lazy" decoding="async" alt="The UR10e moves its TCP along a straight line while rotating the tool 90° about its local Y axis."></noscript>
     <figcaption>
       <h3>Simultaneous translation and rotation</h3>
       <p>The TCP follows a straight line as the tool rotates 90° about its local Y axis.</p>
     </figcaption>
   </figure>
   <figure id="model-r1pro">
-    <img src="assets/robots/r1pro.gif" width="640" height="672" loading="lazy" decoding="async" alt="The R1 Pro coordinates its waist and right arm to move the TCP along a straight path.">
+    <video data-src="assets/robots/r1pro.mp4" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline aria-label="The R1 Pro coordinates its waist and right arm to move the TCP along a straight path."></video><noscript><img src="assets/robots/r1pro.gif" width="640" height="672" loading="lazy" decoding="async" alt="The R1 Pro coordinates its waist and right arm to move the TCP along a straight path."></noscript>
     <figcaption>
       <h3>Coordinated waist and arm motion</h3>
       <p>The waist and right arm move together to keep the TCP on a straight path.</p>
@@ -158,14 +160,14 @@
 </div>
 <div class="demos">
   <figure id="panda">
-    <img src="assets/panda.gif" width="1200" height="536" loading="lazy" decoding="async" alt="Panda stops at a corner in the first panel, rounds the corner in the second, and retracts and returns after contact in the third.">
+    <video data-src="assets/panda.mp4" width="1200" height="536" style="--ratio:1200/536" preload="none" muted loop playsinline aria-label="Panda stops at a corner in the first panel, rounds the corner in the second, and retracts and returns after contact in the third."></video><noscript><img src="assets/panda.gif" width="1200" height="536" loading="lazy" decoding="async" alt="Panda stops at a corner in the first panel, rounds the corner in the second, and retracts and returns after contact in the third."></noscript>
     <figcaption>
       <h3>Stops and corner blending</h3>
       <p>The three panels show a full stop at a corner (left), a smooth blend (center), and retraction and return after contact (right).</p>
     </figcaption>
   </figure>
   <figure id="ur5e_contact">
-    <img src="assets/ur5e_contact.gif" width="1200" height="600" loading="lazy" decoding="async" alt="The UR5e approaches along the tool axis, stops at contact, retracts diagonally, and returns to its starting configuration.">
+    <video data-src="assets/ur5e_contact.mp4" width="1200" height="600" style="--ratio:1200/600" preload="none" muted loop playsinline aria-label="The UR5e approaches along the tool axis, stops at contact, retracts diagonally, and returns to its starting configuration."></video><noscript><img src="assets/ur5e_contact.gif" width="1200" height="600" loading="lazy" decoding="async" alt="The UR5e approaches along the tool axis, stops at contact, retracts diagonally, and returns to its starting configuration."></noscript>
     <figcaption>
       <h3>Contact and retraction</h3>
       <p>The tool approaches along its axis, stops at contact, retracts diagonally, and returns to the starting pose of this stage.</p>
@@ -175,28 +177,28 @@
 
 <div class="demos robots four">
   <figure id="model-panda">
-    <img src="assets/robots/panda.gif" width="640" height="672" loading="lazy" decoding="async" alt="The Panda raises its tool, moves it horizontally, and lowers it, blending both corners.">
+    <video data-src="assets/robots/panda.mp4" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline aria-label="The Panda raises its tool, moves it horizontally, and lowers it, blending both corners."></video><noscript><img src="assets/robots/panda.gif" width="640" height="672" loading="lazy" decoding="async" alt="The Panda raises its tool, moves it horizontally, and lowers it, blending both corners."></noscript>
     <figcaption>
       <h3>Corner blending</h3>
       <p>The tool moves up, across, and down in one continuous motion.</p>
     </figcaption>
   </figure>
   <figure id="model-piper">
-    <img src="assets/robots/piper.gif" width="640" height="672" loading="lazy" decoding="async" alt="PiPER approaches the target, stops at contact, retracts diagonally, and returns to its starting configuration.">
+    <video data-src="assets/robots/piper.mp4" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline aria-label="PiPER approaches the target, stops at contact, retracts diagonally, and returns to its starting configuration."></video><noscript><img src="assets/robots/piper.gif" width="640" height="672" loading="lazy" decoding="async" alt="PiPER approaches the target, stops at contact, retracts diagonally, and returns to its starting configuration."></noscript>
     <figcaption>
       <h3>Contact and return</h3>
       <p>The tool stops at contact, retracts diagonally, and returns to its starting pose.</p>
     </figcaption>
   </figure>
   <figure id="model-ip">
-    <img src="assets/robots/ip.gif" width="640" height="672" loading="lazy" decoding="async" alt="The IP robot coordinates its waist and left arm to approach, grasp, lift, and carry the part back.">
+    <video data-src="assets/robots/ip.mp4" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline aria-label="The IP robot coordinates its waist and left arm to approach, grasp, lift, and carry the part back."></video><noscript><img src="assets/robots/ip.gif" width="640" height="672" loading="lazy" decoding="async" alt="The IP robot coordinates its waist and left arm to approach, grasp, lift, and carry the part back."></noscript>
     <figcaption>
       <h3>Coordinated grasp and lift</h3>
       <p>The waist and left arm move together to lift the workpiece and carry it back.</p>
     </figcaption>
   </figure>
   <figure id="model-daxbot">
-    <img src="assets/robots/daxbot.gif" width="640" height="672" loading="lazy" decoding="async" alt="Daxbot’s left arm rises, turns, moves laterally, lowers, moves inward, retracts, and returns to its initial configuration.">
+    <video data-src="assets/robots/daxbot.mp4" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline aria-label="Daxbot’s left arm rises, turns, moves laterally, lowers, moves inward, retracts, and returns to its initial configuration."></video><noscript><img src="assets/robots/daxbot.gif" width="640" height="672" loading="lazy" decoding="async" alt="Daxbot’s left arm rises, turns, moves laterally, lowers, moves inward, retracts, and returns to its initial configuration."></noscript>
     <figcaption>
       <h3>Continuous seven-stage motion</h3>
       <p>Six smooth blends connect seven stages as the left arm returns to its starting configuration.</p>
@@ -211,14 +213,14 @@
 </div>
 <div class="demos">
   <figure id="blend">
-    <img src="assets/blend.gif" width="1200" height="600" loading="lazy" decoding="async" alt="For blend radii of 0, 50, and 90 mm, the path deviates from waypoint B by approximately 0.1, 14.2, and 36.8 mm, respectively. The blue curves show TCP speed.">
+    <video data-src="assets/blend.mp4" width="1200" height="600" style="--ratio:1200/600" preload="none" muted loop playsinline aria-label="For blend radii of 0, 50, and 90 mm, the path deviates from waypoint B by approximately 0.1, 14.2, and 36.8 mm, respectively. The blue curves show TCP speed."></video><noscript><img src="assets/blend.gif" width="1200" height="600" loading="lazy" decoding="async" alt="For blend radii of 0, 50, and 90 mm, the path deviates from waypoint B by approximately 0.1, 14.2, and 36.8 mm, respectively. The blue curves show TCP speed."></noscript>
     <figcaption>
       <h3>Effect of the blend radius</h3>
       <p>At blend radii of 0, 50, and 90&nbsp;mm, the path deviates from waypoint B by about 0.1, 14.2, and 36.8&nbsp;mm, respectively. The blue curves show TCP speed.</p>
     </figcaption>
   </figure>
   <figure id="trajectory-sampling">
-    <img src="assets/trajectory.gif" width="1200" height="600" loading="lazy" decoding="async" alt="The plots show the position, velocity, acceleration, and jerk of joint 1 during linear motion.">
+    <video data-src="assets/trajectory.mp4" width="1200" height="600" style="--ratio:1200/600" preload="none" muted loop playsinline aria-label="The plots show the position, velocity, acceleration, and jerk of joint 1 during linear motion."></video><noscript><img src="assets/trajectory.gif" width="1200" height="600" loading="lazy" decoding="async" alt="The plots show the position, velocity, acceleration, and jerk of joint 1 during linear motion."></noscript>
     <figcaption>
       <h3>Joint trajectory sampling</h3>
       <p>From top to bottom, the plots show the position, velocity, acceleration, and jerk of joint&nbsp;1.</p>
@@ -250,21 +252,21 @@
       <h3 data-stage="02">Planning group configuration</h3>
       <p>The UR5e planning group includes the six movable joints between base_link and wrist_3_link.</p>
     </figcaption>
-    <img src="assets/create_group.gif" width="1152" height="648" loading="lazy" decoding="async" alt="The Viewer shows how to name a planning group, select the base and tip links, and save the configuration.">
+    <video data-src="assets/create_group.mp4" width="1152" height="648" style="--ratio:1152/648" preload="none" muted loop playsinline aria-label="The Viewer shows how to name a planning group, select the base and tip links, and save the configuration."></video><noscript><img src="assets/create_group.gif" width="1152" height="648" loading="lazy" decoding="async" alt="The Viewer shows how to name a planning group, select the base and tip links, and save the configuration."></noscript>
   </figure>
   <figure id="tcp_offset">
     <figcaption class="stage">
       <h3 data-stage="03">Tool center point offset</h3>
       <p>The TCP shifts 100&nbsp;mm along the tip link’s local Z axis. The tip link remains fixed.</p>
     </figcaption>
-    <img src="assets/tcp_offset.gif" width="1152" height="648" loading="lazy" decoding="async" alt="Setting the Z offset separates the TCP frame from the tip link frame.">
+    <video data-src="assets/tcp_offset.mp4" width="1152" height="648" style="--ratio:1152/648" preload="none" muted loop playsinline aria-label="Setting the Z offset separates the TCP frame from the tip link frame."></video><noscript><img src="assets/tcp_offset.gif" width="1152" height="648" loading="lazy" decoding="async" alt="Setting the Z offset separates the TCP frame from the tip link frame."></noscript>
   </figure>
   <figure id="quickstart">
     <figcaption class="stage">
       <h3 data-stage="04">Trajectory planning and playback</h3>
       <p>The Viewer plans a trajectory to the target joint angles and plays it back.</p>
     </figcaption>
-    <img src="assets/quickstart.gif" width="1152" height="648" loading="lazy" decoding="async" alt="The Viewer shows how to adjust the target joint angles, preview the trajectory, and play it back.">
+    <video data-src="assets/quickstart.mp4" width="1152" height="648" style="--ratio:1152/648" preload="none" muted loop playsinline aria-label="The Viewer shows how to adjust the target joint angles, preview the trajectory, and play it back."></video><noscript><img src="assets/quickstart.gif" width="1152" height="648" loading="lazy" decoding="async" alt="The Viewer shows how to adjust the target joint angles, preview the trajectory, and play it back."></noscript>
   </figure>
 </div>
 </aside>

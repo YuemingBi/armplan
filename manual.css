@@ -42,7 +42,8 @@ article h2{border-top:1px solid var(--rule);padding-top:30px;margin-top:42px;fon
 article h3{font-size:1.43rem;margin-top:38px}
 article h4{font-size:1.15rem;margin:27px 0 12px}
 article p{margin:13px 0;overflow-wrap:anywhere}
-article img{max-width:100%;height:auto;display:block;margin:20px auto;border-radius:8px}
+article :is(img,video){max-width:100%;height:auto;display:block;margin:20px auto;border-radius:8px}
+article video{background:var(--dark)}
 article figure{margin:20px 0;text-align:center;font-size:.94rem;line-height:1.5}
 /* Both 1200px-wide illustrations have a 66px title strip. Use a responsive caption in its place. */
 .robot-diagram{overflow:hidden;border-radius:8px;background:var(--dark);color:white}

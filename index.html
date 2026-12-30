@@ -17,8 +17,10 @@
 <meta property="og:image" content="https://yuemingbi.github.io/armplan/assets/kinematics.gif">
 <meta property="og:image:alt" content="ArmPlan 正运动学与逆运动学演示">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://yuemingbi.github.io/armplan/","name":"ArmPlan — 基于 CPU 的 Python 机械臂运动规划库","inLanguage":"zh-CN","description":"ArmPlan 是一款轻量、通用且高效的 Python 机械臂运动规划库，支持在 CPU 上求解正逆运动学、检测碰撞、规划避障路径并分析轨迹，无需依赖 ROS 或 GPU。","keywords":"ArmPlan, 机械臂运动规划, 机器人运动规划, Python 机械臂, 轻量级运动规划库, 正运动学, 逆运动学, 碰撞检测, 机械臂避障, 轨迹规划, 轨迹分析, CPU","isPartOf":{"@type":"WebSite","@id":"https://yuemingbi.github.io/armplan/#website","name":"ArmPlan","url":"https://yuemingbi.github.io/armplan/"},"mainEntity":{"@type":"SoftwareApplication","@id":"https://yuemingbi.github.io/armplan/#software","name":"ArmPlan","url":"https://yuemingbi.github.io/armplan/","sameAs":"https://pypi.org/project/armplan/","applicationCategory":"DeveloperApplication","operatingSystem":"Linux","softwareRequirements":"Python","description":"ArmPlan 是一款轻量、通用且高效的 Python 机械臂运动规划库，支持在 CPU 上求解正逆运动学、检测碰撞、规划避障路径并分析轨迹，无需依赖 ROS 或 GPU。"}}</script>
-<link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="stylesheet" href="site.css?c=d854b7c3">
-<link rel="stylesheet" href="layout.css?c=df6ff925">
+<link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="stylesheet" href="site.css?c=60e991d6">
+<link rel="stylesheet" href="layout.css?c=3ed9b039">
+<noscript><style>video[data-src]{display:none}</style></noscript>
+<script src="media.js?c=2ead7105" defer></script>
 <script src="guide.js?c=0e24aa5b" defer></script>
 </head><body class="home" id="top"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" style="width:0;height:0;position:absolute"><defs>
 <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C8 3 5 4 2 4v15c3 0 6-1 10 2 4-3 7-2 10-2V4c-3 0-6-1-10 2v15"/></symbol>
@@ -57,14 +59,14 @@
 </div>
 <div class="demos">
   <figure id="fk-ik">
-    <img src="assets/kinematics.gif" width="1080" height="540" fetchpriority="high" alt="正运动学根据关节位置计算工具中心点（TCP）的位姿。逆运动学根据目标位姿求解关节位置。">
+    <video data-src="assets/kinematics.mp4" width="1080" height="540" style="--ratio:1080/540" preload="none" muted loop playsinline aria-label="正运动学根据关节位置计算工具中心点（TCP）的位姿。逆运动学根据目标位姿求解关节位置。"></video><noscript><img src="assets/kinematics.gif" width="1080" height="540" fetchpriority="high" alt="正运动学根据关节位置计算工具中心点（TCP）的位姿。逆运动学根据目标位姿求解关节位置。"></noscript>
     <figcaption>
       <h3>关节空间与任务空间的映射</h3>
       <p>左图由关节位置求工具中心点（TCP）位姿，右图由目标位姿求关节位置。</p>
     </figcaption>
   </figure>
   <figure id="dual_ik">
-    <img src="assets/dual_ik.gif" width="1040" height="648" fetchpriority="high" alt="RealBot 01 的左右臂独立跟踪两条相位相差四分之一周期的八字形轨迹。图中帧率仅反映双臂逆解的计算速度。">
+    <video data-src="assets/dual_ik.mp4" width="1040" height="648" style="--ratio:1040/648" preload="none" muted loop playsinline aria-label="RealBot 01 的左右臂独立跟踪两条相位相差四分之一周期的八字形轨迹。图中帧率仅反映双臂逆解的计算速度。"></video><noscript><img src="assets/dual_ik.gif" width="1040" height="648" fetchpriority="high" alt="RealBot 01 的左右臂独立跟踪两条相位相差四分之一周期的八字形轨迹。图中帧率仅反映双臂逆解的计算速度。"></noscript>
     <figcaption>
       <h3>双臂连续逆解</h3>
       <p>双臂独立跟踪八字形轨迹，帧率按左右臂各完成一次逆解的总耗时计算。</p>
@@ -79,14 +81,14 @@
 </div>
 <div class="demos">
   <figure id="collision-check">
-    <img src="assets/collision.gif" width="1080" height="540" loading="lazy" decoding="async" alt="左图显示机械臂连杆之间的自碰撞，右图显示腕部与箱体的碰撞。发生碰撞的连杆以红色标出。">
+    <video data-src="assets/collision.mp4" width="1080" height="540" style="--ratio:1080/540" preload="none" muted loop playsinline aria-label="左图显示机械臂连杆之间的自碰撞，右图显示腕部与箱体的碰撞。发生碰撞的连杆以红色标出。"></video><noscript><img src="assets/collision.gif" width="1080" height="540" loading="lazy" decoding="async" alt="左图显示机械臂连杆之间的自碰撞，右图显示腕部与箱体的碰撞。发生碰撞的连杆以红色标出。"></noscript>
     <figcaption>
       <h3>自碰撞与环境碰撞</h3>
       <p>左图为连杆自碰撞，右图为腕部与箱体碰撞，红色标出碰撞连杆。</p>
     </figcaption>
   </figure>
   <figure id="point_cloud">
-    <img src="assets/point_cloud.gif" width="1040" height="648" loading="lazy" decoding="async" alt="由 4,200 个点组成的平面沿 X 轴扫过 Daxbot。红色表示发生碰撞的连杆，橙色表示碰撞体素。帧率统计包含点云更新和整机碰撞查询。">
+    <video data-src="assets/point_cloud.mp4" width="1040" height="648" style="--ratio:1040/648" preload="none" muted loop playsinline aria-label="由 4,200 个点组成的平面沿 X 轴扫过 Daxbot。红色表示发生碰撞的连杆，橙色表示碰撞体素。帧率统计包含点云更新和整机碰撞查询。"></video><noscript><img src="assets/point_cloud.gif" width="1040" height="648" loading="lazy" decoding="async" alt="由 4,200 个点组成的平面沿 X 轴扫过 Daxbot。红色表示发生碰撞的连杆，橙色表示碰撞体素。帧率统计包含点云更新和整机碰撞查询。"></noscript>
     <figcaption>
       <h3>基于点云的全身碰撞检测</h3>
       <p>平面点云沿&nbsp;X&nbsp;轴扫过&nbsp;Daxbot，碰撞连杆标红、体素标橙，帧率统计包含点云更新和整机碰撞查询。</p>
@@ -104,21 +106,21 @@
 
 <div class="demos robots three">
   <figure id="model-aubo_c5">
-    <img src="assets/robots/aubo_c5.gif" width="640" height="672" loading="lazy" decoding="async" alt="AUBO C5 六轴联动，虚线标出末端路径，右上角显示第一关节的角度。">
+    <video data-src="assets/robots/aubo_c5.mp4" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline aria-label="AUBO C5 六轴联动，虚线标出末端路径，右上角显示第一关节的角度。"></video><noscript><img src="assets/robots/aubo_c5.gif" width="640" height="672" loading="lazy" decoding="async" alt="AUBO C5 六轴联动，虚线标出末端路径，右上角显示第一关节的角度。"></noscript>
     <figcaption>
       <h3>六轴联动</h3>
       <p>六个关节协同转动，分别到达设定角度。</p>
     </figcaption>
   </figure>
   <figure id="model-ur5e">
-    <img src="assets/robots/ur5e.gif" width="640" height="672" loading="lazy" decoding="async" alt="UR5e 绕过起点与目标之间的箱体，到达目标位姿。">
+    <video data-src="assets/robots/ur5e.mp4" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline aria-label="UR5e 绕过起点与目标之间的箱体，到达目标位姿。"></video><noscript><img src="assets/robots/ur5e.gif" width="640" height="672" loading="lazy" decoding="async" alt="UR5e 绕过起点与目标之间的箱体，到达目标位姿。"></noscript>
     <figcaption>
       <h3>箱体避障</h3>
       <p>机械臂绕过路径上的箱体，到达目标位姿。</p>
     </figcaption>
   </figure>
   <figure id="model-rm_realbot01">
-    <img src="assets/robots/rm_realbot01.gif" width="640" height="672" loading="lazy" decoding="async" alt="RealBot 01 的七自由度左臂绕过球形障碍物，抬升末端并调整姿态。">
+    <video data-src="assets/robots/rm_realbot01.mp4" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline aria-label="RealBot 01 的七自由度左臂绕过球形障碍物，抬升末端并调整姿态。"></video><noscript><img src="assets/robots/rm_realbot01.gif" width="640" height="672" loading="lazy" decoding="async" alt="RealBot 01 的七自由度左臂绕过球形障碍物，抬升末端并调整姿态。"></noscript>
     <figcaption>
       <h3>球体避障</h3>
       <p>七自由度左臂绕过球体，同时调整末端姿态。</p>
@@ -129,21 +131,21 @@
 
 <div class="demos robots three">
   <figure id="model-rm_65b">
-    <img src="assets/robots/rm_65b.gif" width="640" height="672" loading="lazy" decoding="async" alt="RM 65B 的 TCP 沿直线平移 700 mm，工具姿态保持不变。">
+    <video data-src="assets/robots/rm_65b.mp4" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline aria-label="RM 65B 的 TCP 沿直线平移 700 mm，工具姿态保持不变。"></video><noscript><img src="assets/robots/rm_65b.gif" width="640" height="672" loading="lazy" decoding="async" alt="RM 65B 的 TCP 沿直线平移 700 mm，工具姿态保持不变。"></noscript>
     <figcaption>
       <h3>定姿直线平移</h3>
       <p>TCP 沿直线移动 700&nbsp;mm，工具朝向不变。</p>
     </figcaption>
   </figure>
   <figure id="model-ur10e">
-    <img src="assets/robots/ur10e.gif" width="640" height="672" loading="lazy" decoding="async" alt="UR10e 沿直线移动 TCP，同时绕工具坐标系的 Y 轴旋转 90°。">
+    <video data-src="assets/robots/ur10e.mp4" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline aria-label="UR10e 沿直线移动 TCP，同时绕工具坐标系的 Y 轴旋转 90°。"></video><noscript><img src="assets/robots/ur10e.gif" width="640" height="672" loading="lazy" decoding="async" alt="UR10e 沿直线移动 TCP，同时绕工具坐标系的 Y 轴旋转 90°。"></noscript>
     <figcaption>
       <h3>平移与同步旋转</h3>
       <p>TCP 沿直线移动，工具同步旋转 90°。</p>
     </figcaption>
   </figure>
   <figure id="model-r1pro">
-    <img src="assets/robots/r1pro.gif" width="640" height="672" loading="lazy" decoding="async" alt="R1 Pro 的腰部与右臂协同运动，TCP 沿直线到达目标。">
+    <video data-src="assets/robots/r1pro.mp4" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline aria-label="R1 Pro 的腰部与右臂协同运动，TCP 沿直线到达目标。"></video><noscript><img src="assets/robots/r1pro.gif" width="640" height="672" loading="lazy" decoding="async" alt="R1 Pro 的腰部与右臂协同运动，TCP 沿直线到达目标。"></noscript>
     <figcaption>
       <h3>腰臂协同直线运动</h3>
       <p>腰部与右臂联动，使 TCP 沿直线到达目标。</p>
@@ -158,14 +160,14 @@
 </div>
 <div class="demos">
   <figure id="panda">
-    <img src="assets/panda.gif" width="1200" height="536" loading="lazy" decoding="async" alt="Panda 的三组轨迹分别展示转角停稳、连续通过转角，以及接触目标后撤离并返回。">
+    <video data-src="assets/panda.mp4" width="1200" height="536" style="--ratio:1200/536" preload="none" muted loop playsinline aria-label="Panda 的三组轨迹分别展示转角停稳、连续通过转角，以及接触目标后撤离并返回。"></video><noscript><img src="assets/panda.gif" width="1200" height="536" loading="lazy" decoding="async" alt="Panda 的三组轨迹分别展示转角停稳、连续通过转角，以及接触目标后撤离并返回。"></noscript>
     <figcaption>
       <h3>停止点与圆滑过渡</h3>
       <p>左图在转角停稳，中图圆滑通过转角，右图展示接触后的撤离与返回。</p>
     </figcaption>
   </figure>
   <figure id="ur5e_contact">
-    <img src="assets/ur5e_contact.gif" width="1200" height="600" loading="lazy" decoding="async" alt="UR5e 沿工具轴接近目标，在接触点停稳，随后沿斜线撤离并返回该阶段的起始位置。">
+    <video data-src="assets/ur5e_contact.mp4" width="1200" height="600" style="--ratio:1200/600" preload="none" muted loop playsinline aria-label="UR5e 沿工具轴接近目标，在接触点停稳，随后沿斜线撤离并返回该阶段的起始位置。"></video><noscript><img src="assets/ur5e_contact.gif" width="1200" height="600" loading="lazy" decoding="async" alt="UR5e 沿工具轴接近目标，在接触点停稳，随后沿斜线撤离并返回该阶段的起始位置。"></noscript>
     <figcaption>
       <h3>接触与撤离</h3>
       <p>工具沿自身轴线接近目标，在接触点停稳后斜向撤离，返回本阶段起点。</p>
@@ -175,28 +177,28 @@
 
 <div class="demos robots four">
   <figure id="model-panda">
-    <img src="assets/robots/panda.gif" width="640" height="672" loading="lazy" decoding="async" alt="Panda 的末端依次抬升、横移和下降，连续通过两个转角。">
+    <video data-src="assets/robots/panda.mp4" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline aria-label="Panda 的末端依次抬升、横移和下降，连续通过两个转角。"></video><noscript><img src="assets/robots/panda.gif" width="640" height="672" loading="lazy" decoding="async" alt="Panda 的末端依次抬升、横移和下降，连续通过两个转角。"></noscript>
     <figcaption>
       <h3>转角圆滑过渡</h3>
       <p>抬升、横移和下降三段运动圆滑衔接。</p>
     </figcaption>
   </figure>
   <figure id="model-piper">
-    <img src="assets/robots/piper.gif" width="640" height="672" loading="lazy" decoding="async" alt="PiPER 接近目标，在接触点停稳，随后斜向撤离并返回起点。">
+    <video data-src="assets/robots/piper.mp4" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline aria-label="PiPER 接近目标，在接触点停稳，随后斜向撤离并返回起点。"></video><noscript><img src="assets/robots/piper.gif" width="640" height="672" loading="lazy" decoding="async" alt="PiPER 接近目标，在接触点停稳，随后斜向撤离并返回起点。"></noscript>
     <figcaption>
       <h3>接触与返回</h3>
       <p>末端停稳后斜向撤离，再返回起点。</p>
     </figcaption>
   </figure>
   <figure id="model-ip">
-    <img src="assets/robots/ip.gif" width="640" height="672" loading="lazy" decoding="async" alt="IP 的腰部与左臂协同完成接近、抓取、提起工件和携物返回。">
+    <video data-src="assets/robots/ip.mp4" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline aria-label="IP 的腰部与左臂协同完成接近、抓取、提起工件和携物返回。"></video><noscript><img src="assets/robots/ip.gif" width="640" height="672" loading="lazy" decoding="async" alt="IP 的腰部与左臂协同完成接近、抓取、提起工件和携物返回。"></noscript>
     <figcaption>
       <h3>腰臂协同抓取</h3>
       <p>腰部与左臂联动，提起工件并返回。</p>
     </figcaption>
   </figure>
   <figure id="model-daxbot">
-    <img src="assets/robots/daxbot.gif" width="640" height="672" loading="lazy" decoding="async" alt="Daxbot 左臂依次抬升、转向、横移、下降、内收、回撤并复位。">
+    <video data-src="assets/robots/daxbot.mp4" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline aria-label="Daxbot 左臂依次抬升、转向、横移、下降、内收、回撤并复位。"></video><noscript><img src="assets/robots/daxbot.gif" width="640" height="672" loading="lazy" decoding="async" alt="Daxbot 左臂依次抬升、转向、横移、下降、内收、回撤并复位。"></noscript>
     <figcaption>
       <h3>七段连续运动</h3>
       <p>左臂经六处圆滑过渡回到初始姿态。</p>
@@ -211,14 +213,14 @@
 </div>
 <div class="demos">
   <figure id="blend">
-    <img src="assets/blend.gif" width="1200" height="600" loading="lazy" decoding="async" alt="过渡半径为 0、50 和 90 mm 时，轨迹与目标点 B 的偏差分别为 0.1、14.2 和 36.8 mm。蓝色曲线表示 TCP 速度。">
+    <video data-src="assets/blend.mp4" width="1200" height="600" style="--ratio:1200/600" preload="none" muted loop playsinline aria-label="过渡半径为 0、50 和 90 mm 时，轨迹与目标点 B 的偏差分别为 0.1、14.2 和 36.8 mm。蓝色曲线表示 TCP 速度。"></video><noscript><img src="assets/blend.gif" width="1200" height="600" loading="lazy" decoding="async" alt="过渡半径为 0、50 和 90 mm 时，轨迹与目标点 B 的偏差分别为 0.1、14.2 和 36.8 mm。蓝色曲线表示 TCP 速度。"></noscript>
     <figcaption>
       <h3>过渡半径对轨迹的影响</h3>
       <p>过渡半径为 0、50、90&nbsp;mm 时，B&nbsp;点偏差分别约为 0.1、14.2、36.8&nbsp;mm，蓝线表示 TCP&nbsp;速度。</p>
     </figcaption>
   </figure>
   <figure id="trajectory-sampling">
-    <img src="assets/trajectory.gif" width="1200" height="600" loading="lazy" decoding="async" alt="曲线与机械臂的直线运动同步，依次表示第 1 个关节的位置、速度、加速度和加加速度。">
+    <video data-src="assets/trajectory.mp4" width="1200" height="600" style="--ratio:1200/600" preload="none" muted loop playsinline aria-label="曲线与机械臂的直线运动同步，依次表示第 1 个关节的位置、速度、加速度和加加速度。"></video><noscript><img src="assets/trajectory.gif" width="1200" height="600" loading="lazy" decoding="async" alt="曲线与机械臂的直线运动同步，依次表示第 1 个关节的位置、速度、加速度和加加速度。"></noscript>
     <figcaption>
       <h3>关节轨迹采样</h3>
       <p>曲线自上而下依次为关节&nbsp;1&nbsp;的位置、速度、加速度和加加速度。</p>
@@ -250,21 +252,21 @@
       <h3 data-stage="02">规划组配置</h3>
       <p>UR5e 规划组包含从 base_link 到 wrist_3_link 的六个活动关节。</p>
     </figcaption>
-    <img src="assets/create_group.gif" width="1152" height="648" loading="lazy" decoding="async" alt="在 Viewer 中填写规划组名称、选择基座和末端连杆并保存配置。">
+    <video data-src="assets/create_group.mp4" width="1152" height="648" style="--ratio:1152/648" preload="none" muted loop playsinline aria-label="在 Viewer 中填写规划组名称、选择基座和末端连杆并保存配置。"></video><noscript><img src="assets/create_group.gif" width="1152" height="648" loading="lazy" decoding="async" alt="在 Viewer 中填写规划组名称、选择基座和末端连杆并保存配置。"></noscript>
   </figure>
   <figure id="tcp_offset">
     <figcaption class="stage">
       <h3 data-stage="03">工具中心点偏移</h3>
       <p>TCP 沿末端连杆局部 Z&nbsp;轴偏移 100&nbsp;mm，连杆位置不变。</p>
     </figcaption>
-    <img src="assets/tcp_offset.gif" width="1152" height="648" loading="lazy" decoding="async" alt="在 Viewer 中设置 Z 轴偏移，TCP 坐标系与末端连杆坐标系分离。">
+    <video data-src="assets/tcp_offset.mp4" width="1152" height="648" style="--ratio:1152/648" preload="none" muted loop playsinline aria-label="在 Viewer 中设置 Z 轴偏移，TCP 坐标系与末端连杆坐标系分离。"></video><noscript><img src="assets/tcp_offset.gif" width="1152" height="648" loading="lazy" decoding="async" alt="在 Viewer 中设置 Z 轴偏移，TCP 坐标系与末端连杆坐标系分离。"></noscript>
   </figure>
   <figure id="quickstart">
     <figcaption class="stage">
       <h3 data-stage="04">轨迹规划与回放</h3>
       <p>Viewer 根据目标关节角规划轨迹<wbr>并回放运动。</p>
     </figcaption>
-    <img src="assets/quickstart.gif" width="1152" height="648" loading="lazy" decoding="async" alt="在 Viewer 中调整目标关节角、预览轨迹并播放规划结果。">
+    <video data-src="assets/quickstart.mp4" width="1152" height="648" style="--ratio:1152/648" preload="none" muted loop playsinline aria-label="在 Viewer 中调整目标关节角、预览轨迹并播放规划结果。"></video><noscript><img src="assets/quickstart.gif" width="1152" height="648" loading="lazy" decoding="async" alt="在 Viewer 中调整目标关节角、预览轨迹并播放规划结果。"></noscript>
   </figure>
 </div>
 </aside>
