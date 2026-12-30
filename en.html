@@ -31,7 +31,7 @@ button:hover,a:hover{color:var(--accent)}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #3a8dd0;outline-offset:4px}
 button,.brand,footer,footer>div{display:flex;align-items:center}
 [hidden]{display:none!important}
-video[data-src]{aspect-ratio:var(--ratio);pointer-events:none;-webkit-touch-callout:none;user-select:none}
+canvas[data-src],img[src$=".gif"]{pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .icon{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
 .wrap{width:min(90%,1110px);margin-inline:auto}
@@ -129,9 +129,9 @@ h2{font-size:clamp(1.375rem,2.05vw,1.625rem)}
 .section-title p{color:var(--muted);margin-top:4px}
 .section-title p,figcaption p{text-wrap:pretty}
 figure{min-width:0}
-figure :is(img,video){display:block;width:100%;height:auto;border-radius:10px;background:var(--dark);object-fit:contain}
+figure :is(img,canvas){display:block;width:100%;height:auto;border-radius:10px;background:var(--dark);object-fit:contain}
 .demos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--demo-gap) 24px}
-.demos :is(img,video){background:#101c23}
+.demos :is(img,canvas){background:#101c23}
 .demos figcaption{padding-top:8px}
 .home .demos h3{font-size:1rem;line-height:1.38;letter-spacing:-.014em}
 .demos figcaption p{margin-top:3px;line-height:1.45;color:var(--muted);font-size:.875rem;text-wrap:wrap;overflow-wrap:anywhere}
@@ -154,7 +154,7 @@ figure :is(img,video){display:block;width:100%;height:auto;border-radius:10px;ba
 .robots{column-gap:18px}
 .robots.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .robots.four{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:16px;margin-top:var(--demo-gap)}
-#panda :is(img,video){aspect-ratio:2}
+#panda :is(img,canvas){aspect-ratio:2}
 footer.wrap{padding-block:16px 22px;font-size:.875rem}
 @media(max-width:1110px){
  .home .robots.four{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -203,7 +203,7 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
 /* Installation and setup */
 .walkthrough{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--demo-gap) 24px}
 .walkthrough>*{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:12px;min-width:0}
-.walkthrough :is(img,video){align-self:start;border:1px solid var(--rule)}
+.walkthrough :is(img,canvas){align-self:start;border:1px solid var(--rule)}
 .stage h3{display:flex;align-items:baseline;gap:9px;line-height:1.4}
 .stage h3::before{content:attr(data-stage);color:var(--accent);font:600 .875rem var(--mono)}
 .stage p{font-size:.90625rem;color:var(--muted);margin-top:4px;text-wrap:pretty;overflow-wrap:anywhere}
@@ -240,7 +240,7 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
   .code pre{font-size:.8125rem}
 }
 </style>
-<noscript><style>video[data-src]{display:none}</style></noscript>
+<noscript><style>canvas[data-src]{display:none}</style></noscript>
 <script src="guide.js?c=0e24aa5b" defer></script>
 </head><body class="home" id="top"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" style="width:0;height:0;position:absolute"><defs>
 <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C8 3 5 4 2 4v15c3 0 6-1 10 2 4-3 7-2 10-2V4c-3 0-6-1-10 2v15"/></symbol>
@@ -279,14 +279,14 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
 </div>
 <div class="demos">
   <figure id="fk-ik">
-    <video data-src="assets/kinematics.mp4" data-cover="assets/kinematics.webp" data-lite="assets/kinematics-lite.mp4" data-still="data:image/webp;base64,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" width="1080" height="540" style="--ratio:1080/540" preload="none" muted loop playsinline webkit-playsinline x5-playsinline disablepictureinpicture controlslist="nofullscreen" aria-label="Forward kinematics maps joint positions to the tool center point (TCP) pose. Inverse kinematics solves for joint positions that achieve a target pose."></video><noscript><img src="assets/kinematics.gif" width="1080" height="540" fetchpriority="high" alt="Forward kinematics maps joint positions to the tool center point (TCP) pose. Inverse kinematics solves for joint positions that achieve a target pose."></noscript>
+    <canvas data-src="assets/kinematics.mp4" data-cover="assets/kinematics.webp" data-lite="assets/kinematics-lite.mp4" width="1080" height="540" role="img" aria-label="Forward kinematics maps joint positions to the tool center point (TCP) pose. Inverse kinematics solves for joint positions that achieve a target pose."></canvas><noscript><img src="assets/kinematics.gif" width="1080" height="540" fetchpriority="high" alt="Forward kinematics maps joint positions to the tool center point (TCP) pose. Inverse kinematics solves for joint positions that achieve a target pose."></noscript>
     <figcaption>
       <h3>Mapping between joint space and task space</h3>
       <p>On the left, FK computes the tool center point (TCP) pose from joint positions. On the right, IK finds joint positions that achieve a target TCP pose.</p>
     </figcaption>
   </figure>
   <figure id="dual_ik">
-    <video data-src="assets/dual_ik.mp4" data-cover="assets/dual_ik.webp" data-lite="assets/dual_ik-lite.mp4" width="1040" height="648" style="--ratio:1040/648" preload="none" muted loop playsinline webkit-playsinline x5-playsinline disablepictureinpicture controlslist="nofullscreen" aria-label="The arms of RealBot 01 independently track figure-eight paths a quarter cycle apart. The reported frame rate measures IK computation only."></video><noscript><img src="assets/dual_ik.gif" width="1040" height="648" fetchpriority="high" alt="The arms of RealBot 01 independently track figure-eight paths a quarter cycle apart. The reported frame rate measures IK computation only."></noscript>
+    <canvas data-src="assets/dual_ik.mp4" data-cover="assets/dual_ik.webp" data-lite="assets/dual_ik-lite.mp4" width="1040" height="648" role="img" aria-label="The arms of RealBot 01 independently track figure-eight paths a quarter cycle apart. The reported frame rate measures IK computation only."></canvas><noscript><img src="assets/dual_ik.gif" width="1040" height="648" fetchpriority="high" alt="The arms of RealBot 01 independently track figure-eight paths a quarter cycle apart. The reported frame rate measures IK computation only."></noscript>
     <figcaption>
       <h3>Continuous dual-arm IK</h3>
       <p>Each arm tracks a figure-eight path independently. The frame rate is calculated from the combined time for two IK solves, one per arm.</p>
@@ -301,14 +301,14 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
 </div>
 <div class="demos">
   <figure id="collision-check">
-    <video data-src="assets/collision.mp4" data-cover="assets/collision.webp" data-lite="assets/collision-lite.mp4" width="1080" height="540" style="--ratio:1080/540" preload="none" muted loop playsinline webkit-playsinline x5-playsinline disablepictureinpicture controlslist="nofullscreen" aria-label="The left panel shows a collision between robot links. The right panel shows the wrist colliding with a box. Red highlights the links involved."></video><noscript><img src="assets/collision.gif" width="1080" height="540" loading="lazy" decoding="async" alt="The left panel shows a collision between robot links. The right panel shows the wrist colliding with a box. Red highlights the links involved."></noscript>
+    <canvas data-src="assets/collision.mp4" data-cover="assets/collision.webp" data-lite="assets/collision-lite.mp4" width="1080" height="540" role="img" aria-label="The left panel shows a collision between robot links. The right panel shows the wrist colliding with a box. Red highlights the links involved."></canvas><noscript><img src="assets/collision.gif" width="1080" height="540" loading="lazy" decoding="async" alt="The left panel shows a collision between robot links. The right panel shows the wrist colliding with a box. Red highlights the links involved."></noscript>
     <figcaption>
       <h3>Self-collisions and collisions with obstacles</h3>
       <p>Red highlights the colliding links. On the left, two links collide. On the right, the wrist collides with a box.</p>
     </figcaption>
   </figure>
   <figure id="point_cloud">
-    <video data-src="assets/point_cloud.mp4" data-cover="assets/point_cloud.webp" data-lite="assets/point_cloud-lite.mp4" width="1040" height="648" style="--ratio:1040/648" preload="none" muted loop playsinline webkit-playsinline x5-playsinline disablepictureinpicture controlslist="nofullscreen" aria-label="A plane of 4,200 points sweeps through Daxbot along the X axis. Colliding links appear in red and the corresponding voxels in orange. The timing includes point cloud updates and whole-body collision checks."></video><noscript><img src="assets/point_cloud.gif" width="1040" height="648" loading="lazy" decoding="async" alt="A plane of 4,200 points sweeps through Daxbot along the X axis. Colliding links appear in red and the corresponding voxels in orange. The timing includes point cloud updates and whole-body collision checks."></noscript>
+    <canvas data-src="assets/point_cloud.mp4" data-cover="assets/point_cloud.webp" data-lite="assets/point_cloud-lite.mp4" width="1040" height="648" role="img" aria-label="A plane of 4,200 points sweeps through Daxbot along the X axis. Colliding links appear in red and the corresponding voxels in orange. The timing includes point cloud updates and whole-body collision checks."></canvas><noscript><img src="assets/point_cloud.gif" width="1040" height="648" loading="lazy" decoding="async" alt="A plane of 4,200 points sweeps through Daxbot along the X axis. Colliding links appear in red and the corresponding voxels in orange. The timing includes point cloud updates and whole-body collision checks."></noscript>
     <figcaption>
       <h3>Whole-body collision checks against a point cloud</h3>
       <p>A planar point cloud sweeps through Daxbot along the X axis. Red marks colliding links and orange marks the corresponding voxels. The frame rate accounts for both point cloud updates and whole-body collision checks.</p>
@@ -326,21 +326,21 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
 
 <div class="demos robots three">
   <figure id="model-aubo_c5">
-    <video data-src="assets/robots/aubo_c5.mp4" data-cover="assets/robots/aubo_c5.webp" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline webkit-playsinline x5-playsinline disablepictureinpicture controlslist="nofullscreen" aria-label="The AUBO C5 moves all six joints together. A dashed line traces the tool path. The upper right corner shows the angle of the first joint."></video><noscript><img src="assets/robots/aubo_c5.gif" width="640" height="672" loading="lazy" decoding="async" alt="The AUBO C5 moves all six joints together. A dashed line traces the tool path. The upper right corner shows the angle of the first joint."></noscript>
+    <canvas data-src="assets/robots/aubo_c5.mp4" data-cover="assets/robots/aubo_c5.webp" width="640" height="672" role="img" aria-label="The AUBO C5 moves all six joints together. A dashed line traces the tool path. The upper right corner shows the angle of the first joint."></canvas><noscript><img src="assets/robots/aubo_c5.gif" width="640" height="672" loading="lazy" decoding="async" alt="The AUBO C5 moves all six joints together. A dashed line traces the tool path. The upper right corner shows the angle of the first joint."></noscript>
     <figcaption>
       <h3>Coordinated six-axis motion</h3>
       <p>All six joints move together to their target angles.</p>
     </figcaption>
   </figure>
   <figure id="model-ur5e">
-    <video data-src="assets/robots/ur5e.mp4" data-cover="assets/robots/ur5e.webp" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline webkit-playsinline x5-playsinline disablepictureinpicture controlslist="nofullscreen" aria-label="The UR5e moves around a box that blocks the direct path to the target pose."></video><noscript><img src="assets/robots/ur5e.gif" width="640" height="672" loading="lazy" decoding="async" alt="The UR5e moves around a box that blocks the direct path to the target pose."></noscript>
+    <canvas data-src="assets/robots/ur5e.mp4" data-cover="assets/robots/ur5e.webp" width="640" height="672" role="img" aria-label="The UR5e moves around a box that blocks the direct path to the target pose."></canvas><noscript><img src="assets/robots/ur5e.gif" width="640" height="672" loading="lazy" decoding="async" alt="The UR5e moves around a box that blocks the direct path to the target pose."></noscript>
     <figcaption>
       <h3>Avoiding a box</h3>
       <p>The arm moves around the box to reach the target pose.</p>
     </figcaption>
   </figure>
   <figure id="model-rm_realbot01">
-    <video data-src="assets/robots/rm_realbot01.mp4" data-cover="assets/robots/rm_realbot01.webp" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline webkit-playsinline x5-playsinline disablepictureinpicture controlslist="nofullscreen" aria-label="RealBot 01 uses its left arm, which has seven degrees of freedom, to lift and reorient the tool while avoiding a sphere."></video><noscript><img src="assets/robots/rm_realbot01.gif" width="640" height="672" loading="lazy" decoding="async" alt="RealBot 01 uses its left arm, which has seven degrees of freedom, to lift and reorient the tool while avoiding a sphere."></noscript>
+    <canvas data-src="assets/robots/rm_realbot01.mp4" data-cover="assets/robots/rm_realbot01.webp" width="640" height="672" role="img" aria-label="RealBot 01 uses its left arm, which has seven degrees of freedom, to lift and reorient the tool while avoiding a sphere."></canvas><noscript><img src="assets/robots/rm_realbot01.gif" width="640" height="672" loading="lazy" decoding="async" alt="RealBot 01 uses its left arm, which has seven degrees of freedom, to lift and reorient the tool while avoiding a sphere."></noscript>
     <figcaption>
       <h3>Avoiding a sphere</h3>
       <p>The 7-DOF left arm reorients the tool as it moves around the sphere.</p>
@@ -351,21 +351,21 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
 
 <div class="demos robots three">
   <figure id="model-rm_65b">
-    <video data-src="assets/robots/rm_65b.mp4" data-cover="assets/robots/rm_65b.webp" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline webkit-playsinline x5-playsinline disablepictureinpicture controlslist="nofullscreen" aria-label="The RM 65B moves its TCP 700 mm along a straight line with a fixed tool orientation."></video><noscript><img src="assets/robots/rm_65b.gif" width="640" height="672" loading="lazy" decoding="async" alt="The RM 65B moves its TCP 700 mm along a straight line with a fixed tool orientation."></noscript>
+    <canvas data-src="assets/robots/rm_65b.mp4" data-cover="assets/robots/rm_65b.webp" width="640" height="672" role="img" aria-label="The RM 65B moves its TCP 700 mm along a straight line with a fixed tool orientation."></canvas><noscript><img src="assets/robots/rm_65b.gif" width="640" height="672" loading="lazy" decoding="async" alt="The RM 65B moves its TCP 700 mm along a straight line with a fixed tool orientation."></noscript>
     <figcaption>
       <h3>Translation at a fixed orientation</h3>
       <p>The TCP moves 700&nbsp;mm in a straight line while the tool maintains its orientation.</p>
     </figcaption>
   </figure>
   <figure id="model-ur10e">
-    <video data-src="assets/robots/ur10e.mp4" data-cover="assets/robots/ur10e.webp" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline webkit-playsinline x5-playsinline disablepictureinpicture controlslist="nofullscreen" aria-label="The UR10e moves its TCP along a straight line while rotating the tool 90° about its local Y axis."></video><noscript><img src="assets/robots/ur10e.gif" width="640" height="672" loading="lazy" decoding="async" alt="The UR10e moves its TCP along a straight line while rotating the tool 90° about its local Y axis."></noscript>
+    <canvas data-src="assets/robots/ur10e.mp4" data-cover="assets/robots/ur10e.webp" width="640" height="672" role="img" aria-label="The UR10e moves its TCP along a straight line while rotating the tool 90° about its local Y axis."></canvas><noscript><img src="assets/robots/ur10e.gif" width="640" height="672" loading="lazy" decoding="async" alt="The UR10e moves its TCP along a straight line while rotating the tool 90° about its local Y axis."></noscript>
     <figcaption>
       <h3>Simultaneous translation and rotation</h3>
       <p>The TCP follows a straight line as the tool rotates 90° about its local Y axis.</p>
     </figcaption>
   </figure>
   <figure id="model-r1pro">
-    <video data-src="assets/robots/r1pro.mp4" data-cover="assets/robots/r1pro.webp" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline webkit-playsinline x5-playsinline disablepictureinpicture controlslist="nofullscreen" aria-label="The R1 Pro coordinates its waist and right arm to move the TCP along a straight path."></video><noscript><img src="assets/robots/r1pro.gif" width="640" height="672" loading="lazy" decoding="async" alt="The R1 Pro coordinates its waist and right arm to move the TCP along a straight path."></noscript>
+    <canvas data-src="assets/robots/r1pro.mp4" data-cover="assets/robots/r1pro.webp" width="640" height="672" role="img" aria-label="The R1 Pro coordinates its waist and right arm to move the TCP along a straight path."></canvas><noscript><img src="assets/robots/r1pro.gif" width="640" height="672" loading="lazy" decoding="async" alt="The R1 Pro coordinates its waist and right arm to move the TCP along a straight path."></noscript>
     <figcaption>
       <h3>Coordinated waist and arm motion</h3>
       <p>The waist and right arm move together to keep the TCP on a straight path.</p>
@@ -380,14 +380,14 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
 </div>
 <div class="demos">
   <figure id="panda">
-    <video data-src="assets/panda.mp4" data-cover="assets/panda.webp" data-lite="assets/panda-lite.mp4" width="1200" height="536" style="--ratio:1200/536" preload="none" muted loop playsinline webkit-playsinline x5-playsinline disablepictureinpicture controlslist="nofullscreen" aria-label="Panda stops at a corner in the first panel, rounds the corner in the second, and retracts and returns after contact in the third."></video><noscript><img src="assets/panda.gif" width="1200" height="536" loading="lazy" decoding="async" alt="Panda stops at a corner in the first panel, rounds the corner in the second, and retracts and returns after contact in the third."></noscript>
+    <canvas data-src="assets/panda.mp4" data-cover="assets/panda.webp" data-lite="assets/panda-lite.mp4" width="1200" height="536" role="img" aria-label="Panda stops at a corner in the first panel, rounds the corner in the second, and retracts and returns after contact in the third."></canvas><noscript><img src="assets/panda.gif" width="1200" height="536" loading="lazy" decoding="async" alt="Panda stops at a corner in the first panel, rounds the corner in the second, and retracts and returns after contact in the third."></noscript>
     <figcaption>
       <h3>Stops and corner blending</h3>
       <p>The three panels show a full stop at a corner (left), a smooth blend (center), and retraction and return after contact (right).</p>
     </figcaption>
   </figure>
   <figure id="ur5e_contact">
-    <video data-src="assets/ur5e_contact.mp4" data-cover="assets/ur5e_contact.webp" data-lite="assets/ur5e_contact-lite.mp4" width="1200" height="600" style="--ratio:1200/600" preload="none" muted loop playsinline webkit-playsinline x5-playsinline disablepictureinpicture controlslist="nofullscreen" aria-label="The UR5e approaches along the tool axis, stops at contact, retracts diagonally, and returns to its starting configuration."></video><noscript><img src="assets/ur5e_contact.gif" width="1200" height="600" loading="lazy" decoding="async" alt="The UR5e approaches along the tool axis, stops at contact, retracts diagonally, and returns to its starting configuration."></noscript>
+    <canvas data-src="assets/ur5e_contact.mp4" data-cover="assets/ur5e_contact.webp" data-lite="assets/ur5e_contact-lite.mp4" width="1200" height="600" role="img" aria-label="The UR5e approaches along the tool axis, stops at contact, retracts diagonally, and returns to its starting configuration."></canvas><noscript><img src="assets/ur5e_contact.gif" width="1200" height="600" loading="lazy" decoding="async" alt="The UR5e approaches along the tool axis, stops at contact, retracts diagonally, and returns to its starting configuration."></noscript>
     <figcaption>
       <h3>Contact and retraction</h3>
       <p>The tool approaches along its axis, stops at contact, retracts diagonally, and returns to the starting pose of this stage.</p>
@@ -397,28 +397,28 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
 
 <div class="demos robots four">
   <figure id="model-panda">
-    <video data-src="assets/robots/panda.mp4" data-cover="assets/robots/panda.webp" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline webkit-playsinline x5-playsinline disablepictureinpicture controlslist="nofullscreen" aria-label="The Panda raises its tool, moves it horizontally, and lowers it, blending both corners."></video><noscript><img src="assets/robots/panda.gif" width="640" height="672" loading="lazy" decoding="async" alt="The Panda raises its tool, moves it horizontally, and lowers it, blending both corners."></noscript>
+    <canvas data-src="assets/robots/panda.mp4" data-cover="assets/robots/panda.webp" width="640" height="672" role="img" aria-label="The Panda raises its tool, moves it horizontally, and lowers it, blending both corners."></canvas><noscript><img src="assets/robots/panda.gif" width="640" height="672" loading="lazy" decoding="async" alt="The Panda raises its tool, moves it horizontally, and lowers it, blending both corners."></noscript>
     <figcaption>
       <h3>Corner blending</h3>
       <p>The tool moves up, across, and down in one continuous motion.</p>
     </figcaption>
   </figure>
   <figure id="model-piper">
-    <video data-src="assets/robots/piper.mp4" data-cover="assets/robots/piper.webp" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline webkit-playsinline x5-playsinline disablepictureinpicture controlslist="nofullscreen" aria-label="PiPER approaches the target, stops at contact, retracts diagonally, and returns to its starting configuration."></video><noscript><img src="assets/robots/piper.gif" width="640" height="672" loading="lazy" decoding="async" alt="PiPER approaches the target, stops at contact, retracts diagonally, and returns to its starting configuration."></noscript>
+    <canvas data-src="assets/robots/piper.mp4" data-cover="assets/robots/piper.webp" width="640" height="672" role="img" aria-label="PiPER approaches the target, stops at contact, retracts diagonally, and returns to its starting configuration."></canvas><noscript><img src="assets/robots/piper.gif" width="640" height="672" loading="lazy" decoding="async" alt="PiPER approaches the target, stops at contact, retracts diagonally, and returns to its starting configuration."></noscript>
     <figcaption>
       <h3>Contact and return</h3>
       <p>The tool stops at contact, retracts diagonally, and returns to its starting pose.</p>
     </figcaption>
   </figure>
   <figure id="model-ip">
-    <video data-src="assets/robots/ip.mp4" data-cover="assets/robots/ip.webp" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline webkit-playsinline x5-playsinline disablepictureinpicture controlslist="nofullscreen" aria-label="The IP robot coordinates its waist and left arm to approach, grasp, lift, and carry the part back."></video><noscript><img src="assets/robots/ip.gif" width="640" height="672" loading="lazy" decoding="async" alt="The IP robot coordinates its waist and left arm to approach, grasp, lift, and carry the part back."></noscript>
+    <canvas data-src="assets/robots/ip.mp4" data-cover="assets/robots/ip.webp" width="640" height="672" role="img" aria-label="The IP robot coordinates its waist and left arm to approach, grasp, lift, and carry the part back."></canvas><noscript><img src="assets/robots/ip.gif" width="640" height="672" loading="lazy" decoding="async" alt="The IP robot coordinates its waist and left arm to approach, grasp, lift, and carry the part back."></noscript>
     <figcaption>
       <h3>Coordinated grasp and lift</h3>
       <p>The waist and left arm move together to lift the workpiece and carry it back.</p>
     </figcaption>
   </figure>
   <figure id="model-daxbot">
-    <video data-src="assets/robots/daxbot.mp4" data-cover="assets/robots/daxbot.webp" width="640" height="672" style="--ratio:640/672" preload="none" muted loop playsinline webkit-playsinline x5-playsinline disablepictureinpicture controlslist="nofullscreen" aria-label="Daxbot’s left arm rises, turns, moves laterally, lowers, moves inward, retracts, and returns to its initial configuration."></video><noscript><img src="assets/robots/daxbot.gif" width="640" height="672" loading="lazy" decoding="async" alt="Daxbot’s left arm rises, turns, moves laterally, lowers, moves inward, retracts, and returns to its initial configuration."></noscript>
+    <canvas data-src="assets/robots/daxbot.mp4" data-cover="assets/robots/daxbot.webp" width="640" height="672" role="img" aria-label="Daxbot’s left arm rises, turns, moves laterally, lowers, moves inward, retracts, and returns to its initial configuration."></canvas><noscript><img src="assets/robots/daxbot.gif" width="640" height="672" loading="lazy" decoding="async" alt="Daxbot’s left arm rises, turns, moves laterally, lowers, moves inward, retracts, and returns to its initial configuration."></noscript>
     <figcaption>
       <h3>Continuous seven-stage motion</h3>
       <p>Six smooth blends connect seven stages as the left arm returns to its starting configuration.</p>
@@ -433,14 +433,14 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
 </div>
 <div class="demos">
   <figure id="blend">
-    <video data-src="assets/blend.mp4" data-cover="assets/blend.webp" width="1200" height="600" style="--ratio:1200/600" preload="none" muted loop playsinline webkit-playsinline x5-playsinline disablepictureinpicture controlslist="nofullscreen" aria-label="For blend radii of 0, 50, and 90 mm, the path deviates from waypoint B by approximately 0.1, 14.2, and 36.8 mm, respectively. The blue curves show TCP speed."></video><noscript><img src="assets/blend.gif" width="1200" height="600" loading="lazy" decoding="async" alt="For blend radii of 0, 50, and 90 mm, the path deviates from waypoint B by approximately 0.1, 14.2, and 36.8 mm, respectively. The blue curves show TCP speed."></noscript>
+    <canvas data-src="assets/blend.mp4" data-cover="assets/blend.webp" width="1200" height="600" role="img" aria-label="For blend radii of 0, 50, and 90 mm, the path deviates from waypoint B by approximately 0.1, 14.2, and 36.8 mm, respectively. The blue curves show TCP speed."></canvas><noscript><img src="assets/blend.gif" width="1200" height="600" loading="lazy" decoding="async" alt="For blend radii of 0, 50, and 90 mm, the path deviates from waypoint B by approximately 0.1, 14.2, and 36.8 mm, respectively. The blue curves show TCP speed."></noscript>
     <figcaption>
       <h3>Effect of the blend radius</h3>
       <p>At blend radii of 0, 50, and 90&nbsp;mm, the path deviates from waypoint B by about 0.1, 14.2, and 36.8&nbsp;mm, respectively. The blue curves show TCP speed.</p>
     </figcaption>
   </figure>
   <figure id="trajectory-sampling">
-    <video data-src="assets/trajectory.mp4" data-cover="assets/trajectory.webp" width="1200" height="600" style="--ratio:1200/600" preload="none" muted loop playsinline webkit-playsinline x5-playsinline disablepictureinpicture controlslist="nofullscreen" aria-label="The plots show the position, velocity, acceleration, and jerk of joint 1 during linear motion."></video><noscript><img src="assets/trajectory.gif" width="1200" height="600" loading="lazy" decoding="async" alt="The plots show the position, velocity, acceleration, and jerk of joint 1 during linear motion."></noscript>
+    <canvas data-src="assets/trajectory.mp4" data-cover="assets/trajectory.webp" width="1200" height="600" role="img" aria-label="The plots show the position, velocity, acceleration, and jerk of joint 1 during linear motion."></canvas><noscript><img src="assets/trajectory.gif" width="1200" height="600" loading="lazy" decoding="async" alt="The plots show the position, velocity, acceleration, and jerk of joint 1 during linear motion."></noscript>
     <figcaption>
       <h3>Joint trajectory sampling</h3>
       <p>From top to bottom, the plots show the position, velocity, acceleration, and jerk of joint&nbsp;1.</p>
@@ -472,21 +472,21 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
       <h3 data-stage="02">Planning group configuration</h3>
       <p>The UR5e planning group includes the six movable joints between base_link and wrist_3_link.</p>
     </figcaption>
-    <video data-src="assets/create_group.mp4" data-cover="assets/create_group.webp" width="1152" height="648" style="--ratio:1152/648" preload="none" muted loop playsinline webkit-playsinline x5-playsinline disablepictureinpicture controlslist="nofullscreen" aria-label="The Viewer shows how to name a planning group, select the base and tip links, and save the configuration."></video><noscript><img src="assets/create_group.gif" width="1152" height="648" loading="lazy" decoding="async" alt="The Viewer shows how to name a planning group, select the base and tip links, and save the configuration."></noscript>
+    <canvas data-src="assets/create_group.mp4" data-cover="assets/create_group.webp" width="1152" height="648" role="img" aria-label="The Viewer shows how to name a planning group, select the base and tip links, and save the configuration."></canvas><noscript><img src="assets/create_group.gif" width="1152" height="648" loading="lazy" decoding="async" alt="The Viewer shows how to name a planning group, select the base and tip links, and save the configuration."></noscript>
   </figure>
   <figure id="tcp_offset">
     <figcaption class="stage">
       <h3 data-stage="03">Tool center point offset</h3>
       <p>The TCP shifts 100&nbsp;mm along the tip link’s local Z axis. The tip link remains fixed.</p>
     </figcaption>
-    <video data-src="assets/tcp_offset.mp4" data-cover="assets/tcp_offset.webp" width="1152" height="648" style="--ratio:1152/648" preload="none" muted loop playsinline webkit-playsinline x5-playsinline disablepictureinpicture controlslist="nofullscreen" aria-label="Setting the Z offset separates the TCP frame from the tip link frame."></video><noscript><img src="assets/tcp_offset.gif" width="1152" height="648" loading="lazy" decoding="async" alt="Setting the Z offset separates the TCP frame from the tip link frame."></noscript>
+    <canvas data-src="assets/tcp_offset.mp4" data-cover="assets/tcp_offset.webp" width="1152" height="648" role="img" aria-label="Setting the Z offset separates the TCP frame from the tip link frame."></canvas><noscript><img src="assets/tcp_offset.gif" width="1152" height="648" loading="lazy" decoding="async" alt="Setting the Z offset separates the TCP frame from the tip link frame."></noscript>
   </figure>
   <figure id="quickstart">
     <figcaption class="stage">
       <h3 data-stage="04">Trajectory planning and playback</h3>
       <p>The Viewer plans a trajectory to the target joint angles and plays it back.</p>
     </figcaption>
-    <video data-src="assets/quickstart.mp4" data-cover="assets/quickstart.webp" width="1152" height="648" style="--ratio:1152/648" preload="none" muted loop playsinline webkit-playsinline x5-playsinline disablepictureinpicture controlslist="nofullscreen" aria-label="The Viewer shows how to adjust the target joint angles, preview the trajectory, and play it back."></video><noscript><img src="assets/quickstart.gif" width="1152" height="648" loading="lazy" decoding="async" alt="The Viewer shows how to adjust the target joint angles, preview the trajectory, and play it back."></noscript>
+    <canvas data-src="assets/quickstart.mp4" data-cover="assets/quickstart.webp" width="1152" height="648" role="img" aria-label="The Viewer shows how to adjust the target joint angles, preview the trajectory, and play it back."></canvas><noscript><img src="assets/quickstart.gif" width="1152" height="648" loading="lazy" decoding="async" alt="The Viewer shows how to adjust the target joint angles, preview the trajectory, and play it back."></noscript>
   </figure>
 </div>
 </aside>
@@ -495,13 +495,112 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
 <div class="toast" role="status" hidden></div>
 <script data-inline="media.js">'use strict';
 
-// Keep the GIFs available without requesting both formats. A missing source
-// also prevents browsers from preloading offscreen videos on their own.
+// A detached decoder keeps browser-specific video buttons off the page.
+// Only visible canvases need a decoder or frame callbacks.
 (() => {
+  const ua = navigator.userAgent;
+  const mobile = /Android|iPhone|iPad|iPod/i.test(ua) ||
+    (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+  const wechat = mobile && /MicroMessenger/i.test(ua);
   const visible = new Set();
+  const players = new Map();
+  const blocked = new Set();
   const observer = 'IntersectionObserver' in window
     ? new IntersectionObserver(update, {rootMargin: `-${document.querySelector('header').offsetHeight}px 0px 0px`})
     : null;
+
+  function fallback(canvas) {
+    observer?.unobserve(canvas);
+    visible.delete(canvas);
+    release(canvas);
+    const image = new Image(canvas.width, canvas.height);
+    image.alt = canvas.getAttribute('aria-label');
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.src = wechat ? canvas.dataset.cover : canvas.dataset.src.replace(/\.mp4$/, '.gif');
+    canvas.replaceWith(image);
+  }
+
+  function create(canvas) {
+    const video = document.createElement('video');
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.setAttribute('webkit-playsinline', '');
+    video.setAttribute('x5-playsinline', '');
+    video.disablePictureInPicture = true;
+    const ctx = canvas.getContext('2d', {alpha:false});
+    if (!ctx || !video.canPlayType('video/mp4')) return fallback(canvas);
+
+    const player = {video};
+    players.set(canvas, player);
+    function draw() {
+      if (video.paused || video.readyState < 2 || !visible.has(canvas) || document.hidden) return;
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    }
+    function frame() {
+      if (video.paused) return;
+      draw();
+      player.frame = video.requestVideoFrameCallback(frame);
+    }
+    video.onplaying = () => {
+      draw();
+      if (video.requestVideoFrameCallback) {
+        if (player.frame != null) video.cancelVideoFrameCallback(player.frame);
+        player.frame = video.requestVideoFrameCallback(frame);
+      } else {
+        video.ontimeupdate = draw;
+      }
+    };
+    video.onerror = () => fallback(canvas);
+    video.src = (wechat && canvas.dataset.lite) || canvas.dataset.src;
+    return player;
+  }
+
+  function release(canvas) {
+    const player = players.get(canvas);
+    if (!player) return;
+    const {video, frame, timer} = player;
+    clearTimeout(timer);
+    blocked.delete(canvas);
+    players.delete(canvas);
+    video.pause();
+    if (frame != null) video.cancelVideoFrameCallback(frame);
+    video.onerror = video.onplaying = video.ontimeupdate = null;
+    video.removeAttribute('src');
+    video.load();
+  }
+
+  function pause(canvas) {
+    const player = players.get(canvas);
+    if (!player) return;
+    player.video.pause();
+    // Reuse the decoder on short scrolls without keeping every video in memory.
+    clearTimeout(player.timer);
+    player.timer = setTimeout(() => release(canvas), 5000);
+  }
+
+  function resume(canvas) {
+    if (document.hidden) return;
+    const player = players.get(canvas) || create(canvas);
+    if (!player) return;
+    clearTimeout(player.timer);
+    const {video} = player;
+    if (blocked.has(canvas) || !video.paused) return;
+    video.play().catch(error => {
+      if (players.get(canvas) !== player || error.name === 'AbortError') return;
+      if (!wechat || error.name !== 'NotAllowedError') return fallback(canvas);
+      // Load a small still only if WeChat actually denies autoplay.
+      blocked.add(canvas);
+      const image = new Image();
+      image.onload = () => {
+        if (players.get(canvas) === player && blocked.has(canvas)) {
+          canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+        }
+      };
+      image.src = canvas.dataset.cover;
+    });
+  }
 
   function update(entries) {
     for (const {target, isIntersecting} of entries) {
@@ -511,156 +610,33 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
         resume(target);
       } else {
         visible.delete(target);
-        target.pause();
+        pause(target);
       }
     }
   }
-
-  function fallback(video) {
-    if (!video.isConnected) return;
-    observer?.unobserve(video);
-    visible.delete(video);
-    const image = new Image(video.width, video.height);
-    image.alt = video.getAttribute('aria-label');
-    image.loading = 'lazy';
-    image.decoding = 'async';
-    image.src = video.dataset.src.replace(/\.mp4$/, '.gif');
-    video.replaceWith(image);
-    video.removeAttribute('src');
-    video.load();
-  }
-
-  function resume(video) {
-    if (document.hidden || !video.paused) return;
-    if (!video.hasAttribute('src')) {
-      video.muted = true;
-      video.src = video.dataset.src;
-    }
-    video.play().catch(error => {
-      // A quick scroll may pause an in-flight play request.
-      if (error.name !== 'AbortError') fallback(video);
-    });
-  }
-
-  // Keep the raw noscript markup out of the manual's text search.
-  document.querySelectorAll('video[data-src] + noscript').forEach(node => node.remove());
 
   function start() {
-    const demos = document.querySelectorAll('video[data-src]');
-    const ua = navigator.userAgent;
-    const mobile = /Android|iPhone|iPad|iPod/i.test(ua) ||
-      (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
-    if (mobile && /MicroMessenger/i.test(ua)) {
-      startWeChat(demos);
-      return;
-    }
-    for (const video of demos) {
-      if (!observer || !video.canPlayType('video/mp4')) {
-        fallback(video);
-        continue;
-      }
-      video.addEventListener('error', () => fallback(video), {once:true});
-      observer.observe(video);
+    for (const canvas of document.querySelectorAll('canvas[data-src]')) {
+      if (observer) observer.observe(canvas);
+      else fallback(canvas);
     }
   }
 
-  // Mobile WeChat may reject autoplay. Keep the small poster
-  // and retry on a natural touch instead of downloading the full-size GIF.
-  function startWeChat(demos) {
-    const bar = document.querySelector('header');
-    let active, candidate, timer, frame;
-    let blocked = false;
-
-    function stop() {
-      active?.pause();
-      active = null;
-    }
-
-    function showPoster(video) {
-      if (active === video) stop();
-      video.removeAttribute('src');
-      video.load();
-    }
-
-    function play() {
-      const video = candidate;
-      if (!video || document.hidden || blocked || video.error || video.dataset.failed) return;
-      if (video === active && !video.paused) return;
-      stop();
-      active = video;
-      video.muted = true;
-      if (!video.hasAttribute('src')) video.src = video.dataset.lite || video.dataset.src;
-      video.play().catch(error => {
-        if (video !== active || error.name === 'AbortError') return;
-        if (error.name === 'NotAllowedError') blocked = true;
-        else video.dataset.failed = '1';
-        showPoster(video);
-      });
-    }
-
-    function select() {
-      frame = 0;
-      clearTimeout(timer);
-      const top = bar.offsetHeight;
-      const middle = (top + innerHeight) / 2;
-      let nearest = Infinity;
-      candidate = null;
-      for (const video of demos) {
-        const box = video.getBoundingClientRect();
-        const shown = Math.min(innerHeight, box.bottom) - Math.max(top, box.top);
-        if (shown <= 0) {
-          if (active === video) stop();
-          continue;
-        }
-        if (!video.hasAttribute('poster')) video.poster = video.dataset.still || video.dataset.cover;
-        const distance = Math.abs((box.top + box.bottom) / 2 - middle);
-        if (shown >= Math.min(box.height, innerHeight - top) * 0.4 && distance < nearest) {
-          candidate = video;
-          nearest = distance;
-        }
-      }
-      // Ignore demos that only flash past during a fling.
-      if (active !== candidate || active?.paused) timer = setTimeout(play, 120);
-    }
-
-    function schedule() {
-      if (!frame) frame = requestAnimationFrame(select);
-    }
-
-    for (const video of demos) {
-      video.addEventListener('error', () => {
-        video.dataset.failed = '1';
-        showPoster(video);
-      }, {once:true});
-    }
-    window.addEventListener('scroll', schedule, {passive:true});
-    window.addEventListener('resize', schedule);
-    window.addEventListener('pageshow', schedule);
-    window.addEventListener('pagehide', stop);
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) stop();
-      else schedule();
-    });
-    document.addEventListener('touchend', () => {
-      if (!blocked) return;
-      blocked = false;
-      select();
-      play();
-    }, {passive:true});
-    select();
-    play();
-  }
-
-  // Let the browser scroll to a bookmarked demo before choosing media to load.
+  // Exclude fallback markup from the manual's full-text search.
+  document.querySelectorAll('canvas[data-src] + noscript').forEach(node => node.remove());
   if (location.hash) window.addEventListener('pageshow', () => requestAnimationFrame(start), {once:true});
   else start();
 
-  document.addEventListener('visibilitychange', () => {
-    for (const video of visible) {
-      if (document.hidden) video.pause();
-      else resume(video);
+  if (wechat) document.addEventListener('touchend', () => {
+    for (const canvas of blocked) {
+      if (visible.has(canvas)) {
+        blocked.delete(canvas);
+        resume(canvas);
+      }
     }
-  });
+  }, {passive:true});
+  document.addEventListener('visibilitychange', () => visible.forEach(document.hidden ? pause : resume));
+  window.addEventListener('pagehide', () => visible.forEach(release));
   window.addEventListener('pageshow', () => visible.forEach(resume));
 })();
 </script>
