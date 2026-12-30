@@ -2,8 +2,8 @@
 
 <p align="center">
   <a href="README.md">English</a> ·
-  <a href="https://armplan-motion-preview.yuemingbi.chatgpt.site/">项目首页</a> ·
-  <a href="https://armplan-motion-preview.yuemingbi.chatgpt.site/manual.html">Python API</a> ·
+  <a href="https://yuemingbi.github.io/armplan/">项目首页</a> ·
+  <a href="https://yuemingbi.github.io/armplan/manual.html">Python API</a> ·
   <a href="https://pypi.org/project/armplan/">PyPI</a>
 </p>
 
