@@ -31,8 +31,8 @@ button:hover,a:hover{color:var(--accent)}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #3a8dd0;outline-offset:4px}
 button,.brand,footer,footer>div{display:flex;align-items:center}
 [hidden]{display:none!important}
-canvas[data-src],img[src$=".gif"],img[src$=".webp"]{pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-canvas[data-lite],img[src$=".webp"]{aspect-ratio:var(--source-ratio,auto)}
+picture.demo{display:contents}
+picture.demo img{aspect-ratio:var(--ratio);pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .icon{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
 .wrap{width:min(90%,1110px);margin-inline:auto}
@@ -71,8 +71,8 @@ html{scroll-padding-top:67px}
 }
 @media(max-width:900px){
  html{scroll-padding-top:93px}
- .nav{grid-template-columns:1fr auto;grid-template-rows:45px 37px;row-gap:0}
- .navlinks{grid-row:2;grid-column:1/-1;justify-content:space-between;gap:6px}
+ .nav{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:45px minmax(37px,auto);row-gap:0}
+ .navlinks{grid-row:2;grid-column:1/-1;min-width:0;flex-wrap:wrap;justify-content:space-between;gap:0 6px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .navlinks a{padding-block:7px}
  .navlinks a[aria-current]::after{bottom:0}
 }
@@ -130,9 +130,8 @@ h2{font-size:clamp(1.375rem,2.05vw,1.625rem)}
 .section-title p{color:var(--muted);margin-top:4px}
 .section-title p,figcaption p{text-wrap:pretty}
 figure{min-width:0}
-figure :is(img,canvas){display:block;width:100%;height:auto;border-radius:10px;background:var(--dark);object-fit:contain}
+figure img{display:block;width:100%;height:auto;border-radius:10px;object-fit:contain}
 .demos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--demo-gap) 24px}
-.demos :is(img,canvas){background:#101c23}
 .demos figcaption{padding-top:8px}
 .home .demos h3{font-size:1rem;line-height:1.38;letter-spacing:-.014em}
 .demos figcaption p{margin-top:3px;line-height:1.45;color:var(--muted);font-size:.875rem;text-wrap:wrap;overflow-wrap:anywhere}
@@ -155,7 +154,7 @@ figure :is(img,canvas){display:block;width:100%;height:auto;border-radius:10px;b
 .robots{column-gap:18px}
 .robots.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .robots.four{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:16px;margin-top:var(--demo-gap)}
-#panda :is(img,canvas){aspect-ratio:2}
+#panda img{aspect-ratio:2;background:#101c23}
 footer.wrap{padding-block:16px 22px;font-size:.875rem}
 @media(max-width:1110px){
  .home .robots.four{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -171,10 +170,10 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
  .home .nav .brand{font-size:1.125rem}
 }
 @media(max-width:535px){
- .home .navlinks{font-size:.84375rem}
+ .home .navlinks{font-size:min(.84375rem,4.2vw)}
 }
 @media(max-width:375px){
- .home .navlinks{font-size:.84rem;gap:3px}
+ .home .navlinks{column-gap:3px}
  .home .nav .brand{gap:5px}
  .home .subtitle{font-size:.9375rem}
 }
@@ -198,13 +197,13 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
   html[lang=en] .home .navlinks{font-size:.81rem;letter-spacing:-.02em}
 }
 @media(max-width:350px){
-  html[lang=en] .home .navlinks{font-size:.76rem;gap:2px}
+  html[lang=en] .home .navlinks{font-size:min(.76rem,3.7vw);column-gap:2px}
 }
 
 /* Installation and setup */
 .walkthrough{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--demo-gap) 24px}
 .walkthrough>*{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:12px;min-width:0}
-.walkthrough :is(img,canvas){align-self:start;border:1px solid var(--rule)}
+.walkthrough img{align-self:start;border:1px solid var(--rule)}
 .stage h3{display:flex;align-items:baseline;gap:9px;line-height:1.4}
 .stage h3::before{content:attr(data-stage);color:var(--accent);font:600 .875rem var(--mono)}
 .stage p{font-size:.90625rem;color:var(--muted);margin-top:4px;text-wrap:pretty;overflow-wrap:anywhere}
@@ -241,7 +240,17 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
   .code pre{font-size:.8125rem}
 }
 </style>
-<noscript><style>canvas[data-src]{display:none}</style></noscript>
+<script data-inline="media.js">'use strict';
+
+// If the animation cannot be fetched or decoded, let <picture> use its GIF.
+// Capture errors before the first image request, even on cached pages.
+document.addEventListener('error', event => {
+  const image = event.target;
+  if (image instanceof HTMLImageElement && image.matches('picture.demo > img')) {
+    image.parentElement.querySelector('source')?.remove();
+  }
+}, true);
+</script>
 <script src="guide.js?c=0e24aa5b" defer></script>
 </head><body class="home" id="top"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" style="width:0;height:0;position:absolute"><defs>
 <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C8 3 5 4 2 4v15c3 0 6-1 10 2 4-3 7-2 10-2V4c-3 0-6-1-10 2v15"/></symbol>
@@ -252,10 +261,10 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
 <a href="#top" class="brand"><img src="mark.svg" width="28" height="28" alt="">ArmPlan</a>
 <div class="navlinks">
   <a href="#kinematics">运动学</a>
-  <a href="#collision"><span class="full">碰撞检测</span><span class="mini">碰撞</span></a>
+  <a href="#collision"><span class="full">碰撞检测</span><span class="mini">碰撞检测</span></a>
   <a href="#planning"><span class="full">单段规划</span><span class="mini">单段规划</span></a>
   <a href="#sequence"><span class="full">多段规划</span><span class="mini">多段规划</span></a>
-  <a href="#trajectory"><span class="full">轨迹分析</span><span class="mini">轨迹</span></a>
+  <a href="#trajectory"><span class="full">轨迹分析</span><span class="mini">轨迹分析</span></a>
 </div>
 <div class="navtools">
   <a id="language" href="en.html" hreflang="en" lang="en" title="Switch to English" aria-label="Switch to English"><svg class="icon"><use href="#i-lang"/></svg><span>EN</span></a>
@@ -280,14 +289,14 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
 </div>
 <div class="demos">
   <figure id="fk-ik">
-    <canvas data-src="assets/kinematics.mp4" data-cover="assets/kinematics.webp" data-lite="assets/kinematics-lite.mp4" width="1080" height="540" role="img" aria-label="正运动学根据关节位置计算工具中心点（TCP）的位姿。逆运动学根据目标位姿求解关节位置。"></canvas><noscript><img src="assets/kinematics.gif" width="1080" height="540" fetchpriority="high" alt="正运动学根据关节位置计算工具中心点（TCP）的位姿。逆运动学根据目标位姿求解关节位置。"></noscript>
+    <picture class="demo" style="--ratio:1080/540"><source type="image/webp" srcset="assets/kinematics-loop.webp"><img src="assets/kinematics.gif" width="1080" height="540" fetchpriority="high" alt="正运动学根据关节位置计算工具中心点（TCP）的位姿。逆运动学根据目标位姿求解关节位置。"></picture>
     <figcaption>
       <h3>关节空间与任务空间的映射</h3>
       <p>左图由关节位置求工具中心点（TCP）位姿，右图由目标位姿求关节位置。</p>
     </figcaption>
   </figure>
   <figure id="dual_ik">
-    <canvas data-src="assets/dual_ik.mp4" data-cover="assets/dual_ik.webp" data-lite="assets/dual_ik-lite.mp4" width="1040" height="648" role="img" aria-label="RealBot 01 的左右臂独立跟踪两条相位相差四分之一周期的八字形轨迹。图中帧率仅反映双臂逆解的计算速度。"></canvas><noscript><img src="assets/dual_ik.gif" width="1040" height="648" fetchpriority="high" alt="RealBot 01 的左右臂独立跟踪两条相位相差四分之一周期的八字形轨迹。图中帧率仅反映双臂逆解的计算速度。"></noscript>
+    <picture class="demo" style="--ratio:1040/648"><source type="image/webp" srcset="assets/dual_ik-loop.webp"><img src="assets/dual_ik.gif" width="1040" height="648" fetchpriority="high" alt="RealBot 01 的左右臂独立跟踪两条相位相差四分之一周期的八字形轨迹。图中帧率仅反映双臂逆解的计算速度。"></picture>
     <figcaption>
       <h3>双臂连续逆解</h3>
       <p>双臂独立跟踪八字形轨迹，帧率按左右臂各完成一次逆解的总耗时计算。</p>
@@ -302,14 +311,14 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
 </div>
 <div class="demos">
   <figure id="collision-check">
-    <canvas data-src="assets/collision.mp4" data-cover="assets/collision.webp" data-lite="assets/collision-lite.mp4" width="1080" height="540" role="img" aria-label="左图显示机械臂连杆之间的自碰撞，右图显示腕部与箱体的碰撞。发生碰撞的连杆以红色标出。"></canvas><noscript><img src="assets/collision.gif" width="1080" height="540" loading="lazy" decoding="async" alt="左图显示机械臂连杆之间的自碰撞，右图显示腕部与箱体的碰撞。发生碰撞的连杆以红色标出。"></noscript>
+    <picture class="demo" style="--ratio:1080/540"><source type="image/webp" srcset="assets/collision-loop.webp"><img src="assets/collision.gif" width="1080" height="540" loading="lazy" fetchpriority="low" decoding="async" alt="左图显示机械臂连杆之间的自碰撞，右图显示腕部与箱体的碰撞。发生碰撞的连杆以红色标出。"></picture>
     <figcaption>
       <h3>自碰撞与环境碰撞</h3>
       <p>左图为连杆自碰撞，右图为腕部与箱体碰撞，红色标出碰撞连杆。</p>
     </figcaption>
   </figure>
   <figure id="point_cloud">
-    <canvas data-src="assets/point_cloud.mp4" data-cover="assets/point_cloud.webp" data-lite="assets/point_cloud-lite.mp4" width="1040" height="648" role="img" aria-label="由 4,200 个点组成的平面沿 X 轴扫过 Daxbot。红色表示发生碰撞的连杆，橙色表示碰撞体素。帧率统计包含点云更新和整机碰撞查询。"></canvas><noscript><img src="assets/point_cloud.gif" width="1040" height="648" loading="lazy" decoding="async" alt="由 4,200 个点组成的平面沿 X 轴扫过 Daxbot。红色表示发生碰撞的连杆，橙色表示碰撞体素。帧率统计包含点云更新和整机碰撞查询。"></noscript>
+    <picture class="demo" style="--ratio:1040/648"><source type="image/webp" srcset="assets/point_cloud-loop.webp"><img src="assets/point_cloud.gif" width="1040" height="648" loading="lazy" fetchpriority="low" decoding="async" alt="由 4,200 个点组成的平面沿 X 轴扫过 Daxbot。红色表示发生碰撞的连杆，橙色表示碰撞体素。帧率统计包含点云更新和整机碰撞查询。"></picture>
     <figcaption>
       <h3>基于点云的全身碰撞检测</h3>
       <p>平面点云沿&nbsp;X&nbsp;轴扫过&nbsp;Daxbot，碰撞连杆标红、体素标橙，帧率统计包含点云更新和整机碰撞查询。</p>
@@ -327,21 +336,21 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
 
 <div class="demos robots three">
   <figure id="model-aubo_c5">
-    <canvas data-src="assets/robots/aubo_c5.mp4" data-cover="assets/robots/aubo_c5.webp" width="640" height="672" role="img" aria-label="AUBO C5 六轴联动，虚线标出末端路径，右上角显示第一关节的角度。"></canvas><noscript><img src="assets/robots/aubo_c5.gif" width="640" height="672" loading="lazy" decoding="async" alt="AUBO C5 六轴联动，虚线标出末端路径，右上角显示第一关节的角度。"></noscript>
+    <picture class="demo" style="--ratio:640/672"><source type="image/webp" srcset="assets/robots/aubo_c5-loop.webp"><img src="assets/robots/aubo_c5.gif" width="640" height="672" loading="lazy" fetchpriority="low" decoding="async" alt="AUBO C5 六轴联动，虚线标出末端路径，右上角显示第一关节的角度。"></picture>
     <figcaption>
       <h3>六轴联动</h3>
       <p>六个关节协同转动，分别到达设定角度。</p>
     </figcaption>
   </figure>
   <figure id="model-ur5e">
-    <canvas data-src="assets/robots/ur5e.mp4" data-cover="assets/robots/ur5e.webp" width="640" height="672" role="img" aria-label="UR5e 绕过起点与目标之间的箱体，到达目标位姿。"></canvas><noscript><img src="assets/robots/ur5e.gif" width="640" height="672" loading="lazy" decoding="async" alt="UR5e 绕过起点与目标之间的箱体，到达目标位姿。"></noscript>
+    <picture class="demo" style="--ratio:640/672"><source type="image/webp" srcset="assets/robots/ur5e-loop.webp"><img src="assets/robots/ur5e.gif" width="640" height="672" loading="lazy" fetchpriority="low" decoding="async" alt="UR5e 绕过起点与目标之间的箱体，到达目标位姿。"></picture>
     <figcaption>
       <h3>箱体避障</h3>
       <p>机械臂绕过路径上的箱体，到达目标位姿。</p>
     </figcaption>
   </figure>
   <figure id="model-rm_realbot01">
-    <canvas data-src="assets/robots/rm_realbot01.mp4" data-cover="assets/robots/rm_realbot01.webp" width="640" height="672" role="img" aria-label="RealBot 01 的七自由度左臂绕过球形障碍物，抬升末端并调整姿态。"></canvas><noscript><img src="assets/robots/rm_realbot01.gif" width="640" height="672" loading="lazy" decoding="async" alt="RealBot 01 的七自由度左臂绕过球形障碍物，抬升末端并调整姿态。"></noscript>
+    <picture class="demo" style="--ratio:640/672"><source type="image/webp" srcset="assets/robots/rm_realbot01-loop.webp"><img src="assets/robots/rm_realbot01.gif" width="640" height="672" loading="lazy" fetchpriority="low" decoding="async" alt="RealBot 01 的七自由度左臂绕过球形障碍物，抬升末端并调整姿态。"></picture>
     <figcaption>
       <h3>球体避障</h3>
       <p>七自由度左臂绕过球体，同时调整末端姿态。</p>
@@ -352,21 +361,21 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
 
 <div class="demos robots three">
   <figure id="model-rm_65b">
-    <canvas data-src="assets/robots/rm_65b.mp4" data-cover="assets/robots/rm_65b.webp" width="640" height="672" role="img" aria-label="RM 65B 的 TCP 沿直线平移 700 mm，工具姿态保持不变。"></canvas><noscript><img src="assets/robots/rm_65b.gif" width="640" height="672" loading="lazy" decoding="async" alt="RM 65B 的 TCP 沿直线平移 700 mm，工具姿态保持不变。"></noscript>
+    <picture class="demo" style="--ratio:640/672"><source type="image/webp" srcset="assets/robots/rm_65b-loop.webp"><img src="assets/robots/rm_65b.gif" width="640" height="672" loading="lazy" fetchpriority="low" decoding="async" alt="RM 65B 的 TCP 沿直线平移 700 mm，工具姿态保持不变。"></picture>
     <figcaption>
       <h3>定姿直线平移</h3>
       <p>TCP 沿直线移动 700&nbsp;mm，工具朝向不变。</p>
     </figcaption>
   </figure>
   <figure id="model-ur10e">
-    <canvas data-src="assets/robots/ur10e.mp4" data-cover="assets/robots/ur10e.webp" width="640" height="672" role="img" aria-label="UR10e 沿直线移动 TCP，同时绕工具坐标系的 Y 轴旋转 90°。"></canvas><noscript><img src="assets/robots/ur10e.gif" width="640" height="672" loading="lazy" decoding="async" alt="UR10e 沿直线移动 TCP，同时绕工具坐标系的 Y 轴旋转 90°。"></noscript>
+    <picture class="demo" style="--ratio:640/672"><source type="image/webp" srcset="assets/robots/ur10e-loop.webp"><img src="assets/robots/ur10e.gif" width="640" height="672" loading="lazy" fetchpriority="low" decoding="async" alt="UR10e 沿直线移动 TCP，同时绕工具坐标系的 Y 轴旋转 90°。"></picture>
     <figcaption>
       <h3>平移与同步旋转</h3>
       <p>TCP 沿直线移动，工具同步旋转 90°。</p>
     </figcaption>
   </figure>
   <figure id="model-r1pro">
-    <canvas data-src="assets/robots/r1pro.mp4" data-cover="assets/robots/r1pro.webp" width="640" height="672" role="img" aria-label="R1 Pro 的腰部与右臂协同运动，TCP 沿直线到达目标。"></canvas><noscript><img src="assets/robots/r1pro.gif" width="640" height="672" loading="lazy" decoding="async" alt="R1 Pro 的腰部与右臂协同运动，TCP 沿直线到达目标。"></noscript>
+    <picture class="demo" style="--ratio:640/672"><source type="image/webp" srcset="assets/robots/r1pro-loop.webp"><img src="assets/robots/r1pro.gif" width="640" height="672" loading="lazy" fetchpriority="low" decoding="async" alt="R1 Pro 的腰部与右臂协同运动，TCP 沿直线到达目标。"></picture>
     <figcaption>
       <h3>腰臂协同直线运动</h3>
       <p>腰部与右臂联动，使 TCP 沿直线到达目标。</p>
@@ -381,14 +390,14 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
 </div>
 <div class="demos">
   <figure id="panda">
-    <canvas data-src="assets/panda.mp4" data-cover="assets/panda.webp" data-lite="assets/panda-lite.mp4" width="1200" height="536" role="img" aria-label="Panda 的三组轨迹分别展示转角停稳、连续通过转角，以及接触目标后撤离并返回。"></canvas><noscript><img src="assets/panda.gif" width="1200" height="536" loading="lazy" decoding="async" alt="Panda 的三组轨迹分别展示转角停稳、连续通过转角，以及接触目标后撤离并返回。"></noscript>
+    <picture class="demo" style="--ratio:1200/536"><source type="image/webp" srcset="assets/panda-loop.webp"><img src="assets/panda.gif" width="1200" height="536" loading="lazy" fetchpriority="low" decoding="async" alt="Panda 的三组轨迹分别展示转角停稳、连续通过转角，以及接触目标后撤离并返回。"></picture>
     <figcaption>
       <h3>停止点与圆滑过渡</h3>
       <p>左图在转角停稳，中图圆滑通过转角，右图展示接触后的撤离与返回。</p>
     </figcaption>
   </figure>
   <figure id="ur5e_contact">
-    <canvas data-src="assets/ur5e_contact.mp4" data-cover="assets/ur5e_contact.webp" data-lite="assets/ur5e_contact-lite.mp4" width="1200" height="600" role="img" aria-label="UR5e 沿工具轴接近目标，在接触点停稳，随后沿斜线撤离并返回该阶段的起始位置。"></canvas><noscript><img src="assets/ur5e_contact.gif" width="1200" height="600" loading="lazy" decoding="async" alt="UR5e 沿工具轴接近目标，在接触点停稳，随后沿斜线撤离并返回该阶段的起始位置。"></noscript>
+    <picture class="demo" style="--ratio:1200/600"><source type="image/webp" srcset="assets/ur5e_contact-loop.webp"><img src="assets/ur5e_contact.gif" width="1200" height="600" loading="lazy" fetchpriority="low" decoding="async" alt="UR5e 沿工具轴接近目标，在接触点停稳，随后沿斜线撤离并返回该阶段的起始位置。"></picture>
     <figcaption>
       <h3>接触与撤离</h3>
       <p>工具沿自身轴线接近目标，在接触点停稳后斜向撤离，返回本阶段起点。</p>
@@ -398,28 +407,28 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
 
 <div class="demos robots four">
   <figure id="model-panda">
-    <canvas data-src="assets/robots/panda.mp4" data-cover="assets/robots/panda.webp" width="640" height="672" role="img" aria-label="Panda 的末端依次抬升、横移和下降，连续通过两个转角。"></canvas><noscript><img src="assets/robots/panda.gif" width="640" height="672" loading="lazy" decoding="async" alt="Panda 的末端依次抬升、横移和下降，连续通过两个转角。"></noscript>
+    <picture class="demo" style="--ratio:640/672"><source type="image/webp" srcset="assets/robots/panda-loop.webp"><img src="assets/robots/panda.gif" width="640" height="672" loading="lazy" fetchpriority="low" decoding="async" alt="Panda 的末端依次抬升、横移和下降，连续通过两个转角。"></picture>
     <figcaption>
       <h3>转角圆滑过渡</h3>
       <p>抬升、横移和下降三段运动圆滑衔接。</p>
     </figcaption>
   </figure>
   <figure id="model-piper">
-    <canvas data-src="assets/robots/piper.mp4" data-cover="assets/robots/piper.webp" width="640" height="672" role="img" aria-label="PiPER 接近目标，在接触点停稳，随后斜向撤离并返回起点。"></canvas><noscript><img src="assets/robots/piper.gif" width="640" height="672" loading="lazy" decoding="async" alt="PiPER 接近目标，在接触点停稳，随后斜向撤离并返回起点。"></noscript>
+    <picture class="demo" style="--ratio:640/672"><source type="image/webp" srcset="assets/robots/piper-loop.webp"><img src="assets/robots/piper.gif" width="640" height="672" loading="lazy" fetchpriority="low" decoding="async" alt="PiPER 接近目标，在接触点停稳，随后斜向撤离并返回起点。"></picture>
     <figcaption>
       <h3>接触与返回</h3>
       <p>末端停稳后斜向撤离，再返回起点。</p>
     </figcaption>
   </figure>
   <figure id="model-ip">
-    <canvas data-src="assets/robots/ip.mp4" data-cover="assets/robots/ip.webp" width="640" height="672" role="img" aria-label="IP 的腰部与左臂协同完成接近、抓取、提起工件和携物返回。"></canvas><noscript><img src="assets/robots/ip.gif" width="640" height="672" loading="lazy" decoding="async" alt="IP 的腰部与左臂协同完成接近、抓取、提起工件和携物返回。"></noscript>
+    <picture class="demo" style="--ratio:640/672"><source type="image/webp" srcset="assets/robots/ip-loop.webp"><img src="assets/robots/ip.gif" width="640" height="672" loading="lazy" fetchpriority="low" decoding="async" alt="IP 的腰部与左臂协同完成接近、抓取、提起工件和携物返回。"></picture>
     <figcaption>
       <h3>腰臂协同抓取</h3>
       <p>腰部与左臂联动，提起工件并返回。</p>
     </figcaption>
   </figure>
   <figure id="model-daxbot">
-    <canvas data-src="assets/robots/daxbot.mp4" data-cover="assets/robots/daxbot.webp" width="640" height="672" role="img" aria-label="Daxbot 左臂依次抬升、转向、横移、下降、内收、回撤并复位。"></canvas><noscript><img src="assets/robots/daxbot.gif" width="640" height="672" loading="lazy" decoding="async" alt="Daxbot 左臂依次抬升、转向、横移、下降、内收、回撤并复位。"></noscript>
+    <picture class="demo" style="--ratio:640/672"><source type="image/webp" srcset="assets/robots/daxbot-loop.webp"><img src="assets/robots/daxbot.gif" width="640" height="672" loading="lazy" fetchpriority="low" decoding="async" alt="Daxbot 左臂依次抬升、转向、横移、下降、内收、回撤并复位。"></picture>
     <figcaption>
       <h3>七段连续运动</h3>
       <p>左臂经六处圆滑过渡回到初始姿态。</p>
@@ -434,14 +443,14 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
 </div>
 <div class="demos">
   <figure id="blend">
-    <canvas data-src="assets/blend.mp4" data-cover="assets/blend.webp" data-lite="assets/blend-lite.mp4" width="1200" height="600" role="img" aria-label="过渡半径为 0、50 和 90 mm 时，轨迹与目标点 B 的偏差分别为 0.1、14.2 和 36.8 mm。蓝色曲线表示 TCP 速度。"></canvas><noscript><img src="assets/blend.gif" width="1200" height="600" loading="lazy" decoding="async" alt="过渡半径为 0、50 和 90 mm 时，轨迹与目标点 B 的偏差分别为 0.1、14.2 和 36.8 mm。蓝色曲线表示 TCP 速度。"></noscript>
+    <picture class="demo" style="--ratio:1200/600"><source type="image/webp" srcset="assets/blend-loop.webp"><img src="assets/blend.gif" width="1200" height="600" loading="lazy" fetchpriority="low" decoding="async" alt="过渡半径为 0、50 和 90 mm 时，轨迹与目标点 B 的偏差分别为 0.1、14.2 和 36.8 mm。蓝色曲线表示 TCP 速度。"></picture>
     <figcaption>
       <h3>过渡半径对轨迹的影响</h3>
       <p>过渡半径为 0、50、90&nbsp;mm 时，B&nbsp;点偏差分别约为 0.1、14.2、36.8&nbsp;mm，蓝线表示 TCP&nbsp;速度。</p>
     </figcaption>
   </figure>
   <figure id="trajectory-sampling">
-    <canvas data-src="assets/trajectory.mp4" data-cover="assets/trajectory.webp" data-lite="assets/trajectory-lite.mp4" width="1200" height="600" role="img" aria-label="曲线与机械臂的直线运动同步，依次表示第 1 个关节的位置、速度、加速度和加加速度。"></canvas><noscript><img src="assets/trajectory.gif" width="1200" height="600" loading="lazy" decoding="async" alt="曲线与机械臂的直线运动同步，依次表示第 1 个关节的位置、速度、加速度和加加速度。"></noscript>
+    <picture class="demo" style="--ratio:1200/600"><source type="image/webp" srcset="assets/trajectory-loop.webp"><img src="assets/trajectory.gif" width="1200" height="600" loading="lazy" fetchpriority="low" decoding="async" alt="曲线与机械臂的直线运动同步，依次表示第 1 个关节的位置、速度、加速度和加加速度。"></picture>
     <figcaption>
       <h3>关节轨迹采样</h3>
       <p>曲线自上而下依次为关节&nbsp;1&nbsp;的位置、速度、加速度和加加速度。</p>
@@ -473,209 +482,25 @@ footer.wrap{padding-block:16px 22px;font-size:.875rem}
       <h3 data-stage="02">规划组配置</h3>
       <p>UR5e 规划组包含从 base_link 到 wrist_3_link 的六个活动关节。</p>
     </figcaption>
-    <canvas data-src="assets/create_group.mp4" data-cover="assets/create_group.webp" data-lite="assets/create_group-lite.mp4" width="1152" height="648" role="img" aria-label="在 Viewer 中填写规划组名称、选择基座和末端连杆并保存配置。"></canvas><noscript><img src="assets/create_group.gif" width="1152" height="648" loading="lazy" decoding="async" alt="在 Viewer 中填写规划组名称、选择基座和末端连杆并保存配置。"></noscript>
+    <picture class="demo" style="--ratio:1152/648"><source type="image/webp" srcset="assets/create_group-loop.webp" media="(max-width: 900px), (pointer: coarse)"><img src="assets/create_group.gif" width="1152" height="648" loading="lazy" fetchpriority="low" decoding="async" alt="在 Viewer 中填写规划组名称、选择基座和末端连杆并保存配置。"></picture>
   </figure>
   <figure id="tcp_offset">
     <figcaption class="stage">
       <h3 data-stage="03">工具中心点偏移</h3>
       <p>TCP 沿末端连杆局部 Z&nbsp;轴偏移 100&nbsp;mm，连杆位置不变。</p>
     </figcaption>
-    <canvas data-src="assets/tcp_offset.mp4" data-cover="assets/tcp_offset.webp" data-lite="assets/tcp_offset-lite.mp4" width="1152" height="648" role="img" aria-label="在 Viewer 中设置 Z 轴偏移，TCP 坐标系与末端连杆坐标系分离。"></canvas><noscript><img src="assets/tcp_offset.gif" width="1152" height="648" loading="lazy" decoding="async" alt="在 Viewer 中设置 Z 轴偏移，TCP 坐标系与末端连杆坐标系分离。"></noscript>
+    <picture class="demo" style="--ratio:1152/648"><source type="image/webp" srcset="assets/tcp_offset-loop.webp" media="(max-width: 900px), (pointer: coarse)"><img src="assets/tcp_offset.gif" width="1152" height="648" loading="lazy" fetchpriority="low" decoding="async" alt="在 Viewer 中设置 Z 轴偏移，TCP 坐标系与末端连杆坐标系分离。"></picture>
   </figure>
   <figure id="quickstart">
     <figcaption class="stage">
       <h3 data-stage="04">轨迹规划与回放</h3>
       <p>Viewer 根据目标关节角规划轨迹<wbr>并回放运动。</p>
     </figcaption>
-    <canvas data-src="assets/quickstart.mp4" data-cover="assets/quickstart.webp" data-lite="assets/quickstart-lite.mp4" width="1152" height="648" role="img" aria-label="在 Viewer 中调整目标关节角、预览轨迹并播放规划结果。"></canvas><noscript><img src="assets/quickstart.gif" width="1152" height="648" loading="lazy" decoding="async" alt="在 Viewer 中调整目标关节角、预览轨迹并播放规划结果。"></noscript>
+    <picture class="demo" style="--ratio:1152/648"><source type="image/webp" srcset="assets/quickstart-loop.webp" media="(max-width: 900px), (pointer: coarse)"><img src="assets/quickstart.gif" width="1152" height="648" loading="lazy" fetchpriority="low" decoding="async" alt="在 Viewer 中调整目标关节角、预览轨迹并播放规划结果。"></picture>
   </figure>
 </div>
 </aside>
 </main>
 <footer class="wrap"><div><strong>ArmPlan</strong></div><div><a href="mailto:yuemingbi@163.com">联系作者</a><a href="#top">回到顶部 ↑</a></div></footer>
 <div class="toast" role="status" hidden></div>
-<script data-inline="media.js">'use strict';
-
-// A detached decoder keeps browser-specific video buttons off the page.
-// Only visible canvases need a decoder or frame callbacks.
-(() => {
-  const ua = navigator.userAgent;
-  const mobile = /Android|iPhone|iPad|iPod/i.test(ua) ||
-    (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
-  const visible = new Set();
-  const players = new Map();
-  const blocked = new Set();
-  const pending = new Map();
-  let initial = true;
-  let spare;
-  const observer = 'IntersectionObserver' in window
-    ? new IntersectionObserver(update, {rootMargin: `-${document.querySelector('header').offsetHeight}px 0px 0px`})
-    : null;
-
-  function fallback(canvas) {
-    observer?.unobserve(canvas);
-    visible.delete(canvas);
-    release(canvas);
-    const image = new Image(canvas.width, canvas.height);
-    image.alt = canvas.getAttribute('aria-label');
-    image.loading = 'lazy';
-    image.decoding = 'async';
-    image.src = mobile ? canvas.dataset.cover : canvas.dataset.src.replace(/\.mp4$/, '.gif');
-    image.style.cssText = canvas.style.cssText;
-    canvas.replaceWith(image);
-  }
-
-  function create(canvas) {
-    const video = document.createElement('video');
-    video.muted = true;
-    video.loop = true;
-    video.playsInline = true;
-    video.setAttribute('webkit-playsinline', '');
-    video.setAttribute('x5-playsinline', '');
-    video.disablePictureInPicture = true;
-    const ctx = canvas.getContext('2d', {alpha:false});
-    if (!ctx || !video.canPlayType('video/mp4')) return fallback(canvas);
-
-    const player = {video};
-    players.set(canvas, player);
-    function frame() {
-      if (video.paused || !visible.has(canvas) || document.hidden) return;
-      if (video.readyState >= 2) ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-      // Older WebViews deliver timeupdate much less often than the 15 fps clips.
-      player.frame = video.requestVideoFrameCallback
-        ? video.requestVideoFrameCallback(frame)
-        : setTimeout(frame, 1000 / 15);
-    }
-    video.onplaying = () => {
-      cancelFrame(player);
-      frame();
-    };
-    video.onerror = () => fallback(canvas);
-    video.src = (mobile && canvas.dataset.lite) || canvas.dataset.src;
-    return player;
-  }
-
-  function cancelFrame(player) {
-    if (player.frame == null) return;
-    if (player.video.requestVideoFrameCallback) player.video.cancelVideoFrameCallback(player.frame);
-    else clearTimeout(player.frame);
-    player.frame = null;
-  }
-
-  function release(canvas) {
-    const player = players.get(canvas);
-    if (!player) return;
-    if (spare === canvas) spare = null;
-    const {video, timer} = player;
-    clearTimeout(timer);
-    blocked.delete(canvas);
-    players.delete(canvas);
-    video.pause();
-    cancelFrame(player);
-    video.onerror = video.onplaying = null;
-    video.removeAttribute('src');
-    video.load();
-  }
-
-  function pause(canvas) {
-    clearTimeout(pending.get(canvas));
-    pending.delete(canvas);
-    const player = players.get(canvas);
-    if (!player) return;
-    player.video.pause();
-    cancelFrame(player);
-    // Keep at most one offscreen decoder on phones for short reverse scrolls.
-    if (mobile) {
-      if (spare && spare !== canvas) release(spare);
-      spare = canvas;
-    }
-    clearTimeout(player.timer);
-    player.timer = setTimeout(() => release(canvas), mobile ? 800 : 5000);
-  }
-
-  function resume(canvas) {
-    if (document.hidden || !visible.has(canvas)) return;
-    if (spare === canvas) spare = null;
-    const player = players.get(canvas) || create(canvas);
-    if (!player) return;
-    clearTimeout(player.timer);
-    const {video} = player;
-    if (blocked.has(canvas) || !video.paused) return;
-    video.play().catch(error => {
-      if (players.get(canvas) !== player || error.name === 'AbortError') return;
-      if (!mobile || error.name !== 'NotAllowedError') return fallback(canvas);
-      // Only load a still after an actual autoplay denial.
-      blocked.add(canvas);
-      const image = new Image();
-      image.onload = () => {
-        if (players.get(canvas) === player && blocked.has(canvas)) {
-          canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-        }
-      };
-      image.src = canvas.dataset.cover;
-    });
-  }
-
-  // Avoid opening decoders and competing for bandwidth during a fast fling.
-  // Start every visible demo immediately on initial load, including deep links.
-  function schedule(canvas) {
-    const y = scrollY;
-    pending.set(canvas, setTimeout(() => {
-      pending.delete(canvas);
-      if (Math.abs(scrollY - y) > innerHeight / 3) schedule(canvas);
-      else resume(canvas);
-    }, 80));
-  }
-
-  function update(entries) {
-    for (const {target, isIntersecting} of entries) {
-      if (!target.isConnected) continue;
-      if (isIntersecting) {
-        visible.add(target);
-        if (initial || !mobile || players.has(target)) resume(target);
-        else schedule(target);
-      } else {
-        visible.delete(target);
-        pause(target);
-      }
-    }
-    initial = false;
-  }
-
-  function start() {
-    for (const canvas of document.querySelectorAll('canvas[data-src]')) {
-      if (mobile && canvas.dataset.lite) {
-        // Match the 640px H.264 frame, keeping the original CSS geometry.
-        const {width, height} = canvas;
-        canvas.style.setProperty('--source-ratio', width + '/' + height);
-        canvas.width = 640;
-        canvas.height = 2 * Math.round(320 * height / width);
-      }
-      if (observer) observer.observe(canvas);
-      else fallback(canvas);
-    }
-  }
-
-  // Exclude fallback markup from the manual's full-text search.
-  document.querySelectorAll('canvas[data-src] + noscript').forEach(node => node.remove());
-  if (location.hash) window.addEventListener('pageshow', () => requestAnimationFrame(start), {once:true});
-  else start();
-
-  if (mobile) document.addEventListener('touchend', () => {
-    for (const canvas of blocked) {
-      if (visible.has(canvas)) {
-        blocked.delete(canvas);
-        resume(canvas);
-      }
-    }
-  }, {passive:true});
-  document.addEventListener('visibilitychange', () => visible.forEach(document.hidden ? pause : resume));
-  window.addEventListener('pagehide', () => {
-    pending.forEach(clearTimeout);
-    pending.clear();
-    for (const canvas of players.keys()) release(canvas);
-  });
-  window.addEventListener('pageshow', () => visible.forEach(resume));
-})();
-</script>
 </body></html>
