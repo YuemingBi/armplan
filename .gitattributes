@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.dae binary
+*.stl binary
+*.urdf text eol=lf

@@ -1,0 +1,11 @@
+# Zero sampling. No extra link pairs are disabled or deprioritized.
+schema_version: 1
+generator: armplan-matrix-1
+sampling: {samples: 0, validation_samples: 0, seed: 42}
+anchors: 0
+validation_restored: 0
+pairs: []
+pairs_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+always_colliding_pairs: []
+always_colliding_pairs_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+model_sha256: 46f39825e10474f8007da9dbfe4cc55ff3ea9ccc247efbca008d9e3e7b5d50f6

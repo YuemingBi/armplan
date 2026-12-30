@@ -1,0 +1,27 @@
+name: Report a problem · 问题反馈
+description: Report a reproducible problem with an ArmPlan example. 提交可复现的问题。
+body:
+  - type: markdown
+    attributes:
+      value: Please remove private models, file paths and credentials. 请移除私有模型、敏感路径和凭据。
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment · 运行环境
+      description: Linux distribution, CPU architecture, Python and ArmPlan versions. For Viewer reports include the browser. 请提供发行版、架构、Python 与 ArmPlan 版本。Viewer 问题请注明浏览器。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce · 复现步骤
+      placeholder: python examples/quickstart.py
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual results · 预期与实际结果
+      description: Include any error message. 请附上报错信息。
+    validations:
+      required: true
