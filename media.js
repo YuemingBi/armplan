@@ -3,6 +3,7 @@
 (() => {
   // iOS 16.0 can accept AVIF without animating the sequence.
   const stillOnly = /\bOS 16_0(?:_|\b)/.test(navigator.userAgent);
+  const narrow = matchMedia('(max-width: 700px)');
   function preferWebP(root) {
     if (!stillOnly) return;
     root.querySelectorAll('source[type="image/avif"]').forEach(source => source.remove());
@@ -40,8 +41,11 @@
     const content = slot.querySelector('template').content;
     preferWebP(content);
     const img = content.querySelector('img');
-    if (ahead) img.setAttribute('fetchpriority', 'low');
-    else if (slot.closest('#planning, #sequence') && matchMedia('(max-width: 700px)').matches &&
+    if (ahead) {
+      img.setAttribute('fetchpriority', 'low');
+      // The browser's own lazy threshold can be closer than the next swipe.
+      if (narrow.matches && slot.closest('.home')) img.loading = 'eager';
+    } else if (slot.closest('#planning, #sequence') && narrow.matches &&
              slot.getBoundingClientRect().top < innerHeight / 2) {
       img.setAttribute('fetchpriority', 'high');
       img.loading = 'eager';
@@ -50,7 +54,7 @@
     return img;
   }
 
-  function observe(slots) {
+  function observe(slots, slowStart) {
     if (!('IntersectionObserver' in window)) {
       slots.forEach(slot => show(slot));
       return;
@@ -58,12 +62,17 @@
     const margin = 100, lookahead = 580;
     const remaining = new Set(slots);
     const pending = new Map();
+    const home = document.body.classList.contains('home');
+    let warmTimer, movingUntil = 0;
     function activate(target, ahead = false) {
       observer.unobserve(target);
       remaining.delete(target);
       if (!remaining.size) {
         window.removeEventListener('scroll', onScroll);
         window.removeEventListener('hashchange', focusSection);
+        document.removeEventListener('load', afterImage, true);
+        document.removeEventListener('visibilitychange', queueNext);
+        clearTimeout(warmTimer);
       }
       return show(target, ahead);
     }
@@ -77,7 +86,7 @@
         if (Math.abs(scrollY - y) > innerHeight / 4) return schedule(target, deferrals);
         // On a jump, give the leading animation a head start over the clipped
         // bottom row. Never wait for a stalled request or delay playback.
-        if (focused && deferrals < 6 && matchMedia('(max-width: 700px)').matches) {
+        if (focused && deferrals < 6 && narrow.matches) {
           const section = target.closest('#planning, #sequence');
           const lead = section && section.querySelector('picture img[fetchpriority="high"]');
           if (lead && !lead.complete && target.getBoundingClientRect().bottom > innerHeight) {
@@ -117,13 +126,72 @@
     watch(Boolean(location.hash || limitDownloads()));
     window.addEventListener('hashchange', focusSection);
 
-    // Only speculate during ordinary scrolling. Visible demos always go first.
+    // On phones most of the reading time is between swipes. Refill a small
+    // window from image completions as well as scrolls, even while stationary.
+    function queueNext() {
+      if (!home || !narrow.matches || !remaining.size || document.hidden) return;
+      // Leave room for a navigation tap after a quick first paint. If the first
+      // request already timed out, overlap network waits instead of serializing.
+      if (!slowStart && !scrollY && !location.hash) {
+        clearTimeout(warmTimer);
+        warmTimer = setTimeout(warmNext, 800);
+      } else if (!warmTimer) {
+        warmTimer = setTimeout(warmNext, 140);
+      }
+    }
+    function afterImage(event) {
+      if (event.target instanceof HTMLImageElement && event.target.matches('picture.demo img')) queueNext();
+    }
+    function warmNext() {
+      warmTimer = null;
+      if (!narrow.matches || document.hidden || limitDownloads()) return;
+      if (pending.size || performance.now() < movingUntil) return queueNext();
+      // Visible images bypass the queue. Limit only speculative requests.
+      let free = 3;
+      for (const img of document.querySelectorAll('picture.demo img')) {
+        if (img.complete) continue;
+        if ((focused || (!scrollY && !slowStart)) && img.getAttribute('fetchpriority') !== 'low') {
+          const rect = img.getBoundingClientRect();
+          if (rect.bottom > 0 && rect.top < innerHeight) return;
+        }
+        free--;
+      }
+      if (free <= 0) return;
+      const next = [];
+      for (const slot of remaining) {
+        const top = slot.getBoundingClientRect().top;
+        if (top > 3.5 * innerHeight) break;
+        if (top >= innerHeight) next.push(slot);
+        if (next.length === free) break;
+      }
+      for (const slot of next) activate(slot, true);
+    }
+    if (home) {
+      document.addEventListener('load', afterImage, true);
+      document.addEventListener('visibilitychange', queueNext);
+      queueNext();
+    }
+
+    // Desktop and manual previews still follow the current scroll direction.
     let lastY = scrollY, lastTime = -Infinity, nextCheck = 0, ahead;
     function onScroll() {
       const now = performance.now(), elapsed = now - lastTime, delta = scrollY - lastY;
+      const leftTop = !lastY && scrollY > 0, jumped = Math.abs(delta) > innerHeight / 2;
       lastY = scrollY;
       lastTime = now;
-      if (Math.abs(delta) > innerHeight / 2) return focusSection();
+      if (jumped) focusSection();
+      if (home && narrow.matches) {
+        if (leftTop) {
+          clearTimeout(warmTimer);
+          warmTimer = null;
+        }
+        if (jumped || Math.abs(delta) > 2 * elapsed) {
+          movingUntil = now + 180;
+        }
+        queueNext();
+        return;
+      }
+      if (jumped) return;
       // Ignore isolated jumps, flings and the first sample after a pause.
       if (!delta || elapsed > 250 || Math.abs(delta) > 2 * elapsed ||
           now < nextCheck || pending.size || document.hidden) return;
@@ -163,7 +231,7 @@
     function positioned() {
       clearTimeout(timer);
       window.removeEventListener('scroll', positioned);
-      observe(document.querySelectorAll('.demo-slot'));
+      observe(document.querySelectorAll('.demo-slot'), first && !first.complete);
     }
     function start() {
       clearTimeout(timer);
@@ -181,7 +249,7 @@
     }
     // Don't let a stalled first request block the rest of the page.
     if (!first || location.hash || scrollY || first.complete) return start();
-    timer = setTimeout(start, 2500);
+    timer = setTimeout(start, narrow.matches ? 1000 : 2500);
     first.addEventListener('load', start);
     window.addEventListener('scroll', start, {passive:true});
   }
